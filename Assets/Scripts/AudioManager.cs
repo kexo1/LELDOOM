@@ -1,0 +1,116 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class AudioManager : MonoBehaviour
+{   
+    [Header("References")]
+    public AudioSource musicScore;
+    public AudioSource SFXSource;
+
+    [Header("Music (Unlicensed / Public Default)")]
+    public AudioClip arenaSoundtrack;
+    public AudioClip youSurvived;
+    public AudioClip youDied;
+    public AudioClip startSoundtrack;
+
+    // Populated automatically at build time (or Editor Play Mode) only when USE_LICENSED_MUSIC is enabled.
+    [HideInInspector] [SerializeField] private MusicPack activeLicensedPack;
+
+    [Header("Player")]
+    public AudioClip[] slideSound;
+    public AudioClip[] landSound;
+    public AudioClip[] ammoPickupSound;
+    public AudioClip healthPickupSound;
+    public AudioClip jumpPadSound;
+    public AudioClip enemyHit;
+    public AudioClip playerHit;
+    public AudioClip slideHit;
+    public AudioClip nextWave;
+    public AudioClip secretFound;
+
+    private void Awake()
+    {
+#if UNITY_EDITOR && USE_LICENSED_MUSIC
+        if (activeLicensedPack == null)
+        {
+            activeLicensedPack = UnityEditor.AssetDatabase.LoadAssetAtPath<MusicPack>(
+                "Assets/GameAssets/Sounds/Music/Licensed/LicensedMusicPack.asset");
+        }
+#endif
+    }
+
+    private void Start()
+    {
+        PlayStartMusic();
+    }
+
+    public void SetBuildLicensedPack(MusicPack pack)
+    {
+        activeLicensedPack = pack;
+    }
+
+    private AudioClip ResolveMusic(AudioClip fallback, AudioClip licensed)
+    {
+#if USE_LICENSED_MUSIC
+        return licensed != null ? licensed : fallback;
+#else
+        return fallback;
+#endif
+    }
+
+    public void PlayStartMusic()
+    {
+        AudioClip licensedClip = null;
+        if (activeLicensedPack != null)
+        {
+            bool isMainMenu = SceneManager.GetActiveScene().name == "Main Menu";
+            licensedClip = isMainMenu && activeLicensedPack.mainMenuSoundtrack != null
+                ? activeLicensedPack.mainMenuSoundtrack
+                : activeLicensedPack.startSoundtrack;
+        }
+        PlayMusic(ResolveMusic(startSoundtrack, licensedClip));
+    }
+
+    public void PlayArenaMusic()
+    {
+        PlayMusic(ResolveMusic(arenaSoundtrack, activeLicensedPack != null ? activeLicensedPack.arenaSoundtrack : null));
+    }
+
+    public void PlayWinMusic()
+    {
+        PlayMusicOnce(ResolveMusic(youSurvived, activeLicensedPack != null ? activeLicensedPack.youSurvived : null));
+    }
+
+    public void PlayDeathMusic()
+    {
+        PlayMusicOnce(ResolveMusic(youDied, activeLicensedPack != null ? activeLicensedPack.youDied : null));
+    }
+
+    public void StopMusic()
+    {
+        musicScore.Stop();
+    }
+
+    public void PlayMusic(AudioClip clip)
+    {
+        if (clip == null) return;
+        musicScore.clip = clip;
+        musicScore.Play();
+    }
+
+    public void PlayMusicOnce(AudioClip clip)
+    {
+        if (clip == null) return;
+        musicScore.PlayOneShot(clip);
+    }
+
+    public void PlaySFX(AudioClip clip)
+    {
+        SFXSource.PlayOneShot(clip);
+    }
+
+    public void PlaySFX(params AudioClip[] clips)
+    {
+        SFXSource.PlayOneShot(clips[Random.Range(0, clips.Length)]);
+    }
+}
