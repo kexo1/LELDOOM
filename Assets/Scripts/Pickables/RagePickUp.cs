@@ -1,70 +1,58 @@
-using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 
-public class RagePickUp : MonoBehaviour
+public class RagePickUp : PickupBase
 {
     [SerializeField] private int weaponDamageMultiplier;
     [SerializeField] private float effectTime;
-    [SerializeField] Sprite piwoImage;
+    [SerializeField] private Sprite piwoImage;
     [SerializeField] private GameObject piwoIndicator;
+
     private WeaponManager weaponManager;
     private AudioManager audioManager;
-    private Image piwoIndicatorImage;
-    private Renderer objectRenderer;
-    private int addedDamage;
-    private Weapon buffedWeapon;
     private GameObject parent;
-    private bool isPickedUp = false;
 
     private void Start()
     {
         weaponManager = SceneCache.WeaponManager;
         audioManager = SceneCache.AudioManager;
-        piwoIndicatorImage = piwoIndicator.GetComponent<Image>();
-        objectRenderer = GetComponent<Renderer>();
-        parent = transform.parent.gameObject;
+        parent = transform.parent ? transform.parent.gameObject : gameObject;
     }
 
-    private void OnTriggerEnter(Collider other)
-    {   
-        if (other.CompareTag("Player") && !isPickedUp)
-        {   
-            isPickedUp = true;
-            PickUp();
-        }
-    }
-
-    private void PickUp()
+    protected override bool TryConsume(Collider playerCollider)
     {
-        // Hide object and make it inactive
-        objectRenderer.enabled = false;
-        piwoIndicator.SetActive(true);
-        piwoIndicatorImage.sprite = piwoImage;
-        
-        buffedWeapon = weaponManager.heldWeapon;
-        if (buffedWeapon != null)
+        PiwoBuffHUD hud = PiwoBuffHUD.EnsureInitialized(piwoIndicator);
+        Weapon weapon = weaponManager ? weaponManager.heldWeapon : null;
+
+        if (hud)
         {
-            addedDamage = buffedWeapon.damage * (weaponDamageMultiplier - 1);
-            buffedWeapon.damage += addedDamage;
+            if (hud.IsBuffActive(PiwoBuffType.Rage))
+            {
+                // Refresh timer without double-stacking damage
+                hud.ActivateOrRefreshBuff(PiwoBuffType.Rage, piwoImage, effectTime, null);
+            }
+            else
+            {
+                int addedDamage = 0;
+                if (weapon)
+                {
+                    addedDamage = weapon.damage * (weaponDamageMultiplier - 1);
+                    weapon.damage += addedDamage;
+                }
+
+                Weapon capturedWeapon = weapon;
+                int capturedAdded = addedDamage;
+                hud.ActivateOrRefreshBuff(PiwoBuffType.Rage, piwoImage, effectTime, () =>
+                {
+                    if (capturedWeapon)
+                        capturedWeapon.damage -= capturedAdded;
+                });
+            }
         }
 
-        audioManager.PlaySFX(audioManager.healthPickupSound);
-        StartCoroutine(ResetDamageAndDestroy());
-    }
-
-    private IEnumerator ResetDamageAndDestroy()
-    {
-        yield return new WaitForSeconds(effectTime);
-
-        // If player picked up another beer
-        if (piwoImage.name == piwoIndicatorImage.sprite.name)
-            piwoIndicator.SetActive(false);
-
-        if (buffedWeapon != null)
-            buffedWeapon.damage -= addedDamage;
+        if (audioManager)
+            audioManager.PlaySFX(audioManager.healthPickupSound);
 
         Destroy(parent);
+        return true;
     }
 }
-

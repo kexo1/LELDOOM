@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dc3f621096a0bd4797a374d4a2a3556, type: 3}
+  m_Name: GlockData
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: Glock
+  reloadType: 0
+  useShotgunDamageFalloff: 0
+  damage: 17
+  fireRate: 7
+  hitForce: 30
+  reloadSpeed: 1.5
+  magSize: 20
+  startingReserveAmmo: 20
+  shootAnimation: 1
+  scopePos: {x: 0, y: 0.175, z: -0.35}
+  kickbackForce: 0.15
+  resetSmooth: 11
+  recoilX: -2.5
+  recoilY: 2.5
+  recoilZ: 3
+  aimRecoilX: -1.5
+  aimRecoilY: 1.5
+  aimRecoilZ: 0.26
+  snapiness: 8
+  returnSpeed: 2
+  slideEndPosition: {x: 0.5, y: 0, z: 0}
+  magazineReloadPosition: {x: 0, y: 0, z: 0}
+  slideMoveTime: 0.1
+  loopEndSound: {fileID: 0}
+  emptyMagSound: {fileID: 8300000, guid: 64339dffc99cdea438d8a831180a9c0e, type: 3}
+  shootSound:
+  - {fileID: 8300000, guid: bf56e8199424bd341b6e57a5f791c6e3, type: 3}
+  - {fileID: 8300000, guid: a8310a9dc7a9ea84c86eea26fae91e2a, type: 3}
+  reloadOutSound:
+  - {fileID: 8300000, guid: 8aaf17411fa3ce246ad43aae2c0fafa0, type: 3}
+  reloadInSound: []
+  chokeSound: []

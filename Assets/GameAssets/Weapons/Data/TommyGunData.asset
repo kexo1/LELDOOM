@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dc3f621096a0bd4797a374d4a2a3556, type: 3}
+  m_Name: TommyGunData
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: Tommy Gun
+  reloadType: 1
+  useShotgunDamageFalloff: 0
+  damage: 11
+  fireRate: 13
+  hitForce: 20
+  reloadSpeed: 2.5
+  magSize: 50
+  startingReserveAmmo: 50
+  shootAnimation: 0
+  scopePos: {x: 0.8, y: 0.08, z: -0.35}
+  kickbackForce: 0.11
+  resetSmooth: 9
+  recoilX: -2.7
+  recoilY: 2.7
+  recoilZ: 0.15
+  aimRecoilX: -1
+  aimRecoilY: 1
+  aimRecoilZ: 0.1
+  snapiness: 8
+  returnSpeed: 3
+  slideEndPosition: {x: 0, y: 0, z: 0}
+  magazineReloadPosition: {x: 0, y: -5, z: 0}
+  slideMoveTime: 0
+  loopEndSound: {fileID: 8300000, guid: ca4f0a74263770446a8cd8ca52304ce0, type: 3}
+  emptyMagSound: {fileID: 8300000, guid: fffd9ffa13a9e114788cac404ce52580, type: 3}
+  shootSound:
+  - {fileID: 8300000, guid: 40551c6406630ab49b2a8ad43cc752a8, type: 3}
+  - {fileID: 8300000, guid: 1e0435c5fb435de43bfc28da9b033a82, type: 3}
+  reloadOutSound:
+  - {fileID: 8300000, guid: 1cc8f7a0b44588444a0099f050d6df97, type: 3}
+  - {fileID: 8300000, guid: 50512673e36600140970705d25c1ac97, type: 3}
+  - {fileID: 8300000, guid: 7c649d58139b56646ab97e631f2b97d5, type: 3}
+  reloadInSound:
+  - {fileID: 8300000, guid: 3a3e974452f6a0148ac01f4e000e5fc5, type: 3}
+  - {fileID: 8300000, guid: e7a1363a4d8497b4fa8fe78c37ffe01c, type: 3}
+  - {fileID: 8300000, guid: d605d9a93649cd54394cfaba4e3af309, type: 3}
+  chokeSound: []

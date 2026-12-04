@@ -40,7 +40,7 @@ public class PlayerUI : MonoBehaviour
         healthValue = playerObject.GetComponent<AttributesManager>().health;
         _healthText.text = attributesManager.health.ToString();
 
-        if (postProcessing != null && postProcessing.profile != null)
+        if (postProcessing && postProcessing.profile)
             postProcessing.profile.TryGet(out cachedVignette);
 
         UpdateVignette();
@@ -55,7 +55,7 @@ public class PlayerUI : MonoBehaviour
 
     private void UpdateVignette()
     {
-        if (cachedVignette == null) return;
+        if (!cachedVignette) return;
 
         if (healthValue <= 30)
         {
@@ -117,7 +117,7 @@ public class PlayerUI : MonoBehaviour
         // and repopen menu, the button has colour like it's pressed. I have no clue
         // why it is the only button which does that.
 
-        if (EventSystem.current != null && optionsButton != null && EventSystem.current.currentSelectedGameObject == optionsButton.gameObject)
+        if (EventSystem.current && optionsButton && EventSystem.current.currentSelectedGameObject == optionsButton.gameObject)
             EventSystem.current.SetSelectedGameObject(null);
 
         Cursor.visible = true;
@@ -172,7 +172,7 @@ public class PlayerUI : MonoBehaviour
 
     public void QuitGame()
     {
-        PlayerPrefs.Save();
+        SettingsManager.Save();
         Application.Quit();
     }
 }

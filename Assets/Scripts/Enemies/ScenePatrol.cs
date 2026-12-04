@@ -22,7 +22,7 @@ public class ScenePatrol : MonoBehaviour
         if (!walkPointSet)
         {
             SearchWalkPoint();
-            if (walkPointSet)
+            if (walkPointSet && agent && agent.isOnNavMesh)
                 agent.SetDestination(walkPoint);
         }
 

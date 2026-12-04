@@ -1,5 +1,5 @@
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 
 public class PlayerInteraction : MonoBehaviour
 {
@@ -11,49 +11,117 @@ public class PlayerInteraction : MonoBehaviour
     [SerializeField] private GameObject pauseMenu;
     public TMP_Text interactionText;
     public TMP_Text informableText;
-    private bool hitInteractable;
-    private bool hitInformable;
-    
-    private void Update()
+
+    private const float RaycastInterval = 0.05f; // 20 Hz hover check (18x fewer raycasts at 350 FPS)
+
+    private float nextRaycastTime;
+    private Collider currentCollider;
+    private IInteractable currentInteractable;
+    private IInformable currentInformable;
+    private string lastInteractionDesc;
+    private string lastInformableDesc;
+    private bool interactionVisible;
+    private bool informableVisible;
+
+    private void Start()
     {
-        InteractionRay();
+        if (interactionUI) interactionVisible = interactionUI.activeSelf;
+        if (informableUI) informableVisible = informableUI.activeSelf;
     }
 
-    void InteractionRay()
+    private void Update()
     {
-        // If not paused
-        if (!pauseMenu.activeSelf)
+        if (Time.timeScale == 0f || (pauseMenu && pauseMenu.activeSelf))
         {
-            hitInteractable = false;
-            hitInformable = false;
-
-            Ray ray = mainCam.ViewportPointToRay(Vector3.one / 2f);
-
-            if (Physics.Raycast(ray, out RaycastHit hit, interactionDistance)) {
-                
-                if (hit.collider.TryGetComponent<IInteractable>(out var interactable)) {
-                    hitInteractable = true;
-                    interactionText.text = interactable.GetDescription();
-
-                    if (Input.GetKeyDown(KeyCode.E)) {
-                        interactable.Interact();
-                    }
-                }
-
-                if (hit.collider.TryGetComponent<IInformable>(out var informable)) {
-                    hitInformable = true;
-                    informableText.text = informable.GetDescription();
-                }
-            }
-            
-            informableUI.SetActive(hitInformable);
-            interactionUI.SetActive(hitInteractable);
-
-        } else {
-            
-            informableUI.SetActive(false);
-            interactionUI.SetActive(false);
+            ClearHover();
+            return;
         }
-        
+
+        // Check E key every frame on cached interactable so input is never missed
+        if (currentInteractable != null && Input.GetKeyDown(KeyCode.E))
+        {
+            currentInteractable.Interact();
+            RefreshHoverDescriptions();
+        }
+
+        if (Time.time < nextRaycastTime) return;
+        nextRaycastTime = Time.time + RaycastInterval;
+
+        UpdateHoverTarget();
+    }
+
+    private void UpdateHoverTarget()
+    {
+        if (!mainCam) return;
+
+        Transform camTransform = mainCam.transform;
+        if (Physics.Raycast(camTransform.position, camTransform.forward, out RaycastHit hit, interactionDistance))
+        {
+            if (hit.collider != currentCollider)
+            {
+                currentCollider = hit.collider;
+                currentInteractable = currentCollider.TryGetComponent<IInteractable>(out var interactable) ? interactable : null;
+                currentInformable = currentCollider.TryGetComponent<IInformable>(out var informable) ? informable : null;
+                RefreshHoverDescriptions();
+            }
+            else if (currentInteractable != null || currentInformable != null)
+            {
+                // Keep description in sync if player swapped weapons while looking at a weapon upgrade
+                RefreshHoverDescriptions();
+            }
+
+            SetInteractionVisible(currentInteractable != null);
+            SetInformableVisible(currentInformable != null);
+        }
+        else
+        {
+            ClearHover();
+        }
+    }
+
+    private void RefreshHoverDescriptions()
+    {
+        if (currentInteractable != null && interactionText)
+        {
+            string desc = currentInteractable.GetDescription();
+            if (desc != lastInteractionDesc)
+            {
+                lastInteractionDesc = desc;
+                interactionText.text = desc;
+            }
+        }
+
+        if (currentInformable != null && informableText)
+        {
+            string desc = currentInformable.GetDescription();
+            if (desc != lastInformableDesc)
+            {
+                lastInformableDesc = desc;
+                informableText.text = desc;
+            }
+        }
+    }
+
+    private void ClearHover()
+    {
+        currentCollider = null;
+        currentInteractable = null;
+        currentInformable = null;
+        SetInteractionVisible(false);
+        SetInformableVisible(false);
+    }
+
+    private void SetInteractionVisible(bool visible)
+    {
+        if (interactionVisible == visible) return;
+        interactionVisible = visible;
+        if (interactionUI) interactionUI.SetActive(visible);
+    }
+
+    private void SetInformableVisible(bool visible)
+    {
+        if (informableVisible == visible) return;
+        informableVisible = visible;
+        if (informableUI) informableUI.SetActive(visible);
     }
 }

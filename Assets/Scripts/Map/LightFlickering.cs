@@ -11,7 +11,7 @@ public class LightFlickering : MonoBehaviour
     void Start()
     {
         pointLight = GetComponentInChildren<Light>();
-        if (pointLight == null) return;
+        if (!pointLight) return;
         StartCoroutine(Flicker());
     }
 

@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dc3f621096a0bd4797a374d4a2a3556, type: 3}
+  m_Name: AK47Data
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: AK47
+  reloadType: 1
+  useShotgunDamageFalloff: 0
+  damage: 18
+  fireRate: 11
+  hitForce: 20
+  reloadSpeed: 1.5
+  magSize: 30
+  startingReserveAmmo: 30
+  shootAnimation: 0
+  scopePos: {x: 0, y: 0.025, z: -0.35}
+  kickbackForce: 0.23
+  resetSmooth: 6
+  recoilX: -3
+  recoilY: 2.2
+  recoilZ: 0.5
+  aimRecoilX: -1
+  aimRecoilY: 1
+  aimRecoilZ: 0.25
+  snapiness: 8
+  returnSpeed: 1.2
+  slideEndPosition: {x: 0, y: 0, z: 0}
+  magazineReloadPosition: {x: 0, y: -2, z: 0}
+  slideMoveTime: 0
+  loopEndSound: {fileID: 0}
+  emptyMagSound: {fileID: 8300000, guid: 8ab6a5d6760c3714386f06acbce8bad3, type: 3}
+  shootSound:
+  - {fileID: 8300000, guid: 104755200ced6ff4880a25abc0dc37a9, type: 3}
+  reloadOutSound:
+  - {fileID: 8300000, guid: d60d223315a3ff64e878bcf596db19cb, type: 3}
+  - {fileID: 8300000, guid: c46aa6de8cd17cc42aa25ecf57d9e834, type: 3}
+  - {fileID: 8300000, guid: 38c52896a3ca04f4b995c3def413a729, type: 3}
+  reloadInSound:
+  - {fileID: 8300000, guid: bca8830f5c4f0524b85d4330976029bc, type: 3}
+  - {fileID: 8300000, guid: 63cbffd4cc602e04bb890aa64ac7b239, type: 3}
+  - {fileID: 8300000, guid: 78e3fadfe6386014fbffb87b7cdb95c8, type: 3}
+  chokeSound: []

@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dc3f621096a0bd4797a374d4a2a3556, type: 3}
+  m_Name: PumpActionShotgunData
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: Pump Action Shotgun
+  reloadType: 2
+  useShotgunDamageFalloff: 1
+  damage: 91
+  fireRate: 1.2
+  hitForce: 40
+  reloadSpeed: 0.4
+  magSize: 8
+  startingReserveAmmo: 8
+  shootAnimation: 1
+  scopePos: {x: 0, y: 0.05, z: -0.35}
+  kickbackForce: 1.7
+  resetSmooth: 3
+  recoilX: -20
+  recoilY: 3
+  recoilZ: 0.6
+  aimRecoilX: -7
+  aimRecoilY: 1
+  aimRecoilZ: 0.2
+  snapiness: 20
+  returnSpeed: 1
+  slideEndPosition: {x: 0.4, y: 0, z: 0}
+  magazineReloadPosition: {x: 0, y: 0, z: 0}
+  slideMoveTime: 0.5
+  loopEndSound: {fileID: 0}
+  emptyMagSound: {fileID: 8300000, guid: d39ae5b64f555e042a15f66722cc81f2, type: 3}
+  shootSound:
+  - {fileID: 8300000, guid: 010652aec35e84e468a2f5ee610e5377, type: 3}
+  - {fileID: 8300000, guid: 5cebc28160ef21540ac55b4ceca37ffc, type: 3}
+  - {fileID: 8300000, guid: ae618f05aa0c31342b21cb5944209eef, type: 3}
+  - {fileID: 8300000, guid: 04099c486ef6e6040ab9e58ad7d9e607, type: 3}
+  reloadOutSound: []
+  reloadInSound:
+  - {fileID: 8300000, guid: 060cafeb6e6659140b37aedf53fb54f5, type: 3}
+  - {fileID: 8300000, guid: ac7e52dc0fae05a47bbd2c920dcfc4bb, type: 3}
+  - {fileID: 8300000, guid: 4fa65bb4def400f44a3705bb4d11ff1b, type: 3}
+  - {fileID: 8300000, guid: a88b80a96ab8ce74a8cde2f8cc8b7723, type: 3}
+  chokeSound:
+  - {fileID: 8300000, guid: 515070136a78b1443855308f4b6e9619, type: 3}
+  - {fileID: 8300000, guid: db7420e7d4583a546a8809fcafa97c4f, type: 3}
+  - {fileID: 8300000, guid: 3946e0b104084314c88a4714e7f2e34a, type: 3}

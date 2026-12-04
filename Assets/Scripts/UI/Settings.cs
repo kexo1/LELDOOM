@@ -28,152 +28,198 @@ public class Settings : MonoBehaviour
     public Toggle playerSpeedToggle;
     public Toggle invincibilityToggle;
 
+    public void ApplyAllSettings(bool saveAfter = false)
+    {
+        GameSettingsData data = SettingsManager.Current;
+
+        if (data.qualityLevel >= 0 && data.qualityLevel < QualitySettings.names.Length)
+            QualitySettings.SetQualityLevel(data.qualityLevel, true);
+
+        Screen.fullScreen = data.fullscreen;
+        if (fullScreenToggle) fullScreenToggle.SetIsOnWithoutNotify(data.fullscreen);
+
+        QualitySettings.vSyncCount = data.vsync ? 1 : 0;
+        if (vSyncToggle) vSyncToggle.SetIsOnWithoutNotify(data.vsync);
+        if (fpsSlider)
+        {
+            fpsSlider.maxValue = 1000f;
+            fpsSlider.wholeNumbers = true;
+            fpsSlider.interactable = !data.vsync;
+            fpsSlider.SetValueWithoutNotify(data.targetFps);
+        }
+        ApplyFpsRuntime(data.targetFps);
+
+        if (musicSlider) musicSlider.SetValueWithoutNotify(data.musicVolume);
+        ApplyMusicRuntime(data.musicVolume);
+
+        if (sfxSlider) sfxSlider.SetValueWithoutNotify(data.sfxVolume);
+        ApplySfxRuntime(data.sfxVolume);
+
+        if (fovSlider) fovSlider.SetValueWithoutNotify(data.fov);
+        ApplyFovRuntime(data.fov);
+
+        if (sensSlider) sensSlider.SetValueWithoutNotify(data.sensitivity);
+        ApplySensitivityRuntime(data.sensitivity);
+
+        if (postProcessing) postProcessing.SetActive(data.postProcessing);
+        if (postProcessToggle) postProcessToggle.SetIsOnWithoutNotify(data.postProcessing);
+
+        if (playerSpeed) playerSpeed.SetActive(data.showPlayerSpeed);
+        if (playerSpeedToggle) playerSpeedToggle.SetIsOnWithoutNotify(data.showPlayerSpeed);
+
+        if (attributesManager) attributesManager.invincibility = data.invincibility;
+        if (invincibilityToggle) invincibilityToggle.SetIsOnWithoutNotify(data.invincibility);
+
+        if (saveAfter) SettingsManager.Save();
+    }
+
     public void SetVsync()
     {
-        if (vSyncToggle.isOn is false)
-        {
-            QualitySettings.vSyncCount = 0;
-            PlayerPrefs.SetInt("vsyncValue", 0);
-            fpsSlider.interactable = true;
-            PlayerPrefs.Save();
-        }
-        else
-        {
-            QualitySettings.vSyncCount = 1;
-            PlayerPrefs.SetInt("vsyncValue", 1);
-            fpsSlider.interactable = false;
-            PlayerPrefs.Save();
-        }
+        bool enabled = vSyncToggle && vSyncToggle.isOn;
+        QualitySettings.vSyncCount = enabled ? 1 : 0;
+        if (fpsSlider) fpsSlider.interactable = !enabled;
+
+        SettingsManager.Current.vsync = enabled;
+        SettingsManager.Save();
     }
 
     public void SetFullscreen()
     {
-        if (fullScreenToggle.isOn is false)
-        {
-            Screen.fullScreen = false;
-            PlayerPrefs.SetInt("fullScreenValue", 0);
-            PlayerPrefs.Save();
-        }
-        else
-        {
-            Screen.fullScreen = true;
-            PlayerPrefs.SetInt("fullScreenValue", 1);
-            PlayerPrefs.Save();
-        }
+        bool enabled = fullScreenToggle && fullScreenToggle.isOn;
+        Screen.fullScreen = enabled;
+
+        SettingsManager.Current.fullscreen = enabled;
+        SettingsManager.Save();
     }
 
     public void SetPostProcessing()
     {
-        if (postProcessToggle.isOn is false)
-        {
-            postProcessing.SetActive(false);
-            PlayerPrefs.SetInt("postProccesing", 0);
-            PlayerPrefs.Save();
-        }
-        else
-        {
-            postProcessing.SetActive(true);
-            PlayerPrefs.SetInt("postProccesing", 1);
-            PlayerPrefs.Save();
-        }
+        bool enabled = postProcessToggle && postProcessToggle.isOn;
+        if (postProcessing) postProcessing.SetActive(enabled);
+
+        SettingsManager.Current.postProcessing = enabled;
+        SettingsManager.Save();
     }
 
     public void SetPlayerSpeed()
     {
-        if (playerSpeedToggle.isOn is false)
-        {
-            playerSpeed.SetActive(false);
-            PlayerPrefs.SetInt("playerSpeed", 0);
-            PlayerPrefs.Save();
-        }
-        else
-        {
-            playerSpeed.SetActive(true);
-            PlayerPrefs.SetInt("playerSpeed", 1);
-            PlayerPrefs.Save();
-        }
+        bool enabled = playerSpeedToggle && playerSpeedToggle.isOn;
+        if (playerSpeed) playerSpeed.SetActive(enabled);
+
+        SettingsManager.Current.showPlayerSpeed = enabled;
+        SettingsManager.Save();
     }
 
     public void SetInvinciblity()
     {
-        if (invincibilityToggle.isOn is false)
-        {
-            attributesManager.invincibility = false;
-            PlayerPrefs.SetInt("invincibility", 0);
-            PlayerPrefs.Save();
-        }
-        else
-        {
-            attributesManager.invincibility = true;
-            PlayerPrefs.SetInt("invincibility", 1);
-            PlayerPrefs.Save();
-        }
+        bool enabled = invincibilityToggle && invincibilityToggle.isOn;
+        if (attributesManager) attributesManager.invincibility = enabled;
+
+        SettingsManager.Current.invincibility = enabled;
+        SettingsManager.Save();
     }
 
     public void SetFovValue()
     {
-        int fovValue = (int)fovSlider.value;
-        mainMenu._fovText.text = fovValue.ToString();
-        CameraEffects.SetCachedFov(fovValue);
-        PlayerPrefs.SetInt("fovValue", fovValue);
-        PlayerPrefs.Save();
+        if (!fovSlider) return;
+        int fovValue = Mathf.RoundToInt(fovSlider.value);
+        ApplyFovRuntime(fovValue);
+
+        SettingsManager.Current.fov = fovValue;
+        SettingsManager.Save();
     }
 
     public void SetSensitivityValue()
     {
+        if (!sensSlider) return;
         float sensValue = sensSlider.value;
-        mainMenu._sensText.text = Mathf.RoundToInt(sensValue).ToString();
-        MouseLook.SetCachedSensitivity(sensValue);
-        PlayerPrefs.SetFloat("sensValue", sensValue);
-        PlayerPrefs.Save();
+        ApplySensitivityRuntime(sensValue);
+
+        SettingsManager.Current.sensitivity = sensValue;
+        SettingsManager.Save();
     }
 
     public void SetSFXVolume()
     {
+        if (!sfxSlider) return;
         float volume = sfxSlider.value;
-        myMixer.SetFloat("SFX", Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f);
-        mainMenu._sfxText.text = Mathf.RoundToInt(volume * 100).ToString();
-        PlayerPrefs.SetFloat("sfxVolume", volume);
-        PlayerPrefs.Save();
+        ApplySfxRuntime(volume);
+
+        SettingsManager.Current.sfxVolume = volume;
+        SettingsManager.Save();
     }
 
     public void SetMusicVolume()
     {
+        if (!musicSlider) return;
         float volume = musicSlider.value;
-        myMixer.SetFloat("Music", Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f);
-        mainMenu._musicText.text = Mathf.RoundToInt(volume * 100).ToString();
-        PlayerPrefs.SetFloat("musicVolume", volume);
-        PlayerPrefs.Save();
+        ApplyMusicRuntime(volume);
+
+        SettingsManager.Current.musicVolume = volume;
+        SettingsManager.Save();
     }
 
     public void SetFpsValue()
     {
-        int fpsValue = (int)fpsSlider.value;
-        if (fpsLock != null)
-            fpsLock.ApplyFrameRate(fpsValue);
-        else
-            Application.targetFrameRate = fpsValue;
+        if (!fpsSlider) return;
+        int fpsValue = Mathf.RoundToInt(fpsSlider.value);
+        ApplyFpsRuntime(fpsValue);
 
-        mainMenu._fpsText.text = fpsValue.ToString();
-        PlayerPrefs.SetInt("fpsValue", fpsValue);
-        PlayerPrefs.Save();
+        SettingsManager.Current.targetFps = fpsValue;
+        SettingsManager.Save();
     }
 
     public void SetWave(bool updateTextOnly)
-    {   
-        if (!updateTextOnly)
-        {
-            float waveValue = waveSlider.value;
-            waveSpawner.nextWave = (int)waveValue;
-        }
-        
-        mainMenu._waveText.text = (waveSpawner.nextWave + 1).ToString();
+    {
+        if (!waveSpawner) return;
+
+        if (!updateTextOnly && waveSlider)
+            waveSpawner.nextWave = Mathf.RoundToInt(waveSlider.value);
+
+        if (mainMenu && mainMenu._waveText)
+            mainMenu._waveText.text = (waveSpawner.nextWave + 1).ToString();
     }
 
     public void SetQualityLevel(int levelIndex)
     {
+        if (levelIndex < 0 || levelIndex >= QualitySettings.names.Length) return;
+
         QualitySettings.SetQualityLevel(levelIndex, true);
-        PlayerPrefs.SetInt("qualityLevel", levelIndex);
-        PlayerPrefs.Save();
+        SettingsManager.Current.qualityLevel = levelIndex;
+        SettingsManager.Save();
+    }
+
+    private void ApplyFovRuntime(int fovValue)
+    {
+        if (mainMenu && mainMenu._fovText) mainMenu._fovText.text = fovValue.ToString();
+        CameraEffects.SetCachedFov(fovValue);
+    }
+
+    private void ApplySensitivityRuntime(float sensValue)
+    {
+        if (mainMenu && mainMenu._sensText) mainMenu._sensText.text = Mathf.RoundToInt(sensValue).ToString();
+        MouseLook.SetCachedSensitivity(sensValue);
+    }
+
+    private void ApplySfxRuntime(float volume)
+    {
+        if (myMixer) myMixer.SetFloat("SFX", Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f);
+        if (mainMenu && mainMenu._sfxText) mainMenu._sfxText.text = Mathf.RoundToInt(volume * 100f).ToString();
+    }
+
+    private void ApplyMusicRuntime(float volume)
+    {
+        if (myMixer) myMixer.SetFloat("Music", Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f);
+        if (mainMenu && mainMenu._musicText) mainMenu._musicText.text = Mathf.RoundToInt(volume * 100f).ToString();
+    }
+
+    private void ApplyFpsRuntime(int fpsValue)
+    {
+        if (fpsLock)
+            fpsLock.ApplyFrameRate(fpsValue);
+        else
+            Application.targetFrameRate = fpsValue;
+
+        if (mainMenu && mainMenu._fpsText) mainMenu._fpsText.text = fpsValue.ToString();
     }
 }

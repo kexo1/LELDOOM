@@ -93,24 +93,27 @@ public class AudioManager : MonoBehaviour
 
     public void PlayMusic(AudioClip clip)
     {
-        if (clip == null) return;
+        if (!clip || !musicScore) return;
         musicScore.clip = clip;
         musicScore.Play();
     }
 
     public void PlayMusicOnce(AudioClip clip)
     {
-        if (clip == null) return;
+        if (!clip || !musicScore) return;
         musicScore.PlayOneShot(clip);
     }
 
     public void PlaySFX(AudioClip clip)
     {
+        if (!clip || !SFXSource) return;
         SFXSource.PlayOneShot(clip);
     }
 
     public void PlaySFX(params AudioClip[] clips)
     {
-        SFXSource.PlayOneShot(clips[Random.Range(0, clips.Length)]);
+        if (clips == null || clips.Length == 0 || !SFXSource) return;
+        AudioClip clip = clips[Random.Range(0, clips.Length)];
+        if (clip) SFXSource.PlayOneShot(clip);
     }
 }

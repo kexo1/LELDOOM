@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public class CameraEffects : MonoBehaviour
-{   
+{
     [Header("References")]
     [SerializeField] private Transform orientation;
     [SerializeField] private Transform cameraHolder;
@@ -19,9 +19,12 @@ public class CameraEffects : MonoBehaviour
     [Header("Speed Effect")]
     [SerializeField] private float EmissionMultiplier;
     [SerializeField] private float EmissionBase;
+
+    private PlayerMovement playerMovement;
     private float horizontalInput;
+    private float currentRollZ;
     private static float cachedFovBase = 90f;
-    private static bool hasCachedFov = false;
+    private static bool hasCachedFov;
 
     public static void SetCachedFov(float value)
     {
@@ -31,59 +34,70 @@ public class CameraEffects : MonoBehaviour
 
     private void Start()
     {
+        playerMovement = SceneCache.PlayerMovement;
         if (!hasCachedFov)
         {
-            cachedFovBase = PlayerPrefs.GetInt("fovValue", 90);
+            cachedFovBase = SettingsManager.Current.fov;
             hasCachedFov = true;
         }
     }
 
     private void Update()
-    {   
+    {
         if (Time.timeScale == 0f) return;
 
+        float dt = Time.deltaTime;
         horizontalInput = Input.GetAxisRaw("Horizontal");
 
-        SpeedEffect();
-        CameraRotation();
-        FixCameraClipping();
+        UpdateSpeedEffect(dt);
+        UpdateCameraTilt(dt);
+        UpdateCameraHeight(dt);
     }
 
-    private void SpeedEffect()
+    private void UpdateSpeedEffect(float dt)
     {
         float rbSpeed = rigidBody.linearVelocity.magnitude;
-        speedEffect.transform.SetPositionAndRotation(playerCamera.transform.position + playerCamera.transform.forward * 1.3f, playerCamera.transform.rotation);
+        speedEffect.transform.SetPositionAndRotation(
+            playerCamera.transform.position + playerCamera.transform.forward * 1.3f,
+            playerCamera.transform.rotation);
+
         var emission = speedEffect.emission;
-        
+        float damp = 1f - Mathf.Exp(-10f * dt);
+
         if (rbSpeed > 16f)
         {
+            float speedDelta = Mathf.Sqrt(rbSpeed - 16f);
             float currentRate = emission.rateOverTime.constant;
-            emission.rateOverTime = Mathf.Lerp(currentRate, EmissionBase + Mathf.Sqrt(rbSpeed - 16f) * EmissionMultiplier, 10f * Time.deltaTime);
+            emission.rateOverTime = Mathf.Lerp(currentRate, EmissionBase + speedDelta * EmissionMultiplier, damp);
+
             if (!WeaponManager.IsScoping)
-                playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, cachedFovBase + Mathf.Sqrt(rbSpeed - 16f) * fovMultiplier, 10f * Time.deltaTime);
+                playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, cachedFovBase + speedDelta * fovMultiplier, damp);
         }
         else
         {
             emission.rateOverTime = 0f;
             if (!WeaponManager.IsScoping)
-                playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, cachedFovBase, 10f * Time.deltaTime);
+                playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, cachedFovBase, damp);
         }
-    }   
-
-    private void CameraRotation()
-    {
-        playerCamera.transform.localRotation = Quaternion.Slerp(playerCamera.transform.localRotation, Quaternion.identity, 5f * Time.deltaTime);
-        playerCamera.transform.localRotation *= Quaternion.Euler(new Vector3(0 , 0, -1 * horizontalInput * cameraRotationSize * Time.deltaTime * 60f));
     }
 
-    private void FixCameraClipping()
+    private void UpdateCameraTilt(float dt)
     {
-        cameraHolder.localPosition = Vector3.Lerp(cameraHolder.localPosition, new Vector3(0, cameraHeightTarget, 0), Time.deltaTime * 4);
+        // Framerate-independent target strafe roll
+        float targetRollZ = -horizontalInput * cameraRotationSize * 12f;
+        float damp = 1f - Mathf.Exp(-8f * dt);
+        currentRollZ = Mathf.Lerp(currentRollZ, targetRollZ, damp);
+        playerCamera.transform.localRotation = Quaternion.Euler(0f, 0f, currentRollZ);
+    }
 
-        if (rigidBody.linearVelocity.y < -0.1f)
-            cameraHeightTarget = 0.6f;
-        else
-            cameraHeightTarget = 0.3f;
+    private void UpdateCameraHeight(float dt)
+    {
+        // Let PlayerMovement control cameraHolder height while sliding or under a ceiling
+        if (playerMovement && (playerMovement.sliding || playerMovement.underCeiling))
+            return;
 
+        cameraHeightTarget = rigidBody.linearVelocity.y < -0.1f ? 0.6f : 0.3f;
+        float damp = 1f - Mathf.Exp(-4f * dt);
+        cameraHolder.localPosition = Vector3.Lerp(cameraHolder.localPosition, new Vector3(0f, cameraHeightTarget, 0f), damp);
     }
 }

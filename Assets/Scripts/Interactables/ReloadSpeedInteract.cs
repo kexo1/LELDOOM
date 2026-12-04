@@ -1,46 +1,44 @@
 using UnityEngine;
 
-public class ReloadSpeedInteract: MonoBehaviour, IInteractable
+public class ReloadSpeedInteract : MonoBehaviour, IInteractable
 {
-    private Weapon weapon;
     [SerializeField] private WeaponSwitching weaponSwitch;
     [SerializeField] private AudioManager audioManager;
     [SerializeField] private GameObject abilities;
     [SerializeField] private GameObject weaponHolder;
     [SerializeField] private GameObject capybara;
 
-    public string GetDescription() {
-        return $"-{GetReloadValue()} seconds Reload time on {weapon.gameObject.name}. (Current: {weapon.reloadSpeed})";
+    private Weapon CurrentWeapon => weaponSwitch ? weaponSwitch.heldWeapon : null;
+
+    public string GetDescription()
+    {
+        Weapon weapon = CurrentWeapon;
+        if (!weapon) return string.Empty;
+        return $"-{GetReloadValue(weapon)} seconds Reload time on {weapon.gameObject.name}. (Current: {weapon.reloadSpeed})";
     }
 
-    public void Interact() {
-        float newReloadSpeed = Mathf.Round((weapon.reloadSpeed - GetReloadValue()) * 100f) / 100f;
-        if (newReloadSpeed >= GetMinReloadValue() - 0.001f)
+    public void Interact()
+    {
+        Weapon weapon = CurrentWeapon;
+        if (!weapon) return;
+
+        float newReloadSpeed = Mathf.Round((weapon.reloadSpeed - GetReloadValue(weapon)) * 100f) / 100f;
+        if (newReloadSpeed >= GetMinReloadValue(weapon) - 0.001f)
         {
             weapon.reloadSpeed = newReloadSpeed;
-            audioManager.PlaySFX(audioManager.nextWave);
-            abilities.SetActive(false);
-            capybara.SetActive(false);
+            if (audioManager) audioManager.PlaySFX(audioManager.nextWave);
+            if (abilities) abilities.SetActive(false);
+            if (capybara) capybara.SetActive(false);
         }
     }
 
-    private void FixedUpdate() {
-        weapon = weaponSwitch.heldWeapon;
+    private static float GetReloadValue(Weapon weapon)
+    {
+        return weapon.gameObject.name == "Pump Action Shotgun" ? 0.05f : 0.2f;
     }
 
-    float GetReloadValue()
+    private static float GetMinReloadValue(Weapon weapon)
     {
-        if (weapon.gameObject.name == "Pump Action Shotgun")
-            return 0.05f;
-        else
-            return 0.2f;
-    }
-
-    float GetMinReloadValue()
-    {
-        if (weapon.gameObject.name == "Pump Action Shotgun")
-            return 0.1f;
-        else
-            return 0.3f;
+        return weapon.gameObject.name == "Pump Action Shotgun" ? 0.1f : 0.3f;
     }
 }

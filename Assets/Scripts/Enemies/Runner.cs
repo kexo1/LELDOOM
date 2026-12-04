@@ -1,128 +1,64 @@
-using Vector3 = UnityEngine.Vector3;
 using UnityEngine;
-using UnityEngine.AI;
-using System.Collections;
-using UnityEngine.Audio;
 
-public class Runner : MonoBehaviour
-{   
-    [Header("References")]
-    [SerializeField] private NavMeshAgent agent;
-    [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioMixer sfxMixer;
-    [SerializeField] private AudioClip enemyAmbushSound;
-    [SerializeField] private AudioClip deathSound;
-    [SerializeField] private AudioClip spottedSound;
-    [SerializeField] private AudioClip shootSound;
-    [SerializeField] private LayerMask whatIsGround, whatIsPlayer;
-    private Transform playerObject;
-    private PlayerMovement player;
-    private GameObject bloodExplosion;
+public class Runner : EnemyStateManager
+{
+    [Header("Runner Attacking")]
+    public int damage;
+    public float dashSpeedMultiplier;
+
     private Camera playerCamera;
     private AttributesManager playerHealth;
-    private GameObject ammoPack;
-    
-    [Header("Patrolling")]
-    [SerializeField] private Vector3 walkPoint;
-    [SerializeField] private bool walkPointSet;
-    [SerializeField] private float walkPointRange;
+    private float baseAgentSpeed;
+    private float dashActiveTimer;
+    private float dashCooldownTimer;
 
-    [Header("Attacking")]
-    public int damage;
-    public float timeBetweenAttacks;
-    public bool ability;
-    public float dashSpeedMultiplier;
-    private bool alreadyAttacked;
-    private float dashCooldown;
-    private float leftRight = 1f;
-    
-    [Header("States")]
-    public bool playerInSightRange;
-    public bool ambushed;
-    [SerializeField] private bool playerInAttackRange;
-    [SerializeField] private float sightRange;
-    [SerializeField] private float attackRange;
-    [SerializeField] private bool playerIsVisible;
-    private bool spotted = false;
-    private bool isDead = false;
-    private float aiSenseTimer;
-    private const float AiSenseInterval = 0.1f;
+    protected override float PreferredFlankRadius => 1.55f;
+    protected override float AgentStoppingDistance => 1.45f;
+    protected override float MinPlayerClearance => 1.35f;
 
-    private float agentSpeed;
-    private bool coolDownSwitch = true;
-    private readonly int excludedLayerMask = ~(1 << 9);
-
-    private void OnEnable()
+    protected override void OnEnemyStart()
     {
-        SceneCache.RegisterEnemy();
-    }
-
-    private void OnDisable()
-    {
-        SceneCache.UnregisterEnemy();
-    }
-
-    private void Start() 
-    {
-        playerObject = SceneCache.PlayerObject;
         playerHealth = SceneCache.PlayerAttributes;
         playerCamera = SceneCache.PlayerCamera;
-        player = SceneCache.PlayerMovement;
-        bloodExplosion = SceneCache.BloodExplosion;
-        ammoPack = SceneCache.AmmoPack;
-        agentSpeed = agent.speed;
-
-        aiSenseTimer = Random.Range(0f, AiSenseInterval);
+        if (agent) baseAgentSpeed = agent.speed;
+        dashCooldownTimer = Random.Range(1.5f, 3f);
     }
 
-    private void FixedUpdate()
+    public override void ConfigureForWave(WaveSpawner.Wave wave)
     {
-        if (playerObject == null) return;
+        damage = wave.runnerDamage;
+        timeBetweenAttacks = wave.runnerAttackSpeed;
+        ability = wave.runnerAbility;
+        dashSpeedMultiplier = wave.runnerDashSpeedMultiplier;
 
-        dashCooldown += Time.fixedDeltaTime;
-
-        aiSenseTimer -= Time.fixedDeltaTime;
-        if (aiSenseTimer <= 0f)
+        if (agent)
         {
-            aiSenseTimer += AiSenseInterval;
-            GetRanges();
-            StateManager();
-        }
-        else if (!ambushed && playerInSightRange && playerInAttackRange && playerIsVisible)
-        {
-            AttackPlayer();
-        }
-
-        if (coolDownSwitch == true)
-            StartCoroutine(DashCooldown());
-    }
-
-    private void StateManager()
-    {
-        if (!ambushed)
-        {
-            if (!playerInSightRange && !playerInAttackRange) Patrolling();
-            if ((playerInSightRange && !playerInAttackRange) || (playerInSightRange && playerInAttackRange && !playerIsVisible)) ChasePlayer();
-            if (playerInSightRange && playerInAttackRange && playerIsVisible) AttackPlayer();
-
-        } else {
-
-            ChasePlayer();
-            if (playerInAttackRange)
-            {
-                walkPointSet = false;
-                ambushed = false;
-            }
+            agent.speed = wave.runnerSpeed;
+            agent.acceleration = wave.runnerSpeed * 5f;
+            baseAgentSpeed = wave.runnerSpeed;
         }
     }
 
-    private void GetRanges()
+    protected override void OnEnemyFixedTick(float fixedDt)
     {
-        Vector3 toPlayer = playerObject.position - transform.position;
+        if (dashActiveTimer > 0f)
+        {
+            dashActiveTimer -= fixedDt;
+            if (dashActiveTimer <= 0f && agent)
+                agent.speed = baseAgentSpeed;
+        }
+
+        if (dashCooldownTimer > 0f)
+            dashCooldownTimer -= fixedDt;
+    }
+
+    protected override void UpdateSensing()
+    {
+        Vector3 toPlayer = playerTarget.position - transform.position;
         float sightRangePad = sightRange + 0.5f;
         playerInSightRange = toPlayer.sqrMagnitude <= sightRangePad * sightRangePad;
 
-        Vector3 toPlayerFromUpper = playerObject.position - (transform.position + Vector3.up);
+        Vector3 toPlayerFromUpper = playerTarget.position - (transform.position + Vector3.up);
         float attackRangePad = attackRange + 0.5f;
         playerInAttackRange = toPlayerFromUpper.sqrMagnitude <= attackRangePad * attackRangePad;
 
@@ -132,150 +68,53 @@ public class Runner : MonoBehaviour
             return;
         }
 
-        var castOrigin = transform.position + Vector3.up;
-        var castTarget = playerObject.position + Vector3.down - transform.position;
+        Vector3 castOrigin = transform.position + Vector3.up;
+        Vector3 castTarget = playerTarget.position + Vector3.down - transform.position;
 
-        if (Physics.Raycast(castOrigin, castTarget, out RaycastHit hit, attackRange + 1, excludedLayerMask))
-        { 
-            playerIsVisible = hit.collider.gameObject.CompareTag("Player");
-        }
+        if (Physics.Raycast(castOrigin, castTarget, out RaycastHit hit, attackRange + 1f, excludedLayerMask))
+            playerIsVisible = hit.collider.CompareTag("Player");
         else
-        {
             playerIsVisible = false;
-        }
 
-        Vector3 directionToEnemy = transform.position - playerCamera.transform.position;
-        float angle = Vector3.Angle(playerCamera.transform.forward, directionToEnemy);
-
-        if (ability && angle <= playerCamera.fieldOfView * 0.75f && playerInSightRange)
-            Dash();
-    }
-
-    private void Dash()
-    {
-
-        if (dashCooldown <= 0.3f)
+        if (ability && playerCamera && dashCooldownTimer <= 0f)
         {
-            
-            Vector3 toPlayer = playerObject.position - transform.position;
-            
-            float distanceToPlayer = toPlayer.magnitude;
-            float desiredDistance = attackRange;
-
-            if (distanceToPlayer > desiredDistance && distanceToPlayer <= sightRange)
-                agent.speed = agentSpeed * dashSpeedMultiplier;
+            Vector3 directionToEnemy = transform.position - playerCamera.transform.position;
+            float angle = Vector3.Angle(playerCamera.transform.forward, directionToEnemy);
+            if (angle <= playerCamera.fieldOfView * 0.75f)
+                TryStartDash(toPlayer.sqrMagnitude);
         }
-        else
-            agent.speed = agentSpeed;
     }
 
-    private IEnumerator DashCooldown()
+    private void TryStartDash(float distSqr)
     {
-        leftRight *= -1;
-        agent.speed = agentSpeed;
-        coolDownSwitch = false;
+        if (!agent) return;
 
-        yield return new WaitForSeconds(Random.Range(1.5f, 3f));
-
-        dashCooldown = 0f;
-        coolDownSwitch = true;
-    }
-    
-    private void Patrolling()
-    {
-
-        if (!walkPointSet) SearchWalkPoint();
-
-        if (walkPointSet)
-            agent.SetDestination(walkPoint);
-
-        Vector3 distanceToWalkPoint = transform.position - walkPoint;
-
-        if (distanceToWalkPoint.sqrMagnitude < 1f)
-            walkPointSet = false;
-    }
-
-    private void ChasePlayer()
-    {
-        agent.SetDestination(player.groundPosition);
-        
-        walkPointSet = false;
-        agent.isStopped = false;
-
-        if (!spotted)
+        if (distSqr > attackRange * attackRange && distSqr <= sightRange * sightRange)
         {
-            if(Random.Range(0, 3) == 1)
-            {
-                audioSource.PlayOneShot(spottedSound);
-            }
-            
-            spotted = true;
+            agent.speed = baseAgentSpeed * dashSpeedMultiplier;
+            dashActiveTimer = 0.3f;
+            dashCooldownTimer = Random.Range(1.5f, 3f);
         }
     }
 
-    public void Ambushed()
+    protected override void PerformAttack()
     {
-        ambushed = true;
-        audioSource.PlayOneShot(enemyAmbushSound);
-    }
+        if (agent) agent.isStopped = true;
+        FacePlayer();
 
-    private void AttackPlayer()
-    {   
-        agent.isStopped = true;
-        transform.LookAt(new Vector3(playerObject.transform.position.x, transform.position.y, playerObject.transform.position.z));
-        
-        if (!alreadyAttacked)
-        {   
-            alreadyAttacked = true;
-            Invoke(nameof(ResetAttack), timeBetweenAttacks);
+        if (alreadyAttacked) return;
+
+        alreadyAttacked = true;
+        attackCooldownTimer = timeBetweenAttacks;
+
+        if (playerHealth)
             playerHealth.DealDamage(playerHealth.gameObject, damage);
+
+        if (audioSource && shootSound)
             audioSource.PlayOneShot(shootSound);
-        }
     }
 
-    private void ResetAttack()
-    {
-        alreadyAttacked = false;
-    }
-
-    private void SearchWalkPoint()
-    {
-        float randomZ = Random.Range(-walkPointRange, walkPointRange);
-        float randomX = Random.Range(-walkPointRange, walkPointRange);
-        Vector3 randomPoint = transform.position + new Vector3(randomX, 0f, randomZ);
-
-        if (NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, walkPointRange, NavMesh.AllAreas))
-        {
-            // Choose the random point based on the agent's current position and walk point
-            Vector3 agentToRandomPoint = hit.position - transform.position;
-            randomPoint = hit.position + agentToRandomPoint.normalized * 2f;
-
-            if (NavMesh.SamplePosition(randomPoint, out hit, walkPointRange, NavMesh.AllAreas))
-            {
-                walkPoint = hit.position;
-                walkPointSet = true;
-            }
-        }
-    }
-
-    public void KillEnemy()
-    {
-        if (isDead) return;
-        isDead = true;
-
-        ObjectPoolManager.SpawnParticle(bloodExplosion, transform.position, Quaternion.identity, 1f);
-        SceneCache.PlayPooledSFX(deathSound, sfxMixer);
-
-        if (Random.Range(0, 3) == 1)
-        {
-            var origin = transform.position + Vector3.up;
-            Instantiate(ammoPack, origin, Quaternion.identity);
-        }
-
-        Destroy(gameObject);
-    }
-
-    private void OnDrawGizmosSelected() 
+    protected override void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position + Vector3.up, attackRange);

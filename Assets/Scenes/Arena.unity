@@ -1033,6 +1033,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2127798313}
     - target: {fileID: 1366232190881786696, guid: 018656a98ec10f343b5d7fd90ecbad36, type: 3}
+      propertyPath: weaponData
+      value: 
+      objectReference: {fileID: 11400000, guid: bd191d942121bbe42bc321275d7df962, type: 2}
+    - target: {fileID: 1366232190881786696, guid: 018656a98ec10f343b5d7fd90ecbad36, type: 3}
       propertyPath: hitParticle
       value: 
       objectReference: {fileID: 1742221823}
@@ -541515,7 +541519,6 @@ MonoBehaviour:
     spawnRate: 3
   timeBetweenWaves: 5
   state: 2
-  enemyCounts: []
   timePlayed: 0
   pickWave: 0
   nextWave: -1
@@ -576637,7 +576640,7 @@ MonoBehaviour:
   m_OverrideTileSize: 0
   m_TileSize: 256
   m_OverrideVoxelSize: 1
-  m_VoxelSize: 0.05
+  m_VoxelSize: 0.1
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: 9dfb5aa2d0cd87f4e9b18eb25f02e9da, type: 2}
   m_BuildHeightMesh: 0
@@ -580177,6 +580180,10 @@ PrefabInstance:
       propertyPath: background
       value: 
       objectReference: {fileID: 2127798313}
+    - target: {fileID: 2666894901897476121, guid: 25a0f705773e2084281f087eba947ac1, type: 3}
+      propertyPath: weaponData
+      value: 
+      objectReference: {fileID: 11400000, guid: 5579654b6e9cee14c818c4d026a0cae6, type: 2}
     - target: {fileID: 2666894901897476121, guid: 25a0f705773e2084281f087eba947ac1, type: 3}
       propertyPath: hitParticle
       value: 
@@ -585603,7 +585610,6 @@ GameObject:
   - component: {fileID: 2135267999}
   - component: {fileID: 2135268008}
   - component: {fileID: 2135267998}
-  - component: {fileID: 2135268003}
   - component: {fileID: 2135268007}
   m_Layer: 3
   m_Name: Player
@@ -585625,14 +585631,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   orientation: {fileID: 1516934830}
+  cameraHolder: {fileID: 725066312}
   capsuleCollider: {fileID: 231195131}
   rigidBody: {fileID: 2135268007}
   playerSpeed: {fileID: 1707063021}
   audioManager: {fileID: 1283052196}
-  slideScript: {fileID: 2135268003}
+  playerHealth: {fileID: 231195132}
+  playerScript: {fileID: 2135268008}
   walkSpeed: 12
   maxSlideSlopeSpeed: 30
-  slideMultiplier: 0.2
   crouchSpeed: 3
   playerPredictionTime: 1.5
   desiredMoveSpeed: 0
@@ -585643,8 +585650,16 @@ MonoBehaviour:
   airMultiplier: 0.7
   groundTimer: 0.2
   jumpBufferTime: 0.2
-  jumpStrike: 0
+  bunnyHopStacks: 0
   maxJumpStrikes: 4
+  slideSpeed: 15
+  slideForce: 200
+  slideTimer: 0
+  autoDetectCeiling: 1
+  crouchSmooth: 20
+  maxSlideTime: 0.75
+  slideCooldown: 0.15
+  slideKey: 306
   groundDrag: 7
   playerHeight: 2
   whatIsGround:
@@ -585678,37 +585693,6 @@ Transform:
   - {fileID: 725066312}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2135268003
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2135267996}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ec742cfee6968f04ca42cd137ac0738b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  orientation: {fileID: 1516934830}
-  cameraHolder: {fileID: 725066312}
-  capsuleCollider: {fileID: 231195131}
-  rigidBody: {fileID: 2135268007}
-  pm: {fileID: 2135267998}
-  playerHealth: {fileID: 231195132}
-  playerScript: {fileID: 2135268008}
-  audioManager: {fileID: 1283052196}
-  layerMask: 0
-  slideSpeed: 15
-  slideForce: 200
-  slideTimer: 0
-  autoDetectCeiling: 1
-  crouchSmooth: 20
-  maxSlideTime: 0.75
-  slideCooldown: 0.15
-  slideKey: 306
-  slideSoundVolume: 0.03
-  slideSounds: []
 --- !u!54 &2135268007
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -587433,6 +587417,10 @@ PrefabInstance:
       propertyPath: background
       value: 
       objectReference: {fileID: 2127798313}
+    - target: {fileID: 2367504336595056430, guid: 61009eb328cbb92409885e323be75311, type: 3}
+      propertyPath: weaponData
+      value: 
+      objectReference: {fileID: 11400000, guid: 00bf2eb5627df914eb719f652eff9416, type: 2}
     - target: {fileID: 2367504336595056430, guid: 61009eb328cbb92409885e323be75311, type: 3}
       propertyPath: hitParticle
       value: 
@@ -592202,6 +592190,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2127798313}
     - target: {fileID: 8232575944678929900, guid: 7f0020dbda4971746aa666d1cc78e0f6, type: 3}
+      propertyPath: weaponData
+      value: 
+      objectReference: {fileID: 11400000, guid: 96ff8c7f953a702409b1a8873b6ef02e, type: 2}
+    - target: {fileID: 8232575944678929900, guid: 7f0020dbda4971746aa666d1cc78e0f6, type: 3}
       propertyPath: hitParticle
       value: 
       objectReference: {fileID: 1742221823}
@@ -593469,6 +593461,10 @@ PrefabInstance:
       propertyPath: background
       value: 
       objectReference: {fileID: 2127798313}
+    - target: {fileID: 486049857636731607, guid: bec79d05814b7644c8daa4156c0a3dd6, type: 3}
+      propertyPath: weaponData
+      value: 
+      objectReference: {fileID: 11400000, guid: a6930cececd4e144ab27c43ff07debe2, type: 2}
     - target: {fileID: 486049857636731607, guid: bec79d05814b7644c8daa4156c0a3dd6, type: 3}
       propertyPath: hitParticle
       value: 
@@ -595690,6 +595686,10 @@ PrefabInstance:
       propertyPath: background
       value: 
       objectReference: {fileID: 2127798313}
+    - target: {fileID: 7746137065366278572, guid: cd3d7cb82f4513f4ea507f22254e3adc, type: 3}
+      propertyPath: weaponData
+      value: 
+      objectReference: {fileID: 11400000, guid: c62d7d1f276323345be2d6f315ca5cf7, type: 2}
     - target: {fileID: 7746137065366278572, guid: cd3d7cb82f4513f4ea507f22254e3adc, type: 3}
       propertyPath: hitParticle
       value: 

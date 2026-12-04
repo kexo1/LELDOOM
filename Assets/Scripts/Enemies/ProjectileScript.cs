@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class ProjectileScript : MonoBehaviour
@@ -7,6 +6,7 @@ public class ProjectileScript : MonoBehaviour
     private bool hasHit;
     public int damage;
     public WhichProjectile projectile;
+
     public enum WhichProjectile
     {
         mago,
@@ -27,7 +27,7 @@ public class ProjectileScript : MonoBehaviour
 
     private void ResolveImpactPrefab()
     {
-        if (impactParticlePrefab != null) return;
+        if (impactParticlePrefab) return;
 
         if (projectile == WhichProjectile.mago)
             impactParticlePrefab = SceneCache.MagoProjectileImpact;
@@ -37,21 +37,16 @@ public class ProjectileScript : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (hasHit) return;
-
-        if (other.gameObject.name == "EnemyObject" || other.gameObject.CompareTag("Pickables") || other.gameObject.CompareTag("Projectile"))
+        if (hasHit || CombatCollisionHelper.ShouldIgnoreProjectileHit(other))
             return;
 
         hasHit = true;
 
-        if (other.gameObject.name == "PlayerObject" && other.TryGetComponent<AttributesManager>(out var atm))
-            atm.DealDamage(atm.gameObject, damage);
+        CombatCollisionHelper.TryDamagePlayerFromCollider(other, damage);
 
         ResolveImpactPrefab();
-        if (impactParticlePrefab != null)
-        {
+        if (impactParticlePrefab)
             ObjectPoolManager.SpawnParticle(impactParticlePrefab, transform.position, Quaternion.identity);
-        }
 
         ObjectPoolManager.Return(gameObject);
     }

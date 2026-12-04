@@ -1,23 +1,23 @@
 using UnityEngine;
 
-public class AmmoPickup : MonoBehaviour
+public class AmmoPickup : PickupBase
 {
     public WeaponManager weaponManager;
     [SerializeField] private AudioManager audioManager;
     [SerializeField] private GameObject parent;
-    private bool pickedUp;
 
-    private void OnTriggerEnter(Collider other)
-    {   
-        if (pickedUp || !other.CompareTag("Player")) return;
-        if (weaponManager == null || weaponManager.heldWeapon == null) return;
-        pickedUp = true;
+    protected override bool TryConsume(Collider playerCollider)
+    {
+        if (!weaponManager || !weaponManager.heldWeapon) return false;
 
         weaponManager.heldWeapon.allAmmo += weaponManager.heldWeapon.magSize;
-        weaponManager.heldWeapon._ammoText.text = weaponManager.heldWeapon.ammo + " / " + weaponManager.heldWeapon.allAmmo;
-        
-        if (audioManager != null)
+        if (weaponManager.heldWeapon._ammoText)
+            weaponManager.heldWeapon._ammoText.text = $"{weaponManager.heldWeapon.ammo} / {weaponManager.heldWeapon.allAmmo}";
+
+        if (audioManager)
             audioManager.PlaySFX(audioManager.ammoPickupSound);
-        Destroy(parent != null ? parent : gameObject);
+
+        Destroy(parent ? parent : gameObject);
+        return true;
     }
 }

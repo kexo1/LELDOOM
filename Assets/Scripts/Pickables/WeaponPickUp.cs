@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class WeaponPickUp : MonoBehaviour
+public class WeaponPickUp : PickupBase
 {
     [SerializeField] private WeaponSwitching weaponSwitching;
     [SerializeField] private WaveSpawner waveSpawner;
@@ -10,24 +10,26 @@ public class WeaponPickUp : MonoBehaviour
     [SerializeField] private GameObject weaponHolder;
     [SerializeField] private GameObject door;
     [SerializeField] private GameObject player;
-    private bool pickedUp;
 
-    private void OnTriggerEnter(Collider other)
-    {   
-        if (pickedUp || !other.CompareTag("Player")) return;
-        pickedUp = true;
+    protected override bool TryConsume(Collider playerCollider)
+    {
+        if (malorian && weaponHolder)
+            malorian.transform.parent = weaponHolder.transform;
 
-        malorian.transform.parent = weaponHolder.transform;
-        weaponSwitching.SetWeapons();
-        weaponSwitching.Select(1);
-        // Show player he got new weapon
-        waveSpawner.StartCoroutine(waveSpawner.WeaponPopUp());
+        if (weaponSwitching)
+        {
+            weaponSwitching.SetWeapons();
+            weaponSwitching.Select(1);
+        }
 
-        door.SetActive(true);
-        player.transform.position = new Vector3(0, 1.05f, 0);
-        audioManager.PlaySFX(audioManager.secretFound);
+        if (waveSpawner)
+            waveSpawner.StartCoroutine(waveSpawner.WeaponPopUp());
 
-        //Destroy(malorianAnimator.GetComponent<Animator>());
-        Destroy(gameObject, 6);
+        if (door) door.SetActive(true);
+        if (player) player.transform.position = new Vector3(0f, 1.05f, 0f);
+        if (audioManager) audioManager.PlaySFX(audioManager.secretFound);
+
+        Destroy(gameObject, 6f);
+        return true;
     }
 }

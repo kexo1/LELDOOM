@@ -1,54 +1,11 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.AI;
 
 public class WaveSpawner : MonoBehaviour
 {
-    [Header("Enemies")]
-    [SerializeField] private GameObject magoObject;
-    [SerializeField] private GameObject runnerObject;
-    [SerializeField] private GameObject ramboObject;
-
-    [Header("Projectiles")]
-    [SerializeField] private GameObject magoProjectile;
-    [SerializeField] private GameObject ramboProjectile;
-    [SerializeField] private GameObject ramboLeadProjectile;
-
-    [Header("Weapons")]
-    [SerializeField] private WeaponSwitching weaponSwitching;
-    [SerializeField] private GameObject tommyGun;
-    [SerializeField] private GameObject ak47;
-    [SerializeField] private GameObject shotgun;
-    [SerializeField] private GameObject mg3;
-    [SerializeField] private GameObject weaponHolder;
-
-    [Header("Other")]
-    [SerializeField] private PlayerUI playerUI;
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private GameObject abilities;
-    [SerializeField] private GameObject weaponPopUp;
-    [SerializeField] private GameObject secretDoor;
-    [SerializeField] private TMP_Text waveInfo;
-    [SerializeField] private Settings settings;
-    
-    private float waveCountdown;
-    private NavMeshAgent agent;
-    private Mago magoScript;
-    private Runner runnerScript;
-    private Rambo ramboScript;
-    private bool receivedWeapon = true;
-    private Transform[] spawnPosts;
-    private bool waveMusic = false;
-
-    private int lastIndexUsed = 0;
-    private int lastDisplayedCountdown = -1;
-    private int lastDisplayedWave = -1;
-    private int lastDisplayedAlive = -1;
-    
-    private enum SpawnState
+    public enum SpawnState
     {
         Spawning,
         Waiting,
@@ -56,7 +13,7 @@ public class WaveSpawner : MonoBehaviour
         PickBoost
     }
 
-    [System.Serializable]
+    [Serializable]
     public class Wave
     {
         public int magoCount;
@@ -90,235 +47,263 @@ public class WaveSpawner : MonoBehaviour
         public float spawnRate;
     }
 
+    [Header("Enemies")]
+    [SerializeField] private GameObject magoObject;
+    [SerializeField] private GameObject runnerObject;
+    [SerializeField] private GameObject ramboObject;
+
+    [Header("Projectiles")]
+    [SerializeField] private GameObject magoProjectile;
+    [SerializeField] private GameObject ramboProjectile;
+    [SerializeField] private GameObject ramboLeadProjectile;
+
+    [Header("Weapons")]
+    [SerializeField] private WeaponSwitching weaponSwitching;
+    [SerializeField] private GameObject tommyGun;
+    [SerializeField] private GameObject ak47;
+    [SerializeField] private GameObject shotgun;
+    [SerializeField] private GameObject mg3;
+    [SerializeField] private GameObject weaponHolder;
+
+    [Header("Other")]
+    [SerializeField] private PlayerUI playerUI;
+    [SerializeField] private AudioManager audioManager;
+    [SerializeField] private GameObject abilities;
+    [SerializeField] private GameObject weaponPopUp;
+    [SerializeField] private GameObject secretDoor;
+    [SerializeField] private TMP_Text waveInfo;
+    [SerializeField] private Settings settings;
+
     public Wave[] waves;
 
     [Header("Wave Settings")]
     [SerializeField] private float timeBetweenWaves;
     [SerializeField] private SpawnState state = SpawnState.Counting;
-    [SerializeField] private Dictionary<GameObject, int> enemyCounts = new();
     [SerializeField] private float timePlayed;
     [SerializeField] private int pickWave;
     public int nextWave = -1;
-    
+
+    private Transform[] spawnPosts;
+    private float waveCountdown;
+    private bool receivedWeapon = true;
+    private bool waveMusicStarted;
+    private bool gameWon;
+
+    private int lastSpawnIndex = -1;
+    private int lastDisplayedCountdown = -1;
+    private int lastDisplayedWave = -1;
+    private int lastDisplayedAlive = -1;
 
     private void Start()
     {
+        CacheSpawnPosts();
         waveCountdown = timeBetweenWaves;
-        settings.SetWave(true);
-        spawnPosts = GetComponentsInChildren<Transform>();
         pickWave = UnityEngine.Random.Range(5, 12);
-        NextWave();
+
+        if (settings) settings.SetWave(true);
+        AdvanceToNextWave();
+    }
+
+    private void CacheSpawnPosts()
+    {
+        int childCount = transform.childCount;
+        spawnPosts = new Transform[childCount];
+        for (int i = 0; i < childCount; i++)
+            spawnPosts[i] = transform.GetChild(i);
     }
 
     private void Update()
     {
+        if (gameWon || Time.timeScale == 0f) return;
+
         timePlayed += Time.deltaTime;
 
-        int aliveEnemies = EnemyCount();
-        bool anyEnemyAlive = aliveEnemies > 0;
-
-        if (state == SpawnState.Waiting && !anyEnemyAlive)
+        bool abilitiesOpen = abilities && abilities.activeSelf;
+        if (!abilitiesOpen && !waveMusicStarted)
         {
-            waveInfo.text = "Choose new upgrade";
-            lastDisplayedCountdown = -1;
-            lastDisplayedAlive = -1;
-            receivedWeapon = false;
-            NextWave();
-
-            if (nextWave == pickWave)
-                secretDoor.SetActive(false);
-            else
-                secretDoor.SetActive(true);
+            if (audioManager) audioManager.PlayArenaMusic();
+            waveMusicStarted = true;
         }
 
-        if (waveCountdown <= 0 && state == SpawnState.Counting)
+        int aliveEnemies = SceneCache.AliveEnemyCount;
+
+        switch (state)
         {
-            StartCoroutine(SpawnWave(waves[nextWave]));
+            case SpawnState.PickBoost:
+                if (!abilitiesOpen && aliveEnemies == 0)
+                    EnterCountingState();
+                break;
+
+            case SpawnState.Counting:
+                UpdateCountingState();
+                break;
+
+            case SpawnState.Spawning:
+                UpdateAliveEnemiesHUD(aliveEnemies);
+                break;
+
+            case SpawnState.Waiting:
+                if (aliveEnemies == 0)
+                    OnWaveCleared();
+                else
+                    UpdateAliveEnemiesHUD(aliveEnemies);
+                break;
+        }
+    }
+
+    private void EnterCountingState()
+    {
+        state = SpawnState.Counting;
+        waveCountdown = timeBetweenWaves;
+        lastDisplayedCountdown = -1;
+    }
+
+    private void UpdateCountingState()
+    {
+        waveCountdown -= Time.deltaTime;
+        if (waveCountdown <= 0f)
+        {
+            if (waves != null && nextWave >= 0 && nextWave < waves.Length)
+                StartCoroutine(SpawnWaveRoutine(waves[nextWave]));
             waveCountdown = timeBetweenWaves;
             lastDisplayedCountdown = -1;
-        }
-        else if (!anyEnemyAlive && !abilities.activeSelf && state != SpawnState.Spawning)
-        {
-            state = SpawnState.Counting;
-            waveCountdown -= Time.deltaTime;
-            int seconds = Mathf.RoundToInt(waveCountdown + 1);
-            if (seconds != lastDisplayedCountdown)
-            {
-                lastDisplayedCountdown = seconds;
-                lastDisplayedAlive = -1;
-                waveInfo.text = seconds.ToString();
-            }
+            return;
         }
 
-        if (!abilities.activeSelf && !waveMusic)
+        int seconds = Mathf.RoundToInt(waveCountdown + 1f);
+        if (seconds != lastDisplayedCountdown)
         {
-            audioManager.PlayArenaMusic();
-            waveMusic = true;
-        }
-        if (anyEnemyAlive && (aliveEnemies != lastDisplayedAlive || nextWave != lastDisplayedWave))
-        {
-            lastDisplayedAlive = aliveEnemies;
-            lastDisplayedWave = nextWave;
-            lastDisplayedCountdown = -1;
-            waveInfo.text = $"Wave {nextWave + 1}\nEnemies alive: {aliveEnemies}";
+            lastDisplayedCountdown = seconds;
+            lastDisplayedAlive = -1;
+            if (waveInfo) waveInfo.text = seconds.ToString();
         }
     }
 
-    private bool EnemyIsAlive()
+    private void OnWaveCleared()
     {
-        return EnemyCount() > 0;
+        if (waveInfo) waveInfo.text = "Choose new upgrade";
+        lastDisplayedCountdown = -1;
+        lastDisplayedAlive = -1;
+        receivedWeapon = false;
+
+        AdvanceToNextWave();
+
+        if (secretDoor)
+            secretDoor.SetActive(nextWave != pickWave);
     }
 
-    private int EnemyCount()
-    {
-        return SceneCache.AliveEnemyCount;
-    }
-
-    private void NextWave()
+    private void AdvanceToNextWave()
     {
         state = SpawnState.PickBoost;
         nextWave++;
 
-        if (nextWave >= waves.Length)
+        if (waves == null || nextWave >= waves.Length)
         {
+            gameWon = true;
             TimeSpan time = TimeSpan.FromSeconds(timePlayed);
-
-            string formattedTime = string.Format("{0:D2}:{1:D2}", (int)time.TotalMinutes, time.Seconds);
-
-            playerUI.WinScreen(formattedTime);
+            string formattedTime = $"{(int)time.TotalMinutes:D2}:{time.Seconds:D2}";
+            if (playerUI) playerUI.WinScreen(formattedTime);
             nextWave = 0;
             return;
         }
 
-        abilities.SetActive(true);
-        settings.SetWave(true);
+        if (abilities) abilities.SetActive(true);
+        if (settings) settings.SetWave(true);
 
         if (!receivedWeapon)
         {
-            if (nextWave == 3)
-            {
-                tommyGun.transform.parent = weaponHolder.transform;
-                weaponSwitching.SetWeapons();
-                weaponSwitching.Select(1);
-                // Show player he got new weapon
-                StartCoroutine(WeaponPopUp());
-        
-            } else if (nextWave == 6)
-            {
-                ak47.transform.parent = weaponHolder.transform;
-                weaponSwitching.SetWeapons();
-                weaponSwitching.Select(2);
-                StartCoroutine(WeaponPopUp());
-                
-            } else if (nextWave == 9)
-            {
-                shotgun.transform.parent = weaponHolder.transform;
-                weaponSwitching.SetWeapons();
-                weaponSwitching.Select(3);
-                StartCoroutine(WeaponPopUp());
-                
-            } else if (nextWave == 12)
-            {
-                mg3.transform.parent = weaponHolder.transform;
-                weaponSwitching.SetWeapons();
-                weaponSwitching.Select(4);
-                StartCoroutine(WeaponPopUp());
-            } 
+            TryUnlockMilestoneWeapon(nextWave);
             receivedWeapon = true;
         }
     }
 
-    private IEnumerator SpawnWave(Wave _wave)
+    private void TryUnlockMilestoneWeapon(int waveIndex)
+    {
+        GameObject weaponObj = null;
+        int slotIndex = -1;
+
+        switch (waveIndex)
+        {
+            case 3: weaponObj = tommyGun; slotIndex = 1; break;
+            case 6: weaponObj = ak47; slotIndex = 2; break;
+            case 9: weaponObj = shotgun; slotIndex = 3; break;
+            case 12: weaponObj = mg3; slotIndex = 4; break;
+        }
+
+        if (!weaponObj || !weaponHolder) return;
+
+        weaponObj.transform.parent = weaponHolder.transform;
+        if (weaponSwitching)
+        {
+            weaponSwitching.SetWeapons();
+            weaponSwitching.Select(slotIndex);
+        }
+        StartCoroutine(WeaponPopUp());
+    }
+
+    private IEnumerator SpawnWaveRoutine(Wave wave)
     {
         state = SpawnState.Spawning;
+        ApplyWaveProjectileDamage(wave);
 
-        // Set projectile damages for this wave
-        if (magoProjectile != null && magoProjectile.TryGetComponent<ProjectileScript>(out var magoProj))
-            magoProj.damage = _wave.magoDamage;
-        if (ramboProjectile != null && ramboProjectile.TryGetComponent<ProjectileScript>(out var ramboProj))
-            ramboProj.damage = _wave.ramboDamage;
-        if (ramboLeadProjectile != null && ramboLeadProjectile.TryGetComponent<ProjectileScript>(out var ramboLeadProj))
-            ramboLeadProj.damage = _wave.ramboDamage;
+        WaitForSeconds spawnDelay = new WaitForSeconds(wave.spawnRate);
 
-        // Initialize the enemy counts
-        enemyCounts.Clear();
-        enemyCounts.Add(magoObject, _wave.magoCount);
-        enemyCounts.Add(runnerObject, _wave.runnerCount);
-        enemyCounts.Add(ramboObject, _wave.ramboCount);
+        yield return SpawnBatch(magoObject, wave.magoCount, wave, spawnDelay);
+        yield return SpawnBatch(runnerObject, wave.runnerCount, wave, spawnDelay);
+        yield return SpawnBatch(ramboObject, wave.ramboCount, wave, spawnDelay);
 
-        // Spawn enemies and configure each instance (without mutating prefab assets)
-        foreach (var kvp in enemyCounts)
-        {
-            GameObject enemyPrefab = kvp.Key;
-            int count = kvp.Value;
-
-            for (int i = 0; i < count; i++)
-            {
-                GameObject spawned = SpawnEnemy(enemyPrefab);
-                ConfigureEnemyInstance(spawned, enemyPrefab.name, _wave);
-                yield return new WaitForSeconds(_wave.spawnRate);
-            }
-        }
-        
         state = SpawnState.Waiting;
-        enemyCounts.Clear();
-        yield break;
     }
 
-    private void ConfigureEnemyInstance(GameObject spawned, string prefabName, Wave _wave)
+    private void ApplyWaveProjectileDamage(Wave wave)
     {
-        if (prefabName == "Mago")
-        {
-            magoScript = spawned.GetComponent<Mago>();
-            magoScript.ability = _wave.magoAbility;
-            magoScript.timeBetweenAttacks = _wave.magoAttackSpeed;
-            magoScript.abilityProjectileCount = _wave.magoProjectileCount;
-            magoScript.abilityProjectileDegree = _wave.magoProjectileDegree;
+        if (magoProjectile && magoProjectile.TryGetComponent<ProjectileScript>(out var magoProj))
+            magoProj.damage = wave.magoDamage;
+        if (ramboProjectile && ramboProjectile.TryGetComponent<ProjectileScript>(out var ramboProj))
+            ramboProj.damage = wave.ramboDamage;
+        if (ramboLeadProjectile && ramboLeadProjectile.TryGetComponent<ProjectileScript>(out var ramboLeadProj))
+            ramboLeadProj.damage = wave.ramboDamage;
+    }
 
-            agent = spawned.GetComponent<NavMeshAgent>();
-            agent.speed = _wave.magoSpeed;
-        }
-        else if (prefabName == "Runner")
-        {
-            runnerScript = spawned.GetComponent<Runner>();
-            runnerScript.damage = _wave.runnerDamage;
-            runnerScript.timeBetweenAttacks = _wave.runnerAttackSpeed;
-            runnerScript.ability = _wave.runnerAbility;
-            runnerScript.dashSpeedMultiplier = _wave.runnerDashSpeedMultiplier;
+    private IEnumerator SpawnBatch(GameObject prefab, int count, Wave wave, WaitForSeconds delay)
+    {
+        if (!prefab || count <= 0) yield break;
 
-            agent = spawned.GetComponent<NavMeshAgent>();
-            agent.speed = _wave.runnerSpeed;
-            agent.acceleration = _wave.runnerSpeed * 5;
-        }
-        else if (prefabName == "Rambo")
+        for (int i = 0; i < count; i++)
         {
-            ramboScript = spawned.GetComponent<Rambo>();
-            ramboScript.timeBetweenAttacks = _wave.ramboAttackSpeed;
-            ramboScript.reloadTime = _wave.ramboReloadTime;
-            ramboScript.maxAmmo = _wave.ramboMaxAmmo;
-            ramboScript.ability = _wave.ramboAbility;
+            GameObject spawned = SpawnAtNextPost(prefab);
+            if (spawned && spawned.TryGetComponent<EnemyStateManager>(out var enemy))
+                enemy.ConfigureForWave(wave);
 
-            agent = spawned.GetComponent<NavMeshAgent>();
-            agent.speed = _wave.ramboSpeed;
-            agent.acceleration = _wave.ramboSpeed * 8;
+            yield return delay;
         }
     }
 
-    private GameObject SpawnEnemy(GameObject _enemy)
+    private GameObject SpawnAtNextPost(GameObject prefab)
     {
-        // Generate a random position for spawning enemies
-        lastIndexUsed++;
+        if (spawnPosts == null || spawnPosts.Length == 0)
+            return Instantiate(prefab, transform.position, Quaternion.identity);
 
-        if (lastIndexUsed >= spawnPosts.Length)
-            lastIndexUsed = 1;
+        lastSpawnIndex = (lastSpawnIndex + 1) % spawnPosts.Length;
+        return Instantiate(prefab, spawnPosts[lastSpawnIndex].position, Quaternion.identity);
+    }
 
-        return Instantiate(_enemy, spawnPosts[lastIndexUsed].transform.position, Quaternion.identity);
+    private void UpdateAliveEnemiesHUD(int aliveEnemies)
+    {
+        if (aliveEnemies <= 0) return;
+        if (aliveEnemies == lastDisplayedAlive && nextWave == lastDisplayedWave) return;
+
+        lastDisplayedAlive = aliveEnemies;
+        lastDisplayedWave = nextWave;
+        lastDisplayedCountdown = -1;
+        if (waveInfo) waveInfo.text = $"Wave {nextWave + 1}\nEnemies alive: {aliveEnemies}";
     }
 
     public IEnumerator WeaponPopUp()
     {
+        if (!weaponPopUp) yield break;
         weaponPopUp.SetActive(true);
-        yield return new WaitForSeconds(5);
+        yield return new WaitForSeconds(5f);
         weaponPopUp.SetActive(false);
     }
 }

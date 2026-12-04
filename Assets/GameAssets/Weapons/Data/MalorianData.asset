@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dc3f621096a0bd4797a374d4a2a3556, type: 3}
+  m_Name: MalorianData
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: Malorian
+  reloadType: 0
+  useShotgunDamageFalloff: 0
+  damage: 80
+  fireRate: 1.5
+  hitForce: 40
+  reloadSpeed: 1.2
+  magSize: 8
+  startingReserveAmmo: 8
+  shootAnimation: 0
+  scopePos: {x: 0, y: 0.05, z: -0.24}
+  kickbackForce: 0.3
+  resetSmooth: 10
+  recoilX: -20
+  recoilY: 9
+  recoilZ: 0.6
+  aimRecoilX: -20
+  aimRecoilY: 2
+  aimRecoilZ: 1.5
+  snapiness: 17
+  returnSpeed: 1
+  slideEndPosition: {x: 0, y: 0, z: 0}
+  magazineReloadPosition: {x: 0, y: 0, z: 0}
+  slideMoveTime: 0
+  loopEndSound: {fileID: 0}
+  emptyMagSound: {fileID: 8300000, guid: ff0b1d8f0c61dcd49a51688ab6b34baa, type: 3}
+  shootSound:
+  - {fileID: 8300000, guid: efad442ae69e90947b51c9d473bc685c, type: 3}
+  - {fileID: 8300000, guid: 15e9e15a677c38649ba00c1edff278ab, type: 3}
+  - {fileID: 8300000, guid: 5d4e397e0461beb4b81274ddb3291c99, type: 3}
+  reloadOutSound:
+  - {fileID: 8300000, guid: 8aaf17411fa3ce246ad43aae2c0fafa0, type: 3}
+  reloadInSound: []
+  chokeSound: []

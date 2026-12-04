@@ -6,7 +6,7 @@ public class RainChance : MonoBehaviour
 
     void Start()
     {
-        if (rain == null) return;
+        if (!rain) return;
         int randomNumber = Random.Range(1, 4);
         if (randomNumber < 3)
             rain.SetActive(false);

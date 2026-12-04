@@ -4,46 +4,48 @@ public class MouseLook : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Transform orientation;
-    
-    float xRotation;
-    float yRotation;
-    private static float cachedSensitivity = 200f;
-    private static bool hasCachedSensitivity = false;
+
+    private float xRotation;
+    private float yRotation;
+    private static float cachedSensitivity = 500f;
+    private static bool hasCachedSensitivity;
+
+    private const float MouseSensitivityScale = 0.004f;
 
     public static void SetCachedSensitivity(float value)
     {
         cachedSensitivity = value;
         hasCachedSensitivity = true;
     }
-    
-    private void Start() 
-    {   
+
+    private void Start()
+    {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
 
         if (!hasCachedSensitivity)
         {
-            cachedSensitivity = PlayerPrefs.GetFloat("sensValue", 200f);
+            cachedSensitivity = SettingsManager.Current.sensitivity;
             hasCachedSensitivity = true;
         }
     }
 
-    private const float MouseSensitivityScale = 0.004f;
-
     private void Update()
-    {   
+    {
         if (Time.timeScale == 0f) return;
 
-        // Input.GetAxisRaw("Mouse X/Y") is already a per-frame delta; multiplying by Time.deltaTime
-        // makes aim speed jump/stutter whenever FPS fluctuates. Use a fixed scale instead.
-        float mouseX = Input.GetAxisRaw("Mouse X") * cachedSensitivity * MouseSensitivityScale;
-        float mouseY = Input.GetAxisRaw("Mouse Y") * cachedSensitivity * MouseSensitivityScale;
+        // Input.GetAxisRaw("Mouse X/Y") is already a per-frame delta; use a fixed scale for framerate independence
+        float deltaYaw = Input.GetAxisRaw("Mouse X") * cachedSensitivity * MouseSensitivityScale;
+        float deltaPitch = -Input.GetAxisRaw("Mouse Y") * cachedSensitivity * MouseSensitivityScale;
 
-        yRotation += mouseX;
-        xRotation -= mouseY;
-        xRotation = Mathf.Clamp(xRotation, -85f, 85);
+        // Let Recoil absorb counter-steering 1:1 so pulling down/sideways controls spray without double-pulling
+        if (Recoil.ActiveInstance)
+            Recoil.ActiveInstance.CompensateWithMouseDelta(ref deltaYaw, ref deltaPitch);
 
-        transform.rotation = Quaternion.Euler(xRotation, yRotation, 0);
-        orientation.rotation = Quaternion.Euler(0, yRotation, 0);
+        yRotation += deltaYaw;
+        xRotation = Mathf.Clamp(xRotation + deltaPitch, -85f, 85f);
+
+        transform.rotation = Quaternion.Euler(xRotation, yRotation, 0f);
+        orientation.rotation = Quaternion.Euler(0f, yRotation, 0f);
     }
 }

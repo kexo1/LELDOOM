@@ -45,7 +45,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 3549526791240191620}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 0.5
+  m_Radius: 0.35
   m_Speed: 6
   m_Acceleration: 12
   avoidancePriority: 50
@@ -57,7 +57,7 @@ NavMeshAgent:
   m_Height: 2
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
-  m_ObstacleAvoidanceType: 4
+  m_ObstacleAvoidanceType: 3
 --- !u!114 &6986013105277139198
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -120,7 +120,6 @@ MonoBehaviour:
   audioSource: {fileID: 7469188791648436290}
   sfxMixer: {fileID: 24100000, guid: 0cfeda236cca7a944b1afd0877e721d1, type: 2}
   enemyAmbushSound: {fileID: 8300000, guid: 0f3f3e33a31bef54b888269493f62e2b, type: 3}
-  enemyHitSound: {fileID: 8300000, guid: 2b3735957f8b36c478aae96966d647e1, type: 3}
   deathSound: {fileID: 8300000, guid: a90e37d29ff95f2438ab8a6ce4a4d78e, type: 3}
   spottedSound: {fileID: 8300000, guid: 59f85b11920d1d5479871eeff8901efc, type: 3}
   shootSound: {fileID: 8300000, guid: 631900bb207fead4e872f68ac2f066fb, type: 3}
@@ -130,20 +129,21 @@ MonoBehaviour:
   whatIsPlayer:
     serializedVersion: 2
     m_Bits: 8
-  timeBetweenAttacks: 3
-  launchSpeed: 25
-  ability: 0
-  abilityProjectileCount: 3
-  abilityProjectileDegree: 45
-  sightRange: 35
-  attackRange: 7
   walkPoint: {x: 0, y: 0, z: 0}
   walkPointSet: 0
   walkPointRange: 5
+  timeBetweenAttacks: 3
+  ability: 0
+  sightRange: 35
+  attackRange: 7
   playerInSightRange: 0
+  ambushed: 1
   playerInAttackRange: 0
   playerIsVisible: 0
-  ambushed: 1
+  enemyHitSound: {fileID: 8300000, guid: 2b3735957f8b36c478aae96966d647e1, type: 3}
+  launchSpeed: 25
+  abilityProjectileCount: 3
+  abilityProjectileDegree: 45
 --- !u!82 &7469188791648436290
 AudioSource:
   m_ObjectHideFlags: 0

@@ -15,15 +15,15 @@ public class WeaponsScene : MonoBehaviour
     {
         if (Input.GetMouseButtonDown(0))
         {
-            if (mainCamera == null) mainCamera = Camera.main;
-            if (mainCamera == null) return;
+            if (!mainCamera) mainCamera = Camera.main;
+            if (!mainCamera) return;
 
             if (Physics.Raycast(mainCamera.ScreenPointToRay(Input.mousePosition), out RaycastHit hit, 20.0f))
             {
                 if (hit.collider.gameObject.layer == 8)
                 {
                     Rigidbody otherRb = hit.collider.gameObject.GetComponentInParent<Rigidbody>();
-                    if (otherRb != null)
+                    if (otherRb)
                     {
                         otherRb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
                         otherRb.AddTorque(Random.insideUnitSphere * randomRotationRange);

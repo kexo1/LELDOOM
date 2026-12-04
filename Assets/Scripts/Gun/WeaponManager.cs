@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -26,11 +25,11 @@ public class WeaponManager : MonoBehaviour
     [SerializeField] private float swayRotationSize;
     [SerializeField] private float swayMovementRotationSize;
     [SerializeField] private float swaySmooth;
-    
+
     [Header("ViewBobbing")]
     [SerializeField] private float bobEffectIntensity;
-    private float sinTime = 0f;
-    private float sinAmountY;
+    private float sinTime;
+    private float currentBobY;
 
     [Header("Fov")]
     public float scopedFov;
@@ -38,94 +37,114 @@ public class WeaponManager : MonoBehaviour
 
     public TMP_Text ammoText;
     public static bool IsScoping { get; private set; }
-    private bool justStartedMoving = false;
+
+    private const float MaxSwayOffset = 0.08f;
+    private const float MaxSwayAngle = 6f;
+
+    private bool justStartedMoving;
     private float horizontalInput;
     private float verticalInput;
+    private Vector3 swayPosOffset;
+    private float swayRotZ;
+    private float currentMoveTiltX;
 
     private void OnDisable()
     {
         IsScoping = false;
     }
-    
+
     private void Update()
     {
-        if (Time.timeScale == 0f || heldWeapon == null) return;
+        if (Time.timeScale == 0f || !heldWeapon) return;
 
         horizontalInput = Input.GetAxisRaw("Horizontal");
         verticalInput = Input.GetAxisRaw("Vertical");
 
-        if (!background.activeInHierarchy) 
+        if (!background || !background.activeInHierarchy)
         {
-            ViewBobbing();
-            SwayHolderUpdate();
-            ApplyAllTransforms();
-            WeaponScoping(); 
-        } 
+            float dt = Time.deltaTime;
+            ViewBobbing(dt);
+            SwayHolderUpdate(dt);
+            ApplyAllTransforms(dt);
+            WeaponScoping(dt);
+        }
     }
-    
-    private void WeaponScoping()
+
+    private void WeaponScoping(float dt)
     {
         IsScoping = heldWeapon.scoping;
 
-        if (!heldWeapon.scoping && !interactionUI.activeSelf && !informableUI.activeSelf)
-            crosshairImage.gameObject.SetActive(true);
-        else
-            crosshairImage.gameObject.SetActive(false);
+        bool showCrosshair = !heldWeapon.scoping
+            && (!interactionUI || !interactionUI.activeSelf)
+            && (!informableUI || !informableUI.activeSelf);
 
+        if (crosshairImage && crosshairImage.gameObject.activeSelf != showCrosshair)
+            crosshairImage.gameObject.SetActive(showCrosshair);
+
+        float fovDamp = 1f - Mathf.Exp(-fovSmooth * dt);
         if (heldWeapon.scoping)
         {
-            playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, scopedFov, fovSmooth * Time.deltaTime);
-            overlayCamera.fieldOfView = Mathf.Lerp(overlayCamera.fieldOfView, scopedFov, fovSmooth * Time.deltaTime);
+            playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, scopedFov, fovDamp);
+            overlayCamera.fieldOfView = Mathf.Lerp(overlayCamera.fieldOfView, scopedFov, fovDamp);
         }
         else
         {
-            overlayCamera.fieldOfView = Mathf.Lerp(overlayCamera.fieldOfView, playerCamera.fieldOfView, fovSmooth * Time.deltaTime);
+            overlayCamera.fieldOfView = Mathf.Lerp(overlayCamera.fieldOfView, playerCamera.fieldOfView, fovDamp);
         }
     }
 
-    private void ViewBobbing()
+    private void ViewBobbing(float dt)
     {
-        Vector3 inputVector = new(verticalInput, 0f, horizontalInput);
-        float weaponLessHeight = 0.003f;
-        float speed = inputVector.magnitude;
+        bool canBob = !heldWeapon.scoping && pm.isGrounded && !pm.sliding;
+        bool isMoving = (horizontalInput * horizontalInput + verticalInput * verticalInput) > 0f;
 
-        if (speed > 0)
+        float targetBobY = 0f;
+        if (canBob && isMoving)
         {
             if (!justStartedMoving)
             {
                 sinTime = 0f;
                 justStartedMoving = true;
             }
-            sinAmountY = -Mathf.Abs(bobEffectIntensity * Mathf.Sin(sinTime)) + weaponLessHeight;
-            sinTime += Time.deltaTime * pm.moveSpeed / 2;
+
+            // Direct bounded bob amplitude (never accumulated per frame -> identical at 60 FPS and 500 FPS)
+            sinTime += dt * (pm.moveSpeed * 0.5f);
+            targetBobY = -Mathf.Abs(bobEffectIntensity * 1.5f * Mathf.Sin(sinTime));
         }
         else
         {
             justStartedMoving = false;
-            sinAmountY = Mathf.Lerp(sinAmountY, 0, Time.deltaTime * 10);
         }
+
+        float bobDamp = 1f - Mathf.Exp(-12f * dt);
+        currentBobY = Mathf.Lerp(currentBobY, targetBobY, bobDamp);
     }
 
-    private void SwayHolderUpdate() 
+    private void SwayHolderUpdate(float dt)
     {
-        var mouseDelta = -new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
+        // Input.GetAxisRaw is already a per-frame mouse delta, so sway impulse is framerate-independent
+        float mouseX = -Input.GetAxisRaw("Mouse X");
+        float mouseY = -Input.GetAxisRaw("Mouse Y");
 
-        if (!heldWeapon.scoping)
-            heldWeapon.transform.localRotation *= Quaternion.Euler(new Vector3(horizontalInput * swayMovementRotationSize * Time.deltaTime * 60f, 0, 0));
-    
-        swayHolder.localPosition += (Vector3)mouseDelta * swaySize;
-        swayHolder.localRotation *= Quaternion.Euler(swayRotationSize * new Vector3(0, 0, mouseDelta.x));
+        swayPosOffset.x = Mathf.Clamp(swayPosOffset.x + mouseX * swaySize, -MaxSwayOffset, MaxSwayOffset);
+        swayPosOffset.y = Mathf.Clamp(swayPosOffset.y + mouseY * swaySize, -MaxSwayOffset, MaxSwayOffset);
+        swayRotZ = Mathf.Clamp(swayRotZ + mouseX * swayRotationSize, -MaxSwayAngle, MaxSwayAngle);
+
+        float targetTiltX = !heldWeapon.scoping ? horizontalInput * swayMovementRotationSize * 12f : 0f;
+        float tiltDamp = 1f - Mathf.Exp(-6f * dt);
+        currentMoveTiltX = Mathf.Lerp(currentMoveTiltX, targetTiltX, tiltDamp);
     }
 
-    private void ApplyAllTransforms()
+    private void ApplyAllTransforms(float dt)
     {
-        // 0.016 * 4 = 0.062
-        swayHolder.SetLocalPositionAndRotation(Vector3.Lerp(swayHolder.localPosition, Vector3.zero, swaySmooth * Time.deltaTime), Quaternion.Slerp(swayHolder.localRotation, Quaternion.identity, swaySmooth * Time.deltaTime));
-        heldWeapon.transform.localRotation = Quaternion.Lerp(heldWeapon.transform.localRotation, Quaternion.identity, 4 * Time.deltaTime);
+        // Exact exponential damping: mathematically identical regardless of framerate
+        float swayDamp = 1f - Mathf.Exp(-swaySmooth * dt);
+        swayPosOffset = Vector3.Lerp(swayPosOffset, Vector3.zero, swayDamp);
+        swayRotZ = Mathf.Lerp(swayRotZ, 0f, swayDamp);
 
-        // View Bobbing
-        if (!heldWeapon.scoping && pm.isGrounded && !pm.sliding)
-            heldWeapon.transform.localPosition += Vector3.Lerp(new Vector3(0, sinAmountY, 0), Vector3.zero, 10 * Time.deltaTime);
+        Vector3 combinedPos = new(swayPosOffset.x, swayPosOffset.y + currentBobY, swayPosOffset.z);
+        swayHolder.SetLocalPositionAndRotation(combinedPos, Quaternion.Euler(0f, 0f, swayRotZ));
+
+        heldWeapon.transform.localRotation = Quaternion.Euler(currentMoveTiltX, 0f, 0f);
     }
-
 }
