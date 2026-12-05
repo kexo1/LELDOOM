@@ -9,11 +9,7 @@ public enum PiwoBuffType
     Speed
 }
 
-/// <summary>
-/// Manages active Piwo (Rage & Speed) buff icons side-by-side with live countdown timers
-/// on the lower part of each beer icon, plus safe duration refresh if picked up again while active.
-/// Automatically initializes from the existing scene PiwoIndicator template.
-/// </summary>
+
 public class PiwoBuffHUD : MonoBehaviour
 {
     private sealed class BuffSlot
@@ -35,8 +31,8 @@ public class PiwoBuffHUD : MonoBehaviour
     private float slotSpacing = 120f;
     private TMP_FontAsset hudFont;
 
-    private readonly BuffSlot rageSlot = new BuffSlot();
-    private readonly BuffSlot speedSlot = new BuffSlot();
+    private readonly BuffSlot rageSlot = new();
+    private readonly BuffSlot speedSlot = new();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()

@@ -157,8 +157,8 @@
                 half4 sampleNormal = SAMPLE_TEXTURE2D(_BumpSpecMap, sampler_BumpSpecMap, uv);
                 half3 tangentNormal;
                 tangentNormal.xy = sampleNormal.ag * 2 - 1;
-                tangentNormal.z = sqrt(1.0 - dot(tangentNormal.xy, tangentNormal.xy));  
-                outSurfaceData.normalTS = tangentNormal;
+                tangentNormal.z = sqrt(1.0 - saturate(dot(tangentNormal.xy, tangentNormal.xy)));  
+                outSurfaceData.normalTS = SafeNormalize(tangentNormal);
                 outSurfaceData.smoothness = sampleNormal.b * _Smoothness;
                 outSurfaceData.translucency = sampleNormal.r;
             #else
@@ -226,8 +226,8 @@
                     
                     half3 tangentNormal;
                     tangentNormal.xy = sampleNormal.ag * 2.0h - 1.0h;
-                    tangentNormal.z = sqrt(1.0h - dot(tangentNormal.xy, tangentNormal.xy));  
-                    outSurfaceData.normalTS = tangentNormal;
+                    tangentNormal.z = sqrt(1.0h - saturate(dot(tangentNormal.xy, tangentNormal.xy)));  
+                    outSurfaceData.normalTS = SafeNormalize(tangentNormal);
                     outSurfaceData.occlusion = sampleNormal.b;
                 #else
                     outSurfaceData.normalTS = half3(0, 0, 1);
@@ -256,12 +256,9 @@
                     tangentNormal.xy = sampleNormal.ag * 2.0h - 1.0h;
                 //  Scale!
                     tangentNormal.xy *= _BumpScale;
-                    tangentNormal.z = sqrt(1.0h - dot(tangentNormal.xy, tangentNormal.xy));
+                    tangentNormal.z = sqrt(1.0h - saturate(dot(tangentNormal.xy, tangentNormal.xy)));
 
-
-                //  tangentNormal = normalize(tangentNormal); 
-                    
-                    outSurfaceData.normalTS = tangentNormal;
+                    outSurfaceData.normalTS = SafeNormalize(tangentNormal);
                     outSurfaceData.smoothness = sampleNormal.b * _Smoothness;
                     outSurfaceData.translucency = sampleNormal.r;
                 #else

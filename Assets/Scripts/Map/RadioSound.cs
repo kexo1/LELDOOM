@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(AudioSource))]
 public class RadioSound : MonoBehaviour
 {
     [SerializeField] private AudioClip radioStatic;

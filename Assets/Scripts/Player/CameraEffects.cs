@@ -47,7 +47,7 @@ public class CameraEffects : MonoBehaviour
         if (Time.timeScale == 0f) return;
 
         float dt = Time.deltaTime;
-        horizontalInput = Input.GetAxisRaw("Horizontal");
+        horizontalInput = GameInput.Move.x;
 
         UpdateSpeedEffect(dt);
         UpdateCameraTilt(dt);
@@ -83,9 +83,9 @@ public class CameraEffects : MonoBehaviour
 
     private void UpdateCameraTilt(float dt)
     {
-        // Framerate-independent target strafe roll
-        float targetRollZ = -horizontalInput * cameraRotationSize * 12f;
-        float damp = 1f - Mathf.Exp(-8f * dt);
+        // Noticeable, framerate-independent strafe roll when moving A or D
+        float targetRollZ = -horizontalInput * cameraRotationSize * 26f;
+        float damp = 1f - Mathf.Exp(-9f * dt);
         currentRollZ = Mathf.Lerp(currentRollZ, targetRollZ, damp);
         playerCamera.transform.localRotation = Quaternion.Euler(0f, 0f, currentRollZ);
     }

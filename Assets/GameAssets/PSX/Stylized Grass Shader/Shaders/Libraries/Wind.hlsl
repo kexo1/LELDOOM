@@ -97,6 +97,9 @@ float4 GetWindOffset(in float3 positionOS, in float3 positionWS, float rand, Win
 	float4 offset = 0;
 
 #if !defined(DISABLE_WIND)
+	// Uniform early-out for static foliage materials (flowers, groundcover, shrubs)
+	if (s.ambientStrength <= 0.001 && s.gustStrength <= 0.001) return 0;
+
 	//Random offset per vertex
 	float f = length(positionOS.xz) * s.randVertex;
 	float strength = s.ambientStrength * 0.5 * lerp(1, rand, s.randObjectStrength);
@@ -106,8 +109,12 @@ float4 GetWindOffset(in float3 positionOS, in float3 positionWS, float rand, Win
 	//Remap from -1/1 to 0/1
 	sine = lerp(sine * 0.5 + 0.5, sine, s.swinging);
 
-	//Apply gusting
-	float2 gust = SampleGustMap(positionWS, s).xx;
+	//Skip expensive vertex texture fetch when gust strength is 0
+	float2 gust = 0;
+	if (s.gustStrength > 0.001)
+	{
+		gust = SampleGustMap(positionWS, s).xx;
+	}
 
 	//Scale sine
 	sine = sine * s.mask * strength;

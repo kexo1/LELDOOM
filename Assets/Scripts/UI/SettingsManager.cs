@@ -9,19 +9,17 @@ public class GameSettingsData
     public bool vsync;
     public bool postProcessing = true;
     public bool showPlayerSpeed;
+    public bool classicDoomHud = true;
     public bool invincibility;
     public float musicVolume = 0.5f;
     public float sfxVolume = 0.5f;
-    public int targetFps = 500;
+    public int targetFps = 120;
     public int fov = 90;
     public float sensitivity = 500f;
     public int qualityLevel = -1;
 }
 
-/// <summary>
-/// Persists game settings as a clean JSON file in Application.persistentDataPath/settings.json
-/// instead of Windows Registry PlayerPrefs.
-/// </summary>
+
 public static class SettingsManager
 {
     private const string FileName = "settings.json";

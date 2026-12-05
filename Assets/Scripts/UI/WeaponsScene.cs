@@ -13,12 +13,12 @@ public class WeaponsScene : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetMouseButtonDown(0))
+        if (GameInput.FirePressed)
         {
             if (!mainCamera) mainCamera = Camera.main;
             if (!mainCamera) return;
 
-            if (Physics.Raycast(mainCamera.ScreenPointToRay(Input.mousePosition), out RaycastHit hit, 20.0f))
+            if (Physics.Raycast(mainCamera.ScreenPointToRay(GameInput.PointerPosition), out RaycastHit hit, 20.0f))
             {
                 if (hit.collider.gameObject.layer == 8)
                 {

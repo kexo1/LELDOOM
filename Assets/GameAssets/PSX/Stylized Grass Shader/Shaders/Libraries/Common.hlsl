@@ -204,6 +204,7 @@ VertexInputs GetVertexInputs(Attributes v, float flattenNormals)
 {
 	VertexInputs i = (VertexInputs)0;
 	i.positionOS = v.positionOS;
+	i.positionOS.xyz *= (_DetailScale > 0.001h ? _DetailScale : 1.0h);
 	i.normalOS = lerp(v.normalOS, float3(0,1,0), flattenNormals);
 #if defined(_NORMALMAP) || defined(CURVEDWORLD_NORMAL_TRANSFORMATION_ON)
 	i.tangentOS = v.tangentOS;

@@ -75,7 +75,7 @@ MonoBehaviour:
   m_DepthAttachmentFormat: 0
   m_DepthTextureFormat: 0
   m_AccurateGbufferNormals: 0
-  m_IntermediateTextureMode: 1
+  m_IntermediateTextureMode: 0
   m_TileOnlyMode: 0
 --- !u!114 &1100344138560430704
 MonoBehaviour:
@@ -96,10 +96,10 @@ MonoBehaviour:
     AfterOpaque: 0
     Source: 0
     NormalSamples: 1
-    Intensity: 3
-    DirectLightingStrength: 0.25
-    Radius: 0.25
-    Samples: 0
-    BlurQuality: 1
+    Intensity: 2.6
+    DirectLightingStrength: 0.35
+    Radius: 0.3
+    Samples: 1
+    BlurQuality: 0
     Falloff: 100
     SampleCount: -1

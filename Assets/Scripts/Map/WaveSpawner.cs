@@ -175,7 +175,7 @@ public class WaveSpawner : MonoBehaviour
         {
             lastDisplayedCountdown = seconds;
             lastDisplayedAlive = -1;
-            if (waveInfo) waveInfo.text = seconds.ToString();
+            if (waveInfo) waveInfo.SetText("{0}", seconds);
         }
     }
 
@@ -246,7 +246,7 @@ public class WaveSpawner : MonoBehaviour
         state = SpawnState.Spawning;
         ApplyWaveProjectileDamage(wave);
 
-        WaitForSeconds spawnDelay = new WaitForSeconds(wave.spawnRate);
+        WaitForSeconds spawnDelay = CoroutineWait.Seconds(wave.spawnRate);
 
         yield return SpawnBatch(magoObject, wave.magoCount, wave, spawnDelay);
         yield return SpawnBatch(runnerObject, wave.runnerCount, wave, spawnDelay);
@@ -296,14 +296,14 @@ public class WaveSpawner : MonoBehaviour
         lastDisplayedAlive = aliveEnemies;
         lastDisplayedWave = nextWave;
         lastDisplayedCountdown = -1;
-        if (waveInfo) waveInfo.text = $"Wave {nextWave + 1}\nEnemies alive: {aliveEnemies}";
+        if (waveInfo) waveInfo.SetText("Wave {0}\nEnemies alive: {1}", (float)(nextWave + 1), (float)aliveEnemies);
     }
 
     public IEnumerator WeaponPopUp()
     {
         if (!weaponPopUp) yield break;
         weaponPopUp.SetActive(true);
-        yield return new WaitForSeconds(5f);
+        yield return CoroutineWait.Seconds(5f);
         weaponPopUp.SetActive(false);
     }
 }

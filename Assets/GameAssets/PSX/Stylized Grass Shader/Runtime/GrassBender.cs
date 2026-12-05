@@ -8,6 +8,7 @@ using Random = UnityEngine.Random;
 namespace StylizedGrass
 {
     [ExecuteInEditMode]
+    [RequireComponent(typeof(Renderer))]
     [AddComponentMenu("Stylized Grass/Grass Bender")]
     [HelpURL(("http://staggart.xyz/unity/stylized-grass-shader/sgs-docs/?section=using-grass-bending"))]
     public class GrassBender : MonoBehaviour

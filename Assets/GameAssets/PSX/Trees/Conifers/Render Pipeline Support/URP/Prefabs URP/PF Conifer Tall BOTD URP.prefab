@@ -215,7 +215,7 @@ BillboardRenderer:
   m_GameObject: {fileID: 1714472832062932}
   m_Enabled: 1
   m_CastShadows: 1
-  m_ReceiveShadows: 0
+  m_ReceiveShadows: 1
   m_DynamicOccludee: 1
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
@@ -250,7 +250,7 @@ BillboardRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Billboard: {fileID: 22600000, guid: 1acbd9be3d535994989aad06ce178950, type: 2}
+  m_Billboard: {fileID: 22600000, guid: cd336aa9e980ffe45917202ae4c47f38, type: 2}
 --- !u!1 &1743353957770956
 GameObject:
   m_ObjectHideFlags: 0
@@ -298,18 +298,18 @@ LODGroup:
   m_LocalReferencePoint: {x: 0, y: 12.857846, z: 0}
   m_Size: 27.696539
   m_FadeMode: 2
-  m_AnimateCrossFading: 0
-  m_LastLODIsBillboard: 0
+  m_AnimateCrossFading: 1
+  m_LastLODIsBillboard: 1
   m_LODs:
   - screenRelativeHeight: 0.8602908
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 23933673824694470}
-  - screenRelativeHeight: 0
-    fadeTransitionWidth: 0.1
+  - screenRelativeHeight: 0.46
+    fadeTransitionWidth: 0.25
     renderers:
     - renderer: {fileID: 23309444090733188}
-  - screenRelativeHeight: 0
+  - screenRelativeHeight: 0.025
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 227004396696467460}

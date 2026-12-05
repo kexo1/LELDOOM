@@ -114,14 +114,15 @@ Shader "CTI/URP LOD Leaves"
             #pragma shader_feature_local _NORMALROTATION
 
             // -------------------------------------
-            // Universal Pipeline keywords
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            // Universal Pipeline keywords (unused variants stripped to slash build time)
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
-            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
-            #pragma multi_compile _ _MIXED_LIGHTING_SUBTRACTIVE
+            //#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW
+            #pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
+            #pragma multi_compile _ SHADOWS_SHADOWMASK
 
             // -------------------------------------
             // Unity defined keywords
@@ -276,6 +277,7 @@ Shader "CTI/URP LOD Leaves"
                     _AmbientReflection);
 
             //  Add fog
+                color.rgb = min(max(color.rgb, 0.0h), 2.0h);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 return color;
 			}
@@ -378,91 +380,9 @@ Shader "CTI/URP LOD Leaves"
             ENDHLSL
         }
 
-//  Depth -----------------------------------------------------
-        Pass
-        {
-            Name "DepthOnly"
-            Tags {"LightMode" = "DepthOnly"}
-
-            ZWrite On
-            ColorMask 0
-            AlphaToMask On
-            Cull [_Cull]
-
-            HLSLPROGRAM
-            // Required to compile gles 2.0 with standard srp library
-            #pragma prefer_hlslcc gles
-            #pragma exclude_renderers d3d11_9x
-            #pragma target 2.0
-
-            #pragma vertex DepthOnlyVertex
-            #pragma fragment DepthOnlyFragment
-
-            // -------------------------------------
-            // Material Keywords
-            #define _ALPHATEST_ON 1
-            #define CTILEAVES
-            #pragma shader_feature_local _LEAFTUMBLING
-            #pragma shader_feature_local _LEAFTURBULENCE
-
-            //--------------------------------------
-            // GPU Instancing
-            #pragma multi_compile_instancing
-            #pragma instancing_options assumeuniformscaling maxcount:50
-            
-            #pragma multi_compile _ LOD_FADE_CROSSFADE
-            #pragma multi_compile_vertex LOD_FADE_PERCENTAGE
-
-            // As Unity 2019.1 will always enable LOD_FADE_CROSSFADE and LOD_FADE_PERCENTAGE
-            #if UNITY_VERSION < 201920
-                #undef LOD_FADE_CROSSFADE
-            #endif
-
-            #define DEPTHONLYPASS
-
-            #include "Includes/CTI URP Inputs.hlsl"
-            #include "Includes/CTI URP Bending.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-            CTIVertexOutput DepthOnlyVertex(CTIVertexInput input)
-            {
-                CTIVertexOutput output = (CTIVertexOutput)0;
-                UNITY_SETUP_INSTANCE_ID(input);
-                UNITY_TRANSFER_INSTANCE_ID(input, output);
-                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-
-                CTI_AnimateVertex(
-                    input,
-                    #if defined (_BENDINGCOLRSONLY)
-                        float4(input.color.rg, input.color.ab), // animParams,
-                    #else
-                        float4(input.color.rg, input.texcoord1.xy), // animParams,
-                    #endif
-                    _BaseWindMultipliers
-                ); 
-
-                VertexPositionInputs vertexPosition = GetVertexPositionInputs(input.positionOS);
-                output.uv.xy = input.texcoord;
-                output.positionCS = vertexPosition.positionCS;
-                return output;
-            }
-
-            half4 DepthOnlyFragment(CTIVertexOutput IN) : SV_TARGET
-            {
-                UNITY_SETUP_INSTANCE_ID(IN);
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(IN);
-
-                #if defined(LOD_FADE_CROSSFADE) && !defined(SHADER_API_GLES) // enable dithering LOD transition if user select CrossFade transition in LOD group
-                    LODDitheringTransition(IN.positionCS.xy, unity_LODFade.x);
-                #endif
-                half alpha = SampleAlbedoAlpha(IN.uv.xy, TEXTURE2D_ARGS(_BaseMap, sampler_BaseMap)).a;
-
-                clip(alpha - _Cutoff);
-                return 1;
-            }
-
-            ENDHLSL
-        }
+//  DepthOnly pass skipped on conifer leaves:
+//  ForwardLit writes hardware depth (ZWrite On), trunks (Bark) still render in DepthOnly for ground SSAO,
+//  and skipping alpha-clipped leaves in DepthOnly eliminates hundreds of extra draw calls & 400k+ vertices.
 
 //  Selection = Depth -----------------------------------------------------
         Pass

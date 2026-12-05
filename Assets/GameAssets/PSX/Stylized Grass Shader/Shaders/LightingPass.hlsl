@@ -145,12 +145,14 @@ void ModifySurfaceData(Varyings input, out SurfaceData surfaceData)
 		albedoAlpha.rgb = lerp(ApplyColorMap(input.positionWS.xyz, albedoAlpha.rgb, _ColorMapStrength), albedoAlpha.rgb, colorMapMask);
 	}
 
+	#if !defined(DISABLE_BENDING)
 	if(_BendPushStrength > 0 || _BendFlattenStrength > 0)
 	{
 		float4 bendVector = GetBendVector(input.positionWS.xyz);
 		float bendingMask = saturate(bendVector.a * HeightDistanceWeight(input.positionWS, bendVector.xyz));
 		albedoAlpha.rgb = lerp(albedoAlpha.rgb, albedoAlpha.rgb * _BendTint.rgb, saturate(bendingMask * sqrt(mask) * _BendTint.a));
 	}
+	#endif
 
 	surfaceData.albedo = saturate(albedoAlpha.rgb * _LODDebugColor.rgb);
 	//Not using specular setup, free to use this to pass data
@@ -248,8 +250,10 @@ half4 LightingPassFragment(Varyings input) : SV_Target
 	UNITY_SETUP_INSTANCE_ID(input);
 	UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
+	#if !defined(DISABLE_WIND)
 	WindSettings wind;
 	if(_WindGustTint > 0) wind = PopulateWindSettings(_WindAmbientStrength, _WindSpeed, _WindDirection, _WindSwinging, AO_MASK, _WindObjectRand, _WindVertexRand, _WindRandStrength, _WindGustStrength, _WindGustFreq);
+	#endif
 
 	SurfaceData surfaceData;
 	//Can't use standard function, since including LitInput.hlsl breaks the SRP batcher
@@ -286,6 +290,7 @@ half4 LightingPassFragment(Varyings input) : SV_Target
 	//Get main light first, need attenuation to mask wind gust
 	Light mainLight = GetMainLight(inputData.shadowCoord);
 
+	#if !defined(DISABLE_WIND)
 	//Tint by wind gust
 	if(_WindGustTint > 0)
 	{
@@ -295,6 +300,7 @@ half4 LightingPassFragment(Varyings input) : SV_Target
 		surfaceData.albedo += gust * _WindGustTint * gustStrength * (mainLight.shadowAttenuation) * saturate(input.color.a);
 		surfaceData.albedo = saturate(surfaceData.albedo);
 	}
+	#endif
 
 	#ifdef DEBUG_BEND_VECTORS
 	float4 bendVector = GetBendVector(input.positionWS).xyzw;

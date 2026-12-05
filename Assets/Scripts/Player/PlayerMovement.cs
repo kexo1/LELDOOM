@@ -30,6 +30,7 @@ public class PlayerMovement : MonoBehaviour
     #region Jumping & Bunny-Hop Settings
     [Header("Jumping & Bunny-Hop")]
     public float jumpForce = 10f;
+    [SerializeField] private float jumpPadMultiplier = 2.8f;
     [SerializeField] private float jumpCooldown = 0.25f;
     [SerializeField] private float airMultiplier = 0.7f;
     [SerializeField] private float groundTimer = 0.2f;
@@ -57,7 +58,6 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float crouchSmooth = 20f;
     [SerializeField] private float maxSlideTime = 0.75f;
     [SerializeField] private float slideCooldown = 0.15f;
-    [SerializeField] private KeyCode slideKey = KeyCode.LeftControl;
 
     private const float MinSlideStartSpeedSqr = 10f * 10f;
     private const float MinSlideMaintainSpeedSqr = 2f * 2f;
@@ -178,8 +178,9 @@ public class PlayerMovement : MonoBehaviour
 
     private void ReadInput(float dt)
     {
-        horizontalInput = Input.GetAxisRaw("Horizontal");
-        verticalInput = Input.GetAxisRaw("Vertical");
+        Vector2 move = GameInput.Move;
+        horizontalInput = move.x;
+        verticalInput = move.y;
 
         UpdateJumpBufferAndBunnyHop(dt);
         TryExecuteJump();
@@ -190,7 +191,7 @@ public class PlayerMovement : MonoBehaviour
     private void UpdateJumpBufferAndBunnyHop(float dt)
     {
         bool canPressJump = jumpCooldownTimer <= 0f && !underCeiling;
-        if (Input.GetKeyDown(KeyCode.Space) && canPressJump)
+        if (GameInput.JumpPressed && canPressJump)
         {
             jumpBufferCounter = jumpBufferTime;
             bunnyHopGraceTimer = BunnyHopGraceDuration;
@@ -255,10 +256,10 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateSlideInput()
     {
-        if (Input.GetKeyDown(slideKey) && !sliding && slideCooldownTimer <= 0f && rigidBody.linearVelocity.sqrMagnitude > MinSlideStartSpeedSqr)
+        if (GameInput.SlidePressed && !sliding && slideCooldownTimer <= 0f && rigidBody.linearVelocity.sqrMagnitude > MinSlideStartSpeedSqr)
             StartSlide();
 
-        if (Input.GetKeyUp(slideKey) && sliding)
+        if (GameInput.SlideReleased && sliding)
             StopSlide();
 
         // Stop sliding if player hits a wall or slows to a crawl
@@ -270,7 +271,7 @@ public class PlayerMovement : MonoBehaviour
     {
         lastDirectionTimer += dt;
 
-        if (horizontalInput != lastDirection || Input.GetKeyDown(KeyCode.Space) || (slideTimer > 0f && sliding))
+        if (horizontalInput != lastDirection || GameInput.JumpPressed || (slideTimer > 0f && sliding))
         {
             lastDirection = horizontalInput;
             lastDirectionTimer = 0f;
@@ -582,19 +583,18 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Checks whether solid geometry (ignoring triggers, player, bullets, and enemies)
-    /// prevents the player from standing at full height above their current feet position.
-    /// </summary>
     private bool IsCeilingBlockingStand()
     {
-        float radius = capsuleCollider.radius * 0.9f;
+        float radius = capsuleCollider.radius * 0.72f;
         Vector3 feetPosition = transform.position - Vector3.up * (capsuleCollider.height * 0.5f);
-        Vector3 lowerCheckStart = feetPosition + Vector3.up * (crouchHeight - radius * 0.5f);
-        float castDistance = Mathf.Max(0.05f, standingHeight - crouchHeight + 0.05f);
+
+        // Start inside crouched torso; end so the TOP of the sphere reaches standingHeight - 0.04m (never above head!)
+        float startY = Mathf.Max(radius + 0.05f, crouchHeight - radius);
+        float maxTopY = standingHeight - 0.04f;
+        float castDistance = Mathf.Max(0.05f, (maxTopY - radius) - startY);
 
         return Physics.SphereCast(
-            lowerCheckStart,
+            feetPosition + Vector3.up * startY,
             radius,
             Vector3.up,
             out _,
@@ -612,6 +612,21 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnCollisionEnter(Collision other)
     {
+        if (other.gameObject.CompareTag("JumpPad"))
+        {
+            exitingSlope = true;
+            jumpCooldownTimer = jumpCooldown;
+
+            Vector3 launchDirection = other.contactCount > 0 ? other.GetContact(0).normal : Vector3.up;
+            rigidBody.linearVelocity = Vector3.zero;
+            rigidBody.AddForce(jumpPadMultiplier * jumpForce * launchDirection, ForceMode.Impulse);
+
+            if (audioManager)
+                audioManager.PlaySFX(audioManager.jumpPadSound);
+
+            return;
+        }
+
         CombatCollisionHelper.TryHandleSlideEnemyImpact(
             other,
             sliding,
@@ -620,6 +635,20 @@ public class PlayerMovement : MonoBehaviour
             audioManager,
             playerHealth,
             playerScript);
+
+        Rigidbody propRb = other.rigidbody;
+        if (propRb && !propRb.isKinematic && !other.gameObject.CompareTag("Enemy"))
+        {
+            Vector3 pushDir = other.transform.position - transform.position;
+            pushDir.y = 0f;
+            pushDir = pushDir.sqrMagnitude > 0.0001f
+                ? pushDir.normalized
+                : (orientation ? orientation.forward : transform.forward);
+
+            float kickSpeed = Mathf.Clamp(rigidBody.linearVelocity.magnitude * 0.28f, 0.8f, 3.4f);
+            Vector3 kick = (pushDir + Vector3.up * 0.14f).normalized * kickSpeed;
+            propRb.AddForce(kick, ForceMode.VelocityChange);
+        }
     }
     #endregion
 
@@ -631,7 +660,7 @@ public class PlayerMovement : MonoBehaviour
         if (speedTenths != lastDisplayedSpeedTenths)
         {
             lastDisplayedSpeedTenths = speedTenths;
-            playerSpeed.text = (speedTenths * 0.1f).ToString("0.#");
+            playerSpeed.SetText("{0:1}", speedTenths * 0.1f);
         }
     }
 }

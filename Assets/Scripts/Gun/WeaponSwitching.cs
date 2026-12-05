@@ -9,14 +9,16 @@ public class WeaponSwitching : MonoBehaviour
     public TMP_Text ammoText;
     public Weapon heldWeapon;
 
-    [Header("Keys")]
-    [SerializeField] private KeyCode[] keys;
-
     [Header("Settings")]
     [SerializeField] private float switchTime;
 
     private int selectedWeapon = 0;
     private Transform[] weapons;
+
+    public int SelectedWeaponIndex => selectedWeapon;
+    public int WeaponCount => weapons != null ? weapons.Length : 0;
+    public Transform GetWeaponTransform(int index) =>
+        weapons != null && index >= 0 && index < weapons.Length ? weapons[index] : null;
 
     private void Start() 
     {
@@ -29,15 +31,15 @@ public class WeaponSwitching : MonoBehaviour
         if (Time.timeScale == 0f || weapons == null || weapons.Length == 0) return;
 
         int previousSelectedWeapon = selectedWeapon;
-        for (int i = 0; i < weapons.Length && i < keys.Length; i++)
+        for (int i = 0; i < weapons.Length; i++)
         {
-            if (Input.GetKeyDown(keys[i]))
+            if (GameInput.WasWeaponSlotPressed(i))
                 selectedWeapon = i;
         }
 
         // Mouse scroll input for weapon switching
-        float scroll = Input.GetAxis("Mouse ScrollWheel");
-        if (scroll != 0f)
+        float scroll = GameInput.WeaponScroll;
+        if (Mathf.Abs(scroll) > 0.01f)
         {
             int weaponDelta = (int)Mathf.Sign(scroll);
             int newWeaponIndex = selectedWeapon + weaponDelta;
@@ -57,8 +59,6 @@ public class WeaponSwitching : MonoBehaviour
 
         for (int i = 0; i < transform.childCount; i++)
             weapons[i] = transform.GetChild(i);
-
-        keys ??= new KeyCode[weapons.Length];
     }
 
     public void Select(int weaponIndex)

@@ -10,6 +10,7 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
 	{
 		[MainTexture] _BaseMap("Albedo", 2D) = "white" {}
 		_Cutoff("Alpha Cutoff", Range(0.0, 1.0)) = 0.5
+		_DetailScale("Detail Scale", Float) = 1.0
 		[MaterialEnum(Both,0,Front,1,Back,2)] _Cull("Render faces", Float) = 0
 		[Toggle] _AlphaToCoverage("Alpha to coverage", Float) = 0.0
 
@@ -104,7 +105,7 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
 
 		//Uncomment to compile out these calculations
 		//#define DISABLE_WIND
-		//#define DISABLE_BENDING
+		#define DISABLE_BENDING
 
 		//Change this to 4.5 to add support for the Hybrid Renderer. Doing so removes WebGL support!
 		#pragma target 3.5
@@ -170,12 +171,12 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
 			#pragma shader_feature_local _RECEIVE_SHADOWS_OFF
 			
 			// -------------------------------------
-            // Universal Pipeline keywords
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            // Universal Pipeline keywords (unused variants stripped to slash build time)
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
-            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_MEDIUM
+            //#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS //Disabled: additional light shadows off
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW
 
 			#if !_SIMPLE_LIGHTING && !_ADVANCED_LIGHTING
 			#define _UNLIT
@@ -183,17 +184,17 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
 			#endif
 			
 			// -------------------------------------
-			// Unity defined keywords
-			#pragma multi_compile _ DIRLIGHTMAP_COMBINED
-			#pragma multi_compile _ LIGHTMAP_ON
+			// Unity defined keywords (terrain grass details are never lightmapped; SSAO is AfterOpaque)
+			//#pragma multi_compile _ DIRLIGHTMAP_COMBINED
+			//#pragma multi_compile _ LIGHTMAP_ON
 			#pragma multi_compile_fog
 
 			//VVV Stripped on older URP versions VVV
 
-			//URP 10+
+			//URP 10+ (keep Shadowmask so grass receives baked/mixed directional shadows!)
 			#pragma multi_compile _ LIGHTMAP_SHADOW_MIXING
             #pragma multi_compile _ SHADOWS_SHADOWMASK 
-			#pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION 
+			//#pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
 			
 			//URP 12+
 			//#pragma shader_feature_local_fragment _DISABLE_DECALS
@@ -257,67 +258,10 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
 		
 		// Deferred GBuffer pass removed (project uses Forward+ only)
 
-		Pass
-		{
-			Name "DepthOnly"
-			Tags{"LightMode" = "DepthOnly"}
-
-			ZWrite On
-			ColorMask 0
-			Cull[_Cull]
-
-			HLSLPROGRAM
-
-			#define SHADERPASS_DEPTHONLY
-
-			// -------------------------------------
-			// Material Keywords
-			#pragma multi_compile _ LOD_FADE_CROSSFADE
-			#pragma shader_feature_local_vertex _SCALEMAP
-			#pragma shader_feature_local_vertex _BILLBOARD
-			#pragma shader_feature_local_fragment _FADING
-
-			#include "Libraries/Input.hlsl"
-			#include "Libraries/Common.hlsl"
-
-			#pragma vertex DepthOnlyVertex
-			#pragma fragment DepthOnlyFragment
-			
-			#include "DepthPass.hlsl"
-			ENDHLSL
-		}
-
-		// This pass is used when drawing to a _CameraNormalsTexture texture
-		Pass
-		{
-			Name "DepthNormals"
-			Tags{"LightMode" = "DepthNormals"}
-
-			ZWrite On
-			Cull[_Cull]
-
-			HLSLPROGRAM
-
-			#define SHADERPASS_DEPTH_ONLY
-			#define SHADERPASS_DEPTHNORMALS
-			
-			#pragma vertex DepthOnlyVertex	
-			//Only URP 10.0.0+ does this amounts to the actual fragment shader, otherwise a dummy is used
-			#pragma fragment DepthNormalsFragment
-
-			// -------------------------------------
-			// Material Keywords
-			#pragma multi_compile _ LOD_FADE_CROSSFADE
-			#pragma shader_feature_local_vertex _SCALEMAP
-			#pragma shader_feature_local_vertex _BILLBOARD
-			#pragma shader_feature_local_fragment _FADING
-
-			#include "Libraries/Input.hlsl"            			
-			#include "Libraries/Common.hlsl"
-
-			#include "DepthPass.hlsl"
-			ENDHLSL
-		}
+		// DepthOnly & DepthNormals passes skipped on grass/flowers:
+		// ForwardLit already writes hardware depth (ZWrite On), and skipping DepthOnly
+		// eliminates 80+ extra grass draw calls per frame in the SSAO depth prepass
+		// while preventing grainy black SSAO smudges on grass and flowers up close.
 
 		// Used for Baking GI. This pass is stripped from build.
 		//Disabled, breaks SRP batcher, shader doesn't have the exact same properties as the Lit shader

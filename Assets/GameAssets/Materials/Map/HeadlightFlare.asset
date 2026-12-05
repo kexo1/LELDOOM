@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 877e1507ae8d81c40bf1b94c1a86036f, type: 3}
+  m_Name: HeadlightFlare
+  m_EditorClassIdentifier: 
+  elements:
+  - lensFlareDataSRP: {fileID: 0}
+    visible: 1
+    position: 0
+    positionOffset: {x: 0, y: 0}
+    angularOffset: 0
+    translationScale: {x: 1, y: 1}
+    ringThickness: 0.25
+    hoopFactor: 1
+    noiseAmplitude: 1
+    noiseFrequency: 1
+    noiseSpeed: 0
+    shapeCutOffSpeed: 5
+    shapeCutOffRadius: 10
+    m_LocalIntensity: 0.9
+    lensFlareTexture: {fileID: 0}
+    uniformScale: 0.14
+    sizeXY: {x: 1, y: 1}
+    allowMultipleElement: 0
+    m_Count: 1
+    preserveAspectRatio: 1
+    rotation: 0
+    tintColorType: 0
+    tint: {r: 1, g: 0.96, b: 0.82, a: 1}
+    blendMode: 0
+    autoRotate: 0
+    flareType: 1
+    modulateByLightColor: 1
+    isFoldOpened: 1
+    distribution: 0
+    lengthSpread: 1
+    seed: 0
+    intensityVariation: 0.75
+    positionVariation: {x: 1, y: 0}
+    scaleVariation: 1
+    rotationVariation: 180
+    enableRadialDistortion: 0
+    targetSizeDistortion: {x: 1, y: 1}
+    distortionRelativeToCenter: 0
+    m_FallOff: 4.5
+    m_EdgeOffset: 0.05
+    m_SideCount: 5
+    m_SdfRoundness: 1
+    inverseSDF: 0
+    uniformAngle: 0
+  - lensFlareDataSRP: {fileID: 0}
+    visible: 1
+    position: 0
+    positionOffset: {x: 0, y: 0}
+    angularOffset: 0
+    translationScale: {x: 1, y: 1}
+    ringThickness: 0.25
+    hoopFactor: 1
+    noiseAmplitude: 1
+    noiseFrequency: 1
+    noiseSpeed: 0
+    shapeCutOffSpeed: 5
+    shapeCutOffRadius: 10
+    m_LocalIntensity: 0.22
+    lensFlareTexture: {fileID: 0}
+    uniformScale: 0.38
+    sizeXY: {x: 1.15, y: 1}
+    allowMultipleElement: 0
+    m_Count: 1
+    preserveAspectRatio: 1
+    rotation: 0
+    tintColorType: 0
+    tint: {r: 1, g: 0.9, b: 0.55, a: 1}
+    blendMode: 0
+    autoRotate: 0
+    flareType: 1
+    modulateByLightColor: 1
+    isFoldOpened: 0
+    distribution: 0
+    lengthSpread: 1
+    seed: 0
+    intensityVariation: 0.75
+    positionVariation: {x: 1, y: 0}
+    scaleVariation: 1
+    rotationVariation: 180
+    enableRadialDistortion: 0
+    targetSizeDistortion: {x: 1, y: 1}
+    distortionRelativeToCenter: 0
+    m_FallOff: 3.5
+    m_EdgeOffset: 0.02
+    m_SideCount: 5
+    m_SdfRoundness: 1
+    inverseSDF: 0
+    uniformAngle: 0

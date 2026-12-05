@@ -55,10 +55,8 @@ public class Recoil : MonoBehaviour
         transform.localRotation = Quaternion.Euler(currentRotation);
     }
 
-    /// <summary>
     /// Absorbs counter-steering mouse input into the active recoil offset and reduces the passed
     /// mouse deltas by the absorbed amount so total aim rotation stays exact 1:1 with mouse movement.
-    /// </summary>
     public void CompensateWithMouseDelta(ref float deltaYaw, ref float deltaPitch)
     {
         // Pulling mouse down (deltaPitch > 0) counteracts upward recoil (targetRotation.x < 0)
@@ -102,16 +100,16 @@ public class Recoil : MonoBehaviour
             ? new Vector3(
                 heldWeapon.aimRecoilX,
                 Random.Range(-heldWeapon.aimRecoilY, heldWeapon.aimRecoilY),
-                Random.Range(-heldWeapon.aimRecoilZ, heldWeapon.aimRecoilZ))
+                0f)
             : new Vector3(
                 heldWeapon.recoilX,
                 Random.Range(-heldWeapon.recoilY, heldWeapon.recoilY),
-                Random.Range(-heldWeapon.recoilZ, heldWeapon.recoilZ));
+                0f);
 
         targetRotation += kick;
         targetRotation.x = Mathf.Clamp(targetRotation.x, MaxPitchUp, MaxPitchDown);
         targetRotation.y = Mathf.Clamp(targetRotation.y, -MaxYaw, MaxYaw);
-        targetRotation.z = Mathf.Clamp(targetRotation.z, -MaxRoll, MaxRoll);
+        targetRotation.z = 0f;
 
         recoveryDelayTimer = RecoveryDelayAfterShot;
     }

@@ -64,6 +64,11 @@ public class Weapon : MonoBehaviour
     private bool holdingButton;
     private bool reloading;
     private bool switchedWeapon;
+
+    public bool IsReloading => reloading;
+    public string DisplayName => weaponData && !string.IsNullOrEmpty(weaponData.weaponName)
+        ? weaponData.weaponName
+        : gameObject.name;
     private float fireCooldown;
     private Coroutine shootAnimCoroutine;
     private WeaponReloadType reloadState;
@@ -195,27 +200,28 @@ public class Weapon : MonoBehaviour
 
     private void MyInput(float fireInterval)
     {
-        scoping = Input.GetMouseButton(1) && !reloading;
+        scoping = GameInput.ScopeHeld && !reloading;
 
-        if (Input.GetKeyUp(KeyCode.R) && !reloading && ammo < magSize && allAmmo != 0 && gameObject.activeSelf)
+        if (GameInput.ReloadReleased && !reloading && ammo < magSize && allAmmo != 0 && gameObject.activeSelf)
         {
             StartCoroutine(ReloadCooldown());
         }
 
-        if (Input.GetMouseButtonDown(0))
+        if (GameInput.FirePressed)
         {
             switchedWeapon = false;
             if (fireCooldown < 0f) fireCooldown = 0f;
         }
 
-        if (Input.GetMouseButton(0) && fireCooldown <= 0f && !reloading && !switchedWeapon)
+        bool fireHeld = GameInput.FireHeld;
+        if (fireHeld && fireCooldown <= 0f && !reloading && !switchedWeapon)
         {
             if (ammo > 0)
             {
                 Shoot();
                 holdingButton = true;
                 ammo--;
-                if (_ammoText) _ammoText.text = $"{ammo} / {allAmmo}";
+                if (_ammoText) _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
 
                 if (shootSound is { Length: > 0 } && audioManager)
                     audioManager.PlaySFX(shootSound[Random.Range(0, shootSound.Length)]);
@@ -234,7 +240,7 @@ public class Weapon : MonoBehaviour
             // Carry over up to one frame of sub-frame remainder so RPM is exact across all framerates
             fireCooldown = Mathf.Max(fireCooldown, -fireInterval * 0.5f) + fireInterval;
         }
-        else if (!Input.GetMouseButton(0))
+        else if (!fireHeld)
         {
             if (fireCooldown < 0f) fireCooldown = 0f;
 
@@ -260,8 +266,19 @@ public class Weapon : MonoBehaviour
         if (!_playerCamera || !Physics.Raycast(_playerCamera.position, _playerCamera.forward, out var hitInfo, 500f, excludedLayerMask))
             return;
 
-        if (hitInfo.transform.TryGetComponent<Rigidbody>(out var rb) && !rb.isKinematic)
-            rb.linearVelocity += _playerCamera.forward * hitForce;
+        Rigidbody hitRb = hitInfo.rigidbody;
+        if (hitRb && !hitRb.isKinematic)
+        {
+            // Controlled VelocityChange + small upward hop & torque so props pop/tumble naturally without flying into orbit
+            Vector3 knockDir = (_playerCamera.forward + Vector3.up * 0.28f).normalized;
+            float deltaSpeed = Mathf.Clamp(hitForce * 0.32f, 1.8f, 5.2f);
+            hitRb.AddForce(knockDir * deltaSpeed, ForceMode.VelocityChange);
+
+            Vector3 lever = hitInfo.point - hitRb.worldCenterOfMass;
+            Vector3 spinAxis = Vector3.Cross(lever, _playerCamera.forward);
+            if (spinAxis.sqrMagnitude > 0.0001f)
+                hitRb.AddTorque(spinAxis.normalized * (deltaSpeed * 1.4f), ForceMode.VelocityChange);
+        }
 
         if (hitInfo.transform.gameObject.layer == 6)
             ObjectPoolManager.SpawnParticle(smokePuff, hitInfo.point, Quaternion.identity);
@@ -332,7 +349,7 @@ public class Weapon : MonoBehaviour
         if (reloadState == WeaponReloadType.MagazineDrop)
         {
             StartCoroutine(DropMagazine());
-            yield return new WaitForSeconds(reloadSpeed);
+            yield return CoroutineWait.Seconds(reloadSpeed);
         }
         else if (reloadState == WeaponReloadType.PutDown)
         {
@@ -342,12 +359,12 @@ public class Weapon : MonoBehaviour
 
             float modifiedReloadSpeed = moveUpDown * 2f + timeDown;
             StartCoroutine(PutDown());
-            yield return new WaitForSeconds(modifiedReloadSpeed);
+            yield return CoroutineWait.Seconds(modifiedReloadSpeed);
         }
         else if (reloadState == WeaponReloadType.Rotate)
         {
             StartCoroutine(RotationReload());
-            yield return new WaitForSeconds(reloadSpeed);
+            yield return CoroutineWait.Seconds(reloadSpeed);
         }
 
         if (shootAnimation && slide) slide.transform.localPosition = Vector3.zero;
@@ -363,7 +380,7 @@ public class Weapon : MonoBehaviour
             ammo = magSize;
         }
 
-        if (_ammoText) _ammoText.text = $"{ammo} / {allAmmo}";
+        if (_ammoText) _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
         reloading = false;
 
         if (reloadState != WeaponReloadType.PutDown && reloadInSound is { Length: > 0 } && audioManager)
@@ -385,7 +402,7 @@ public class Weapon : MonoBehaviour
         }
 
         magazine.transform.localPosition = magazineReloadPosition;
-        yield return new WaitForSeconds(magDownWait);
+        yield return CoroutineWait.Seconds(magDownWait);
 
         elapsed = 0f;
         while (elapsed < quarterReload)
@@ -462,7 +479,7 @@ public class Weapon : MonoBehaviour
 
         _playerCamera = playerCamera;
         _ammoText = ammoText;
-        if (_ammoText) _ammoText.text = $"{ammo} / {allAmmo}";
+        if (_ammoText) _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
 
         scoping = false;
         reloading = false;

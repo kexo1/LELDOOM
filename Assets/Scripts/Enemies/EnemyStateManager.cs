@@ -11,10 +11,6 @@ public enum EnemyState
     Ambushed
 }
 
-/// <summary>
-/// Shared enemy AI state machine, anti-clumping flanking & separation steering,
-/// anti-wall-push player clearance, death VFX/audio/loot, and EnemyObject collider stability.
-/// </summary>
 public abstract class EnemyStateManager : MonoBehaviour
 {
     [Header("References")]
@@ -64,7 +60,7 @@ public abstract class EnemyStateManager : MonoBehaviour
     protected virtual float AgentStoppingDistance => 2.2f;
     protected virtual float MinPlayerClearance => 1.45f;
 
-    private static readonly List<EnemyStateManager> ActiveEnemies = new List<EnemyStateManager>(32);
+    private static readonly List<EnemyStateManager> ActiveEnemies = new(32);
     private static int nextFlankSlot;
 
     private Transform enemyColliderTransform;

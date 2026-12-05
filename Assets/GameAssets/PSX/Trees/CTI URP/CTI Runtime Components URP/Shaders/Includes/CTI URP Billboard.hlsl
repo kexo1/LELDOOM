@@ -41,9 +41,9 @@ struct CTIVertexBBOutput {
             half3 viewDirWS             : TEXCOORD4;
         #endif
         half4 fogFactorAndVertexLight   : TEXCOORD6; // x: fogFactor, yzw: vertex light
-        #if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
+        //#if defined(REQUIRES_VERTEX_SHADOW_COORD_INTERPOLATOR)
             float4 shadowCoord          : TEXCOORD7;
-        #endif
+        //#endif
         half colorVariation             : TEXCOORD8;
     #endif
 
@@ -105,17 +105,18 @@ void CTIBillboardVert (inout CTIVertexBBInput v, float3 lightDir) {
 	v.positionOS.xyz = position.xyz;
 	v.positionOS.w = 1.0f;
 
-//	Wind
-	//#if defined(_EMISSION)
-		worldPos.xyz = abs(worldPos.xyz * 0.125f);
-		float sinuswave = _SinTime.z;
-		float4 vOscillations = AfsSmoothTriangleWave(float4(worldPos.x + sinuswave, worldPos.z + sinuswave * 0.8, 0.0, 0.0));
-		float fOsc = vOscillations.x + (vOscillations.y * vOscillations.y);
-		fOsc = 0.75 + (fOsc + 3.33) * 0.33;
-	
-	//	saturate added to stop warning on dx11...
-		v.positionOS.xyz += _CTI_SRP_Wind.w * _CTI_SRP_Wind.xyz * _WindStrength * fOsc * pow(saturate(percent.y), 1.5);	// pow(y,1.5) matches the wind baked to the mesh trees
-	//#endif
+//	Animate distant billboards smoothly in wind (skip in shadow pass)
+	#if !defined(UNITY_PASS_SHADOWCASTER)
+		if (_CTI_SRP_Wind.w > 0.0001)
+		{
+			float3 windWorldPos = abs(worldPos.xyz * 0.125f);
+			float sinuswave = _SinTime.z;
+			float4 vOscillations = AfsSmoothTriangleWave(float4(windWorldPos.x + sinuswave, windWorldPos.z + sinuswave * 0.8, 0.0, 0.0));
+			float fOsc = vOscillations.x + (vOscillations.y * vOscillations.y);
+			fOsc = 0.75 + (fOsc + 3.33) * 0.33;
+			v.positionOS.xyz += _CTI_SRP_Wind.w * _CTI_SRP_Wind.xyz * _WindStrength * fOsc * pow(saturate(percent.y), 1.5);
+		}
+	#endif
 
 
 // 	////////////////////////////////////

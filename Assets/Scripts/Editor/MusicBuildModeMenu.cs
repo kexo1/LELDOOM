@@ -74,10 +74,8 @@ public static class MusicBuildModeMenu
     }
 }
 
-/// <summary>
 /// Injects LicensedMusicPack into AudioManager only in the built scene copy when USE_LICENSED_MUSIC is enabled.
 /// When disabled, ensures no licensed audio clips are referenced or bundled into public builds.
-/// </summary>
 public class MusicBuildSceneProcessor : IProcessSceneWithReport
 {
     public int callbackOrder => 0;

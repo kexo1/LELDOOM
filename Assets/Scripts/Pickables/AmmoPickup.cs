@@ -12,7 +12,7 @@ public class AmmoPickup : PickupBase
 
         weaponManager.heldWeapon.allAmmo += weaponManager.heldWeapon.magSize;
         if (weaponManager.heldWeapon._ammoText)
-            weaponManager.heldWeapon._ammoText.text = $"{weaponManager.heldWeapon.ammo} / {weaponManager.heldWeapon.allAmmo}";
+            weaponManager.heldWeapon._ammoText.SetText("{0} / {1}", (float)weaponManager.heldWeapon.ammo, (float)weaponManager.heldWeapon.allAmmo);
 
         if (audioManager)
             audioManager.PlaySFX(audioManager.ammoPickupSound);

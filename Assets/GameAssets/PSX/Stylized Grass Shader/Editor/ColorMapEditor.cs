@@ -302,7 +302,7 @@ namespace StylizedGrass
             if (renderer.thirdPartyShader)
             {
                 //Setup faux albedo lighting
-                Light[] lights = FindObjectsByType<Light>(FindObjectsSortMode.None);
+                Light[] lights = FindObjectsByType<Light>();
                 dirLights = new List<Light>();
                 foreach (Light light in lights)
                 {

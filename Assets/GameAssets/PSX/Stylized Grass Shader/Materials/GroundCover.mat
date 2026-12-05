@@ -12,7 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _ADVANCED_LIGHTING
+  - _SIMPLE_LIGHTING
   - _ENVIRONMENTREFLECTIONS_OFF
   m_InvalidKeywords: []
   m_LightmapFlags: 6
@@ -74,15 +74,16 @@ Material:
     - _AlphaClip: 0
     - _AlphaToCoverage: 0
     - _AngleFading: 0
-    - _BendFlattenStrength: 0.009
+    - _BendFlattenStrength: 0
     - _BendMode: 0
-    - _BendPushStrength: 0.054
+    - _BendPushStrength: 0
     - _Billboard: 0
     - _Blend: 0
     - _BumpScale: 1
     - _ColorMapHeight: 1
     - _ColorMapStrength: 0
     - _Cull: 0
+    - _DetailScale: 0.8
     - _Cutoff: 0.5
     - _DisableBending: 0
     - _DisableDecals: 0
@@ -93,7 +94,7 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _LightingMode: 2
+    - _LightingMode: 1
     - _Metallic: 0
     - _NormalFlattenDepthNormals: 0
     - _NormalFlattening: 1
@@ -118,9 +119,9 @@ Material:
     - _TranslucencyIndirect: 0
     - _TranslucencyOffset: 0
     - _VertexDarkening: 0.196
-    - _WindAmbientStrength: 0.006
+    - _WindAmbientStrength: 0.08
     - _WindGustFreq: 1.97
-    - _WindGustStrength: 0.091
+    - _WindGustStrength: 0
     - _WindGustTint: 0
     - _WindObjectRand: 0
     - _WindRandStrength: 0.305

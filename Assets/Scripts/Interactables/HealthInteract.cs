@@ -13,7 +13,7 @@ public class HealthInteract: MonoBehaviour, IInteractable
     }
 
     public void Interact() {
-        playerScript.maxHealth = playerScript.maxHealth + 10;
+        playerScript.maxHealth += 10;
         player.AddHP(playerScript.maxHealth);
         audioManager.PlaySFX(audioManager.nextWave);
         abilities.SetActive(false);

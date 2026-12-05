@@ -22,9 +22,9 @@ public class ObjectPoolManager : MonoBehaviour
         public void CacheComponents(EntityId id)
         {
             prefabId = id;
-            cachedRigidbody = GetComponent<Rigidbody>();
-            cachedProjectile = GetComponent<ProjectileScript>();
-            rootParticle = GetComponent<ParticleSystem>();
+            TryGetComponent(out cachedRigidbody);
+            TryGetComponent(out cachedProjectile);
+            TryGetComponent(out rootParticle);
             allParticles = GetComponentsInChildren<ParticleSystem>(true);
             allTrails = GetComponentsInChildren<TrailRenderer>(true);
 
@@ -68,9 +68,9 @@ public class ObjectPoolManager : MonoBehaviour
     }
 
     private static ObjectPoolManager instance;
-    private readonly Dictionary<EntityId, Stack<PooledItem>> pools = new Dictionary<EntityId, Stack<PooledItem>>(16);
-    private readonly Dictionary<EntityId, ProjectileScript> templateProjectiles = new Dictionary<EntityId, ProjectileScript>(8);
-    private readonly List<ReturnTimer> timers = new List<ReturnTimer>(64);
+    private readonly Dictionary<EntityId, Stack<PooledItem>> pools = new(16);
+    private readonly Dictionary<EntityId, ProjectileScript> templateProjectiles = new(8);
+    private readonly List<ReturnTimer> timers = new(64);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -303,9 +303,34 @@ public class ObjectPoolManager : MonoBehaviour
         return item.cachedRigidbody;
     }
 
-    /// <summary>
+    /// Pre-allocates inactive instances of a prefab into its pool (called during loading screen
+    /// so first-wave combat has zero instantiation hitches).
+    public static void Prewarm(GameObject prefab, int count)
+    {
+        if (!prefab || count <= 0) return;
+
+        var mgr = EnsureInstance();
+        EntityId id = prefab.GetEntityId();
+
+        if (!mgr.pools.TryGetValue(id, out var stack))
+        {
+            stack = new Stack<PooledItem>(count);
+            mgr.pools[id] = stack;
+        }
+
+        while (stack.Count < count)
+        {
+            GameObject created = Instantiate(prefab, Vector3.zero, Quaternion.identity, mgr.transform);
+            PooledItem item = created.GetComponent<PooledItem>();
+            if (!item) item = created.AddComponent<PooledItem>();
+            item.CacheComponents(id);
+            item.isInPool = true;
+            created.SetActive(false);
+            stack.Push(item);
+        }
+    }
+
     /// Returns a pooled GameObject back to its pool, or destroys it if it wasn't created by the pool.
-    /// </summary>
     public static void Return(GameObject obj)
     {
         if (obj == null) return;

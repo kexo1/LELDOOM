@@ -24,7 +24,7 @@ public class MagSizeInteract : MonoBehaviour, IInteractable
 
         weapon.magSize += GetValue(weapon);
         weapon.ammo = weapon.magSize;
-        if (weapon._ammoText) weapon._ammoText.text = $"{weapon.ammo} / {weapon.allAmmo}";
+        if (weapon._ammoText) weapon._ammoText.SetText("{0} / {1}", (float)weapon.ammo, (float)weapon.allAmmo);
         if (audioManager) audioManager.PlaySFX(audioManager.nextWave);
         if (abilities) abilities.SetActive(false);
         if (capybara) capybara.SetActive(false);

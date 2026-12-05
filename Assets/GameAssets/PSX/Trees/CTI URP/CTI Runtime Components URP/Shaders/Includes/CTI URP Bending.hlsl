@@ -56,6 +56,34 @@ float3x3 AfsRotationMatrix(float3 axis, float angle)
 
 void CTI_AnimateVertex( inout CTIVertexInput v, float4 animParams, float3 baseWindMultipliers) {  
 
+    // Skip tree wind math in shadow pass or when no wind is active
+    #if defined(UNITY_PASS_SHADOWCASTER)
+    bool skipWind = true;
+    #else
+    bool skipWind = (_CTI_SRP_Wind.w <= 0.0001);
+    #endif
+
+    if (skipWind)
+    {
+        #if defined(CTILEAVES) && defined(LOD_FADE_PERCENTAGE)
+            real lodfade = (v.color.b > 0.5) ? 1 : 0;
+            if (lodfade)
+            {
+                float3 pivot;
+                pivot.xz = (frac(float2(1.0f, 32768.0f) * v.texcoord2.xx) * 2) - 1;
+                pivot.y = sqrt(1 - saturate(dot(pivot.xz, pivot.xz)));
+                pivot *= v.texcoord2.y;
+                v.positionOS.xyz = (v.positionOS.xyz - pivot) * (1.0 - unity_LODFade.x) + pivot;
+            }
+        #endif
+        #if !defined(UNITY_PASS_SHADOWCASTER) && !defined(DEPTHONLYPASS)
+            float3 treePos = abs(UNITY_MATRIX_M._m03_m13_m23 * 0.125f);
+            float treeSum = treePos.x + treePos.y + treePos.z;
+            v.color.r = saturate((frac(treeSum) + frac(treeSum * 3.3)) * 0.5);
+        #endif
+        return;
+    }
+
     // animParams.x = branch phase
     // animParams.y = edge flutter factor
     // animParams.z = primary factor UV2.x

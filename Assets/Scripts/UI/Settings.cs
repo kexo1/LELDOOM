@@ -177,7 +177,7 @@ public class Settings : MonoBehaviour
             waveSpawner.nextWave = Mathf.RoundToInt(waveSlider.value);
 
         if (mainMenu && mainMenu._waveText)
-            mainMenu._waveText.text = (waveSpawner.nextWave + 1).ToString();
+            mainMenu._waveText.SetText("{0}", waveSpawner.nextWave + 1);
     }
 
     public void SetQualityLevel(int levelIndex)
@@ -191,26 +191,26 @@ public class Settings : MonoBehaviour
 
     private void ApplyFovRuntime(int fovValue)
     {
-        if (mainMenu && mainMenu._fovText) mainMenu._fovText.text = fovValue.ToString();
+        if (mainMenu && mainMenu._fovText) mainMenu._fovText.SetText("{0}", fovValue);
         CameraEffects.SetCachedFov(fovValue);
     }
 
     private void ApplySensitivityRuntime(float sensValue)
     {
-        if (mainMenu && mainMenu._sensText) mainMenu._sensText.text = Mathf.RoundToInt(sensValue).ToString();
+        if (mainMenu && mainMenu._sensText) mainMenu._sensText.SetText("{0}", Mathf.RoundToInt(sensValue));
         MouseLook.SetCachedSensitivity(sensValue);
     }
 
     private void ApplySfxRuntime(float volume)
     {
         if (myMixer) myMixer.SetFloat("SFX", Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f);
-        if (mainMenu && mainMenu._sfxText) mainMenu._sfxText.text = Mathf.RoundToInt(volume * 100f).ToString();
+        if (mainMenu && mainMenu._sfxText) mainMenu._sfxText.SetText("{0}", Mathf.RoundToInt(volume * 100f));
     }
 
     private void ApplyMusicRuntime(float volume)
     {
         if (myMixer) myMixer.SetFloat("Music", Mathf.Log10(Mathf.Max(volume, 0.0001f)) * 20f);
-        if (mainMenu && mainMenu._musicText) mainMenu._musicText.text = Mathf.RoundToInt(volume * 100f).ToString();
+        if (mainMenu && mainMenu._musicText) mainMenu._musicText.SetText("{0}", Mathf.RoundToInt(volume * 100f));
     }
 
     private void ApplyFpsRuntime(int fpsValue)
@@ -220,6 +220,6 @@ public class Settings : MonoBehaviour
         else
             Application.targetFrameRate = fpsValue;
 
-        if (mainMenu && mainMenu._fpsText) mainMenu._fpsText.text = fpsValue.ToString();
+        if (mainMenu && mainMenu._fpsText) mainMenu._fpsText.SetText("{0}", fpsValue);
     }
 }

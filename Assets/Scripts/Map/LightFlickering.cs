@@ -20,7 +20,7 @@ public class LightFlickering : MonoBehaviour
         while (true)
         {
             pointLight.enabled = !pointLight.enabled;
-            yield return new WaitForSeconds(Random.Range(minDelay, maxDelay));
+            yield return CoroutineWait.Seconds(Random.Range(minDelay, maxDelay));
         }
     }
 }

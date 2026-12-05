@@ -37,8 +37,8 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
-        // Check E key every frame on cached interactable so input is never missed
-        if (currentInteractable != null && Input.GetKeyDown(KeyCode.E))
+        // Check Interact input every frame on cached interactable so input is never missed
+        if (currentInteractable != null && GameInput.InteractPressed)
         {
             currentInteractable.Interact();
             RefreshHoverDescriptions();

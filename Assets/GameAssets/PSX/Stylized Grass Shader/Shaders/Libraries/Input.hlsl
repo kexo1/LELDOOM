@@ -18,6 +18,7 @@ half _ColorMapStrength;
 half _ColorMapHeight;
 half4 _ScalemapInfluence;
 half _Cutoff;
+half _DetailScale;
 half _Smoothness;
 half _TranslucencyDirect;
 half _TranslucencyIndirect;

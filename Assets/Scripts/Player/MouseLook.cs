@@ -34,9 +34,10 @@ public class MouseLook : MonoBehaviour
     {
         if (Time.timeScale == 0f) return;
 
-        // Input.GetAxisRaw("Mouse X/Y") is already a per-frame delta; use a fixed scale for framerate independence
-        float deltaYaw = Input.GetAxisRaw("Mouse X") * cachedSensitivity * MouseSensitivityScale;
-        float deltaPitch = -Input.GetAxisRaw("Mouse Y") * cachedSensitivity * MouseSensitivityScale;
+        // GameInput.LookDelta is already scaled 1:1 with legacy Mouse X/Y sensitivity
+        Vector2 look = GameInput.LookDelta;
+        float deltaYaw = look.x * cachedSensitivity * MouseSensitivityScale;
+        float deltaPitch = -look.y * cachedSensitivity * MouseSensitivityScale;
 
         // Let Recoil absorb counter-steering 1:1 so pulling down/sideways controls spray without double-pulling
         if (Recoil.ActiveInstance)

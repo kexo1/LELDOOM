@@ -14,7 +14,7 @@ public enum OffMeshLinkMoveMethod
 public class AgentLinkMover : MonoBehaviour
 {
     public OffMeshLinkMoveMethod m_Method = OffMeshLinkMoveMethod.Parabola;
-    public AnimationCurve _Curve = new AnimationCurve();
+    public AnimationCurve _Curve = new();
 
     IEnumerator Start()
     {

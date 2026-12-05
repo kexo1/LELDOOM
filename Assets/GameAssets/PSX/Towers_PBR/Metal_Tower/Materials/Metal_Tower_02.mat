@@ -71,8 +71,8 @@ Material:
     m_Floats:
     - _BumpScale: 1
     - _DstBlend: 0
-    - _Glossiness: 0
-    - _Metallic: 0
+    - _Glossiness: 0.42
+    - _Metallic: 0.72
     - _Mode: 0
     - _SrcBlend: 1
     - _ZWrite: 1

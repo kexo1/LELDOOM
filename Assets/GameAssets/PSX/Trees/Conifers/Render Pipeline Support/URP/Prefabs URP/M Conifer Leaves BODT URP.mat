@@ -114,8 +114,8 @@ Material:
     m_Floats:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 1
-    - _AlphaToMask: 1
-    - _AmbientReflection: 1
+    - _AlphaToMask: 0
+    - _AmbientReflection: 0.15
     - _AmbientTranslucency: 2
     - _AnimateNormal: 1
     - _ApplyNormal: 1
@@ -163,7 +163,7 @@ Material:
     - _QueueOffset: 0
     - _ReceiveShadows: 1
     - _ShadowCulling: 2
-    - _Smoothness: 0.5
+    - _Smoothness: 0.2
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
@@ -188,8 +188,8 @@ Material:
     - _BaseWindMultipliers: {r: 0, g: 3, b: 1, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _HueVariation: {r: 0, g: 0.9, b: 0.8255172, a: 0.1}
-    - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _HueVariation: {r: 0.06, g: 0.16, b: 0.05, a: 0.12}
+    - _SpecColor: {r: 0.08, g: 0.08, b: 0.08, a: 1}
     - _Translucency: {r: 1, g: 8, b: 0.01, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

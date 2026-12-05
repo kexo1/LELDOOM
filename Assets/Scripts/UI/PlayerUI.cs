@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
@@ -38,7 +37,7 @@ public class PlayerUI : MonoBehaviour
     {
         Time.timeScale = 1;
         healthValue = playerObject.GetComponent<AttributesManager>().health;
-        _healthText.text = attributesManager.health.ToString();
+        _healthText.SetText("{0}", attributesManager.health);
 
         if (postProcessing && postProcessing.profile)
             postProcessing.profile.TryGet(out cachedVignette);
@@ -48,7 +47,7 @@ public class PlayerUI : MonoBehaviour
 
     public void Health_Update(int health)
     {
-        _healthText.text = health.ToString();
+        _healthText.SetText("{0}", health);
         healthValue = health;
         UpdateVignette();
     }
@@ -71,7 +70,7 @@ public class PlayerUI : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape) && !playerDied && !playerSurvived)
+        if (GameInput.PausePressed && !playerDied && !playerSurvived)
         {
             if (background.activeInHierarchy)
                 Resume();
@@ -127,7 +126,7 @@ public class PlayerUI : MonoBehaviour
     public void MainMenu()
     {
         Time.timeScale = 1;
-        SceneManager.LoadScene("Main Menu");
+        SceneLoader.LoadScene("Main Menu");
     }
 
     public void Respawn()
@@ -135,7 +134,7 @@ public class PlayerUI : MonoBehaviour
         Cursor.visible = false;
         Cursor.lockState = CursorLockMode.Locked;
         Time.timeScale = 1;
-        SceneManager.LoadScene("Arena");
+        SceneLoader.LoadScene("Arena");
     }
 
     public void WinScreen(string time)

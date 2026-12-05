@@ -12,7 +12,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _ADVANCED_LIGHTING
+  - _ENVIRONMENTREFLECTIONS_OFF
+  - _SIMPLE_LIGHTING
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -71,7 +72,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AlphaClip: 0
-    - _AlphaToCoverage: 1
+    - _AlphaToCoverage: 0
     - _AngleFading: 0
     - _BendFlattenStrength: 0
     - _BendMode: 1
@@ -82,17 +83,18 @@ Material:
     - _ColorMapHeight: 1
     - _ColorMapStrength: 0
     - _Cull: 0
+    - _DetailScale: 0.8
     - _Cutoff: 0.5
     - _DisableBending: 0
     - _DisableDecals: 0
     - _DstBlend: 0
-    - _EnvironmentReflections: 1
+    - _EnvironmentReflections: 0
     - _FadeAngleThreshold: 15
     - _FadingOn: 0
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _LightingMode: 2
+    - _LightingMode: 1
     - _Metallic: 0
     - _NormalFlattenDepthNormals: 0
     - _NormalFlattening: 1
@@ -110,15 +112,15 @@ Material:
     - _SpherifyNormals: 0
     - _SrcBlend: 1
     - _Surface: 0
-    - _Translucency: 0.2
-    - _TranslucencyDirect: 1
+    - _Translucency: 0.08
+    - _TranslucencyDirect: 0.6
     - _TranslucencyFalloff: 4
     - _TranslucencyIndirect: 0
     - _TranslucencyOffset: 0
-    - _VertexDarkening: 0.196
+    - _VertexDarkening: 0.35
     - _WindAmbientStrength: 0.2
     - _WindGustFreq: 4
-    - _WindGustStrength: 0.075
+    - _WindGustStrength: 0
     - _WindGustTint: 0
     - _WindObjectRand: 0.894
     - _WindRandStrength: 0.5
@@ -128,7 +130,7 @@ Material:
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseColor: {r: 0.78, g: 0.78, b: 0.78, a: 1}
     - _BendTint: {r: 0.8, g: 0.8, b: 0.8, a: 1}
     - _Color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
