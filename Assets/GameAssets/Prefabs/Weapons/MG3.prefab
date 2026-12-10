@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7323388134707760240}
   - component: {fileID: 8232575944678929900}
+  - component: {fileID: 2231124895123530466}
   m_Layer: 8
   m_Name: MG3
   m_TagString: Untagged
@@ -66,6 +67,10 @@ MonoBehaviour:
   scoping: 0
   shootAnimation: 0
   scopePos: {x: 0, y: 0.06, z: -0.35}
+  pelletCount: 1
+  pelletSpreadAngle: 0
+  falloffStartDistance: 8
+  falloffEndDistance: 24
   recoilX: -3
   recoilY: 2
   recoilZ: -0.35
@@ -76,6 +81,7 @@ MonoBehaviour:
   returnSpeed: 1
   kickbackForce: 0.25
   resetSmooth: 5
+  weaponAnimator: {fileID: 2231124895123530466}
   slideEndPosition: {x: 0, y: 0, z: 0}
   magazineReloadPosition: {x: 0, y: -2, z: 0}
   slideMoveTime: 0
@@ -91,6 +97,28 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 015c63e4482165e4b90c01bc38e94b4e, type: 3}
   chokeSound: []
   _ammoText: {fileID: 0}
+--- !u!95 &2231124895123530466
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2478101081201365251}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3ae16334857f66347808374d2a3fdf89, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &4488236155727615194
 GameObject:
   m_ObjectHideFlags: 0

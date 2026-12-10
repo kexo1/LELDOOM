@@ -218,13 +218,109 @@ public class WaveSpawner : MonoBehaviour
             return;
         }
 
-        if (abilities) abilities.SetActive(true);
+        if (abilities)
+        {
+            abilities.SetActive(true);
+            PushPlayerOutOfAbilities();
+        }
         if (settings) settings.SetWave(true);
 
         if (!receivedWeapon)
         {
             TryUnlockMilestoneWeapon(nextWave);
             receivedWeapon = true;
+        }
+    }
+
+    private void PushPlayerOutOfAbilities()
+    {
+        if (!abilities) return;
+
+        Rigidbody playerRb = SceneCache.PlayerRb;
+        GameObject playerRoot = SceneCache.PlayerRoot;
+        if (!playerRb && !playerRoot) return;
+
+        Collider[] abilityColliders = abilities.GetComponentsInChildren<Collider>(false);
+        if (abilityColliders == null || abilityColliders.Length == 0) return;
+
+        Bounds combined = abilityColliders[0].bounds;
+        for (int i = 1; i < abilityColliders.Length; i++)
+            combined.Encapsulate(abilityColliders[i].bounds);
+
+        // Expand horizontally by player capsule radius + safety buffer
+        const float pad = 0.85f;
+        Bounds safeZone = combined;
+        safeZone.Expand(new Vector3(pad * 2f, 0.8f, pad * 2f));
+
+        Transform playerTr = playerRb ? playerRb.transform : playerRoot.transform;
+        Vector3 playerPos = playerTr.position;
+
+        // Check both combined zone overlap and direct penetration against any pedestal collider
+        Collider playerCol = playerRoot ? playerRoot.GetComponentInChildren<Collider>() : null;
+        bool overlapping = safeZone.Contains(playerPos);
+        if (!overlapping && playerCol)
+        {
+            for (int i = 0; i < abilityColliders.Length; i++)
+            {
+                if (Physics.ComputePenetration(
+                    playerCol, playerCol.transform.position, playerCol.transform.rotation,
+                    abilityColliders[i], abilityColliders[i].transform.position, abilityColliders[i].transform.rotation,
+                    out _, out _))
+                {
+                    overlapping = true;
+                    break;
+                }
+            }
+        }
+
+        if (!overlapping) return;
+
+        // Push horizontally outward along the shortest clear direction away from the ability cluster
+        Vector3 away = playerPos - combined.center;
+        away.y = 0f;
+        if (away.sqrMagnitude < 0.01f)
+            away = abilities.transform.forward;
+        away.y = 0f;
+        if (away.sqrMagnitude < 0.01f)
+            away = Vector3.forward;
+        away.Normalize();
+
+        float exitRadius = Mathf.Max(combined.extents.x, combined.extents.z) + 1.35f;
+
+        // Avoid pushing the player into the van or a nearby wall: test away, then perpendicular/opposite if blocked
+        Vector3 bestDir = away;
+        Vector3 castStart = new(combined.center.x, combined.center.y + 0.5f, combined.center.z);
+        Vector3 right = new(-away.z, 0f, away.x);
+        Vector3[] candidates = { away, right, -right, -away };
+        int worldMask = ~(LayerMask.GetMask("WhatIsPlayer", "Weapon", "Ignore Raycast", "ExcludedProjectile"));
+        for (int i = 0; i < candidates.Length; i++)
+        {
+            if (!Physics.SphereCast(castStart, 0.45f, candidates[i], out RaycastHit hit, exitRadius + 0.4f, worldMask, QueryTriggerInteraction.Ignore)
+                || hit.transform.IsChildOf(abilities.transform))
+            {
+                bestDir = candidates[i];
+                break;
+            }
+        }
+
+        Vector3 safePos = new(
+            combined.center.x + bestDir.x * exitRadius,
+            Mathf.Max(playerPos.y, combined.min.y + 0.15f),
+            combined.center.z + bestDir.z * exitRadius);
+
+        if (playerRb)
+        {
+            playerRb.position = safePos;
+            Vector3 vel = playerRb.linearVelocity;
+            // Remove any velocity pointing back into the spawned pedestals and add a gentle outward shove
+            float inward = Vector3.Dot(vel, -bestDir);
+            if (inward > 0f) vel += bestDir * inward;
+            vel += bestDir * 4.5f;
+            playerRb.linearVelocity = vel;
+        }
+        else
+        {
+            playerTr.position = safePos;
         }
     }
 

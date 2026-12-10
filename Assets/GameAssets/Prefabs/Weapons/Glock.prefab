@@ -258,6 +258,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1873558743653126910}
   - component: {fileID: 486049857636731607}
+  - component: {fileID: 8145081717624180186}
   m_Layer: 8
   m_Name: Glock
   m_TagString: Untagged
@@ -314,6 +315,10 @@ MonoBehaviour:
   scoping: 0
   shootAnimation: 1
   scopePos: {x: 0, y: 0.175, z: -0.35}
+  pelletCount: 1
+  pelletSpreadAngle: 0
+  falloffStartDistance: 8
+  falloffEndDistance: 24
   recoilX: -2.5
   recoilY: 2.5
   recoilZ: 3
@@ -324,6 +329,7 @@ MonoBehaviour:
   returnSpeed: 2
   kickbackForce: 0.15
   resetSmooth: 11
+  weaponAnimator: {fileID: 8145081717624180186}
   slideEndPosition: {x: 0.5, y: 0, z: 0}
   magazineReloadPosition: {x: 0, y: 0, z: 0}
   slideMoveTime: 0.1
@@ -337,6 +343,28 @@ MonoBehaviour:
   reloadInSound: []
   chokeSound: []
   _ammoText: {fileID: 0}
+--- !u!95 &8145081717624180186
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8562112641180593317}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: fd63b729e237a3f41be94a38aaee6ea3, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &4259332513218844079
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -11,7 +11,6 @@ public class Recoil : MonoBehaviour
     private const float MaxPitchUp = -45f;
     private const float MaxPitchDown = 15f;
     private const float MaxYaw = 25f;
-    private const float MaxRoll = 12f;
     private const float RecoveryDelayAfterShot = 0.08f;
 
     public static Recoil ActiveInstance { get; private set; }

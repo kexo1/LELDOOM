@@ -6,7 +6,6 @@ public class WeaponPickUp : PickupBase
     [SerializeField] private WaveSpawner waveSpawner;
     [SerializeField] private AudioManager audioManager;
     [SerializeField] private GameObject malorian;
-    [SerializeField] private GameObject malorianAnimator;
     [SerializeField] private GameObject weaponHolder;
     [SerializeField] private GameObject door;
     [SerializeField] private GameObject player;

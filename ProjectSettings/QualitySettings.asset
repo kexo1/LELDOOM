@@ -49,13 +49,13 @@ QualitySettings:
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
     customRenderPipeline: {fileID: 11400000, guid: a1b2c3d4e5f64789a0b1c2d3e4f50002, type: 2}
-    terrainQualityOverrides: 26
+    terrainQualityOverrides: 58
     terrainPixelError: 1
     terrainDetailDensityScale: 0.25
     terrainBasemapDistance: 1000
     terrainDetailDistance: 35
     terrainTreeDistance: 120
-    terrainBillboardStart: 50
+    terrainBillboardStart: 38
     terrainFadeLength: 5
     terrainMaxTrees: 50
     excludedTargetPlatforms: []
@@ -102,13 +102,13 @@ QualitySettings:
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
     customRenderPipeline: {fileID: 11400000, guid: a1b2c3d4e5f64789a0b1c2d3e4f50002, type: 2}
-    terrainQualityOverrides: 26
+    terrainQualityOverrides: 58
     terrainPixelError: 1
     terrainDetailDensityScale: 0.4
     terrainBasemapDistance: 1000
     terrainDetailDistance: 45
     terrainTreeDistance: 150
-    terrainBillboardStart: 50
+    terrainBillboardStart: 48
     terrainFadeLength: 5
     terrainMaxTrees: 50
     excludedTargetPlatforms: []
@@ -135,7 +135,7 @@ QualitySettings:
     billboardsFaceCameraPosition: 0
     useLegacyDetailDistribution: 1
     adaptiveVsync: 0
-    vSyncCount: 1
+    vSyncCount: 0
     realtimeGICPUUsage: 25
     adaptiveVsyncExtraA: 0
     adaptiveVsyncExtraB: 0
@@ -155,14 +155,14 @@ QualitySettings:
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
     customRenderPipeline: {fileID: 11400000, guid: bc818e2344c177445a158d45b223ba96, type: 2}
-    terrainQualityOverrides: 26
+    terrainQualityOverrides: 58
     terrainPixelError: 1
     terrainDetailDensityScale: 0.6
     terrainBasemapDistance: 1000
     terrainDetailDistance: 60
     terrainTreeDistance: 180
-    terrainBillboardStart: 50
-    terrainFadeLength: 5
+    terrainBillboardStart: 58
+    terrainFadeLength: 6
     terrainMaxTrees: 50
     excludedTargetPlatforms: []
   - serializedVersion: 5
@@ -188,11 +188,11 @@ QualitySettings:
     billboardsFaceCameraPosition: 1
     useLegacyDetailDistribution: 1
     adaptiveVsync: 0
-    vSyncCount: 1
+    vSyncCount: 0
     realtimeGICPUUsage: 50
     adaptiveVsyncExtraA: 0
     adaptiveVsyncExtraB: 0
-    lodBias: 1
+    lodBias: 1.25
     meshLodThreshold: 1
     maximumLODLevel: 0
     enableLODCrossFade: 1
@@ -208,14 +208,14 @@ QualitySettings:
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
     customRenderPipeline: {fileID: 11400000, guid: bc818e2344c177445a158d45b223ba96, type: 2}
-    terrainQualityOverrides: 0
+    terrainQualityOverrides: 96
     terrainPixelError: 1
     terrainDetailDensityScale: 1
     terrainBasemapDistance: 1000
     terrainDetailDistance: 80
     terrainTreeDistance: 5000
-    terrainBillboardStart: 50
-    terrainFadeLength: 5
+    terrainBillboardStart: 85
+    terrainFadeLength: 10
     terrainMaxTrees: 50
     excludedTargetPlatforms: []
   - serializedVersion: 5
@@ -245,7 +245,7 @@ QualitySettings:
     realtimeGICPUUsage: 50
     adaptiveVsyncExtraA: 0
     adaptiveVsyncExtraB: 0
-    lodBias: 1
+    lodBias: 1.8
     meshLodThreshold: 1
     maximumLODLevel: 0
     enableLODCrossFade: 1
@@ -261,14 +261,14 @@ QualitySettings:
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
     customRenderPipeline: {fileID: 11400000, guid: bc818e2344c177445a158d45b223ba96, type: 2}
-    terrainQualityOverrides: 0
+    terrainQualityOverrides: 96
     terrainPixelError: 1
     terrainDetailDensityScale: 1
     terrainBasemapDistance: 1000
     terrainDetailDistance: 80
     terrainTreeDistance: 5000
-    terrainBillboardStart: 50
-    terrainFadeLength: 5
+    terrainBillboardStart: 135
+    terrainFadeLength: 12
     terrainMaxTrees: 50
     excludedTargetPlatforms: []
   - serializedVersion: 5
@@ -298,7 +298,7 @@ QualitySettings:
     realtimeGICPUUsage: 50
     adaptiveVsyncExtraA: 0
     adaptiveVsyncExtraB: 0
-    lodBias: 1
+    lodBias: 2.2
     meshLodThreshold: 1
     maximumLODLevel: 0
     enableLODCrossFade: 1
@@ -314,14 +314,14 @@ QualitySettings:
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
     customRenderPipeline: {fileID: 11400000, guid: bc818e2344c177445a158d45b223ba96, type: 2}
-    terrainQualityOverrides: 0
+    terrainQualityOverrides: 96
     terrainPixelError: 1
     terrainDetailDensityScale: 1
     terrainBasemapDistance: 1000
     terrainDetailDistance: 80
     terrainTreeDistance: 5000
-    terrainBillboardStart: 50
-    terrainFadeLength: 5
+    terrainBillboardStart: 170
+    terrainFadeLength: 15
     terrainMaxTrees: 50
     excludedTargetPlatforms: []
   m_TextureMipmapLimitGroupNames: []

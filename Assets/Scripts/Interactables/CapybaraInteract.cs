@@ -2,8 +2,6 @@ using UnityEngine;
 
 public class CapybaraInteract : MonoBehaviour, IInformable
 {
-    [SerializeField] private AudioManager audioManager;
-
     public string GetDescription()
     {
         return "Hello there! It seems you got lost out here while delivering those packages.\n"

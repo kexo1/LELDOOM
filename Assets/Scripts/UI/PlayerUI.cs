@@ -16,7 +16,6 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private GameObject youDiedText;
     [SerializeField] private GameObject respawnButton;
     [SerializeField] private GameObject playerObject;
-    [SerializeField] private GameObject weaponPopUp;
     [SerializeField] private GameObject youSurvived;
     [SerializeField] private GameObject timePlayed;
     [SerializeField] private GameObject uiElements;
@@ -25,12 +24,11 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private TMP_Text _timePlayedText;
     [SerializeField] private AttributesManager attributesManager;
     [SerializeField] private AudioManager audioManager;
-    [SerializeField] private EventSystem eventSystem;
     [SerializeField] private Button optionsButton;
     
     private int healthValue;
-    private bool playerDied = false;
-    private bool playerSurvived = false;
+    private bool playerDied;
+    private bool playerSurvived;
     private Vignette cachedVignette;
 
     void Start()
@@ -55,6 +53,9 @@ public class PlayerUI : MonoBehaviour
     private void UpdateVignette()
     {
         if (!cachedVignette) return;
+
+        cachedVignette.active = SettingsManager.Current.vignette;
+        if (!cachedVignette.active) return;
 
         if (healthValue <= 30)
         {

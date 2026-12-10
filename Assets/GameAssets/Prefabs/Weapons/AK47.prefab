@@ -226,6 +226,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7606298885646367663}
   - component: {fileID: 1366232190881786696}
+  - component: {fileID: 6217191671296449474}
   m_Layer: 8
   m_Name: AK47
   m_TagString: Untagged
@@ -282,6 +283,10 @@ MonoBehaviour:
   scoping: 0
   shootAnimation: 0
   scopePos: {x: 0, y: 0.025, z: -0.35}
+  pelletCount: 1
+  pelletSpreadAngle: 0
+  falloffStartDistance: 8
+  falloffEndDistance: 24
   recoilX: -3
   recoilY: 2.2
   recoilZ: 0.5
@@ -292,6 +297,7 @@ MonoBehaviour:
   returnSpeed: 1.2
   kickbackForce: 0.23
   resetSmooth: 6
+  weaponAnimator: {fileID: 6217191671296449474}
   slideEndPosition: {x: 0, y: 0, z: 0}
   magazineReloadPosition: {x: 0, y: -2, z: 0}
   slideMoveTime: 0
@@ -309,6 +315,28 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 78e3fadfe6386014fbffb87b7cdb95c8, type: 3}
   chokeSound: []
   _ammoText: {fileID: 0}
+--- !u!95 &6217191671296449474
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7982094912289026653}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 847ae52b9238d574da2eb7cb4b300f17, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &8434394600913770337
 GameObject:
   m_ObjectHideFlags: 0

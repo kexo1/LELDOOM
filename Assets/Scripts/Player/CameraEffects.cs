@@ -3,7 +3,6 @@ using UnityEngine;
 public class CameraEffects : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Transform orientation;
     [SerializeField] private Transform cameraHolder;
     [SerializeField] private Rigidbody rigidBody;
     [SerializeField] private Camera playerCamera;

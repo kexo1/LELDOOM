@@ -27,17 +27,29 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
     private static int strippedVariantCount;
     private static int keptVariantCount;
 
-    // Essential internal URP/UI/TMP shaders that may not appear as direct scene material dependencies
+    // Keep all Unity/URP/Core/Terrain/VFX/Video/TextCore internal Hidden/* shaders plus UI, Skybox, and runtime shaders
     private static readonly string[] AlwaysKeepShaderPrefixes =
     {
-        "Hidden/Universal Render Pipeline/",
-        "Hidden/Core/",
-        "Hidden/Blit",
-        "Hidden/Internal",
+        "Hidden/",
+        "OnTileUberPost",
+        "Skybox/",
+        "Universal Render Pipeline/Particles/Unlit",
+        "Universal Render Pipeline/Unlit",
         "UI/",
         "Sprites/",
         "TextMeshPro/",
         "LELDOOM/"
+    };
+
+    // Never strip keywords from tiny internal blit/post/video/UI shaders so URP 17 RenderGraph always works
+    private static readonly string[] SkipKeywordStrippingPrefixes =
+    {
+        "Hidden/",
+        "OnTileUberPost",
+        "Skybox/",
+        "UI/",
+        "Sprites/",
+        "TextMeshPro/"
     };
 
     private static readonly HashSet<string> StrippedPassNames = new(StringComparer.OrdinalIgnoreCase)
@@ -105,7 +117,14 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
             return;
         }
 
-        // 3. Strip dead URP keywords on kept shaders
+        // 3. Skip keyword stripping on internal pipeline/blit/post/video/UI shaders
+        if (ShouldSkipKeywordStripping(shader.name))
+        {
+            keptVariantCount += data.Count;
+            return;
+        }
+
+        // 4. Strip dead URP keywords on heavy world/material shaders
         var keywordsToStrip = new List<ShaderKeyword>(StrippedKeywordNames.Length);
         for (int k = 0; k < StrippedKeywordNames.Length; k++)
             keywordsToStrip.Add(new ShaderKeyword(shader, StrippedKeywordNames[k]));
@@ -131,6 +150,17 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
     {
         Debug.Log($"[ShaderBuildStripper] Build shader summary: kept {keptVariantCount} variants, stripped {strippedVariantCount} variants ({strippedShaderCount} unused shader passes dropped).");
         usedShaderNames = null;
+    }
+
+    private static bool ShouldSkipKeywordStripping(string shaderName)
+    {
+        if (string.IsNullOrEmpty(shaderName)) return true;
+        for (int i = 0; i < SkipKeywordStrippingPrefixes.Length; i++)
+        {
+            if (shaderName.StartsWith(SkipKeywordStrippingPrefixes[i], StringComparison.Ordinal))
+                return true;
+        }
+        return false;
     }
 
     private static bool IsShaderAllowed(string shaderName)

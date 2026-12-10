@@ -121,7 +121,7 @@ public abstract class EnemyStateManager : MonoBehaviour
         ammoPack = SceneCache.AmmoPack;
 
         // Golden-angle flanking slot + varied avoidance priority prevents blob clumping
-        flankAngleRad = (nextFlankSlot++ * 137.508f) * Mathf.Deg2Rad;
+        flankAngleRad = nextFlankSlot++ * 137.508f * Mathf.Deg2Rad;
         if (agent)
         {
             agent.avoidancePriority = Random.Range(30, 70);
@@ -301,7 +301,7 @@ public abstract class EnemyStateManager : MonoBehaviour
     /// Offsets the chase destination onto this enemy's personal flank slot + repels from nearby allies
     /// so groups surround the player instead of clumping into a single blob.
     /// </summary>
-    private Vector3 ComputeSpreadChaseTarget(Vector3 playerGroundPos)
+    protected virtual Vector3 ComputeSpreadChaseTarget(Vector3 playerGroundPos)
     {
         Vector3 toPlayer = playerGroundPos - transform.position;
         toPlayer.y = 0f;

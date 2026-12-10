@@ -6,22 +6,31 @@ public class Runner : EnemyStateManager
     public int damage;
     public float dashSpeedMultiplier;
 
+    private static int nextRunnerFlankSign;
+
     private Camera playerCamera;
     private AttributesManager playerHealth;
     private float baseAgentSpeed;
     private float dashActiveTimer;
     private float dashCooldownTimer;
+    private float flankSide = 1f;
+    private float flankSwitchTimer;
 
-    protected override float PreferredFlankRadius => 1.55f;
-    protected override float AgentStoppingDistance => 1.45f;
-    protected override float MinPlayerClearance => 1.35f;
+    protected override float PreferredFlankRadius => 0.55f;
+    protected override float AgentStoppingDistance => 1.05f;
+    protected override float MinPlayerClearance => 1.25f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetRunnerStatics() => nextRunnerFlankSign = 0;
 
     protected override void OnEnemyStart()
     {
         playerHealth = SceneCache.PlayerAttributes;
         playerCamera = SceneCache.PlayerCamera;
         if (agent) baseAgentSpeed = agent.speed;
-        dashCooldownTimer = Random.Range(1.5f, 3f);
+        dashCooldownTimer = Random.Range(1.2f, 2.5f);
+        flankSide = (nextRunnerFlankSign++ % 2 == 0) ? 1f : -1f;
+        flankSwitchTimer = Random.Range(2.8f, 5.2f);
     }
 
     public override void ConfigureForWave(WaveSpawner.Wave wave)
@@ -50,6 +59,50 @@ public class Runner : EnemyStateManager
 
         if (dashCooldownTimer > 0f)
             dashCooldownTimer -= fixedDt;
+
+        flankSwitchTimer -= fixedDt;
+        if (flankSwitchTimer <= 0f)
+        {
+            flankSide = -flankSide;
+            flankSwitchTimer = Random.Range(2.8f, 5.5f);
+        }
+    }
+
+    protected override Vector3 ComputeSpreadChaseTarget(Vector3 playerGroundPos)
+    {
+        Vector3 toRunner = transform.position - playerGroundPos;
+        toRunner.y = 0f;
+        float dist = toRunner.magnitude;
+
+        // Close-range or already behind the player: snap straight in for the melee kill
+        Vector3 camFwd = playerCamera ? playerCamera.transform.forward : Vector3.forward;
+        camFwd.y = 0f;
+        if (camFwd.sqrMagnitude > 0.001f) camFwd.Normalize();
+        else camFwd = Vector3.forward;
+
+        Vector3 dirFromPlayer = dist > 0.01f ? toRunner / dist : camFwd;
+        float inFrontDot = Vector3.Dot(camFwd, dirFromPlayer);
+
+        // Strong wide melee flanking arc while approaching from the front at 5m..26m
+        if (dist > 5.0f && dist < 26f && inFrontDot > 0.05f)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, dirFromPlayer).normalized;
+
+            // Swing wider laterally when the player is staring straight at us
+            float playerAimPressure = Mathf.Clamp01(inFrontDot);
+            float lateralArc = Mathf.Lerp(3.0f, 7.0f, playerAimPressure) * Mathf.Clamp01((dist - 4.2f) / 9f);
+
+            // Curve around the player's shoulder toward their flank
+            Vector3 flankGoal = playerGroundPos
+                + right * (flankSide * lateralArc)
+                - camFwd * (1.8f * playerAimPressure);
+
+            if (UnityEngine.AI.NavMesh.SamplePosition(flankGoal, out UnityEngine.AI.NavMeshHit hit, 4f, UnityEngine.AI.NavMesh.AllAreas))
+                return hit.position;
+        }
+
+        // Once close (<= 5m) OR already behind the player: commit straight into melee strike range (never wait behind player!)
+        return playerGroundPos;
     }
 
     protected override void UpdateSensing()

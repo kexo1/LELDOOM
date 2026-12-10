@@ -217,7 +217,9 @@ Shader "CTI/URP Billboard"
 
             #define _ALPHATEST_ON 1
             #define CTIBILLBOARD
-            #define UNITY_PASS_SHADOWCASTER
+            #ifndef UNITY_PASS_SHADOWCASTER
+                #define UNITY_PASS_SHADOWCASTER
+            #endif
 
             #pragma multi_compile_instancing
             #pragma multi_compile _ LOD_FADE_CROSSFADE

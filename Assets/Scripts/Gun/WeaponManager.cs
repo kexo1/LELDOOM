@@ -6,13 +6,10 @@ using Image = UnityEngine.UI.Image;
 public class WeaponManager : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Transform weaponHolder;
-    [SerializeField] private Transform playerCameraPos;
     [SerializeField] private Transform swayHolder;
     [SerializeField] private Camera playerCamera;
     [SerializeField] private Camera overlayCamera;
     [SerializeField] private Image crosshairImage;
-    [SerializeField] private Recoil recoilScript;
     [SerializeField] private PlayerMovement pm;
     [FormerlySerializedAs("backround")]
     [SerializeField] private GameObject background;
@@ -35,6 +32,7 @@ public class WeaponManager : MonoBehaviour
     [Header("Fov")]
     public float scopedFov;
     public float fovSmooth;
+    [SerializeField] private float viewmodelMaxFov = 86f;
 
     public TMP_Text ammoText;
     public static bool IsScoping { get; private set; }
@@ -55,6 +53,12 @@ public class WeaponManager : MonoBehaviour
     private float targetSwayRotZ;
     private float currentSwayRotZ;
     private float currentMoveTiltX;
+
+    private void OnEnable()
+    {
+        if (overlayCamera && playerCamera)
+            overlayCamera.fieldOfView = Mathf.Min(playerCamera.fieldOfView, viewmodelMaxFov);
+    }
 
     private void OnDisable()
     {
@@ -94,11 +98,12 @@ public class WeaponManager : MonoBehaviour
         if (heldWeapon.scoping)
         {
             playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, scopedFov, fovDamp);
-            overlayCamera.fieldOfView = Mathf.Lerp(overlayCamera.fieldOfView, scopedFov, fovDamp);
+            overlayCamera.fieldOfView = Mathf.Lerp(overlayCamera.fieldOfView, Mathf.Min(scopedFov, viewmodelMaxFov), fovDamp);
         }
         else
         {
-            overlayCamera.fieldOfView = Mathf.Lerp(overlayCamera.fieldOfView, playerCamera.fieldOfView, fovDamp);
+            float targetViewmodelFov = Mathf.Min(playerCamera.fieldOfView, viewmodelMaxFov);
+            overlayCamera.fieldOfView = Mathf.Lerp(overlayCamera.fieldOfView, targetViewmodelFov, fovDamp);
         }
     }
 

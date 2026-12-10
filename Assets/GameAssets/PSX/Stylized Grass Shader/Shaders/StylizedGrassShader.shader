@@ -203,7 +203,6 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
             //#pragma multi_compile_fragment _ _LIGHT_LAYERS
 			//#pragma multi_compile_fragment _ _LIGHT_COOKIES
             //#pragma multi_compile _ _MIXED_LIGHTING_SUBTRACTIVE
-			#pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 			//#pragma multi_compile _ DYNAMICLIGHTMAP_ON
 			//#pragma multi_compile_fragment _ DEBUG_DISPLAY
 			

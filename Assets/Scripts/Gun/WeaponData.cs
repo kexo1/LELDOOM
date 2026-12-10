@@ -15,6 +15,12 @@ public class WeaponData : ScriptableObject
     public WeaponReloadType reloadType = WeaponReloadType.MagazineDrop;
     public bool useShotgunDamageFalloff;
 
+    [Header("Shotgun / Spread")]
+    [Min(1)] public int pelletCount = 1;
+    [Range(0f, 20f)] public float pelletSpreadAngle;
+    public float falloffStartDistance = 8f;
+    public float falloffEndDistance = 24f;
+
     [Header("Combat Stats")]
     public int damage = 10;
     public float fireRate = 6f;

@@ -23,16 +23,16 @@ MonoBehaviour:
   startingReserveAmmo: 100
   shootAnimation: 0
   scopePos: {x: 0, y: 0.06, z: -0.35}
-  kickbackForce: 0.25
-  resetSmooth: 5
-  recoilX: -3
-  recoilY: 2
-  recoilZ: -0.35
-  aimRecoilX: -1
-  aimRecoilY: 0.5
-  aimRecoilZ: -0.2
-  snapiness: 12
-  returnSpeed: 1
+  kickbackForce: 0.36
+  resetSmooth: 5.5
+  recoilX: -4.2
+  recoilY: 2.6
+  recoilZ: -0.75
+  aimRecoilX: -1.8
+  aimRecoilY: 1.0
+  aimRecoilZ: -0.35
+  snapiness: 16
+  returnSpeed: 1.5
   slideEndPosition: {x: 0, y: 0, z: 0}
   magazineReloadPosition: {x: 0, y: -2, z: 0}
   slideMoveTime: 0

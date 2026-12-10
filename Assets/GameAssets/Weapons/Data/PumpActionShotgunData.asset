@@ -15,7 +15,11 @@ MonoBehaviour:
   weaponName: Pump Action Shotgun
   reloadType: 2
   useShotgunDamageFalloff: 1
-  damage: 91
+  pelletCount: 8
+  pelletSpreadAngle: 5.8
+  falloffStartDistance: 6.5
+  falloffEndDistance: 24
+  damage: 12
   fireRate: 1.2
   hitForce: 40
   reloadSpeed: 0.4
@@ -23,16 +27,16 @@ MonoBehaviour:
   startingReserveAmmo: 8
   shootAnimation: 1
   scopePos: {x: 0, y: 0.05, z: -0.35}
-  kickbackForce: 1.7
-  resetSmooth: 3
-  recoilX: -20
-  recoilY: 3
-  recoilZ: 0.6
-  aimRecoilX: -7
-  aimRecoilY: 1
-  aimRecoilZ: 0.2
-  snapiness: 20
-  returnSpeed: 1
+  kickbackForce: 2.1
+  resetSmooth: 3.5
+  recoilX: -26
+  recoilY: 4
+  recoilZ: 1.2
+  aimRecoilX: -11
+  aimRecoilY: 1.8
+  aimRecoilZ: 0.5
+  snapiness: 26
+  returnSpeed: 1.4
   slideEndPosition: {x: 0.4, y: 0, z: 0}
   magazineReloadPosition: {x: 0, y: 0, z: 0}
   slideMoveTime: 0.5

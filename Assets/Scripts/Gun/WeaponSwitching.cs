@@ -9,16 +9,8 @@ public class WeaponSwitching : MonoBehaviour
     public TMP_Text ammoText;
     public Weapon heldWeapon;
 
-    [Header("Settings")]
-    [SerializeField] private float switchTime;
-
-    private int selectedWeapon = 0;
+    private int selectedWeapon;
     private Transform[] weapons;
-
-    public int SelectedWeaponIndex => selectedWeapon;
-    public int WeaponCount => weapons != null ? weapons.Length : 0;
-    public Transform GetWeaponTransform(int index) =>
-        weapons != null && index >= 0 && index < weapons.Length ? weapons[index] : null;
 
     private void Start() 
     {

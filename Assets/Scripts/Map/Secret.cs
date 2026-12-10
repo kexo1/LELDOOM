@@ -2,9 +2,9 @@ using UnityEngine;
 
 public class Secret : MonoBehaviour
 {
-    [SerializeField] AudioManager audioManager;
-    [SerializeField] AudioClip sfx;
-    private bool played = false;
+    [SerializeField] private AudioManager audioManager;
+    [SerializeField] private AudioClip sfx;
+    private bool played;
 
     public void RunSecret()
     {

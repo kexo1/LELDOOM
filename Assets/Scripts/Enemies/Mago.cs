@@ -2,9 +2,6 @@ using UnityEngine;
 
 public class Mago : EnemyStateManager
 {
-    [Header("Mago References")]
-    [SerializeField] private AudioClip enemyHitSound;
-
     [Header("Mago Attacking")]
     public float launchSpeed;
     public float abilityProjectileCount;

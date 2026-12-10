@@ -2,34 +2,22 @@ using UnityEngine;
 
 public class DamageInteract : MonoBehaviour, IInteractable
 {
-    [SerializeField] private WeaponSwitching weaponSwitch;
     [SerializeField] private AudioManager audioManager;
     [SerializeField] private GameObject abilities;
-    [SerializeField] private GameObject weaponHolder;
     [SerializeField] private GameObject capybara;
-
-    private Weapon CurrentWeapon => weaponSwitch ? weaponSwitch.heldWeapon : null;
 
     public string GetDescription()
     {
-        Weapon weapon = CurrentWeapon;
-        if (!weapon) return string.Empty;
-        return $"Add {GetValue(weapon)} damage to {weapon.gameObject.name}. (Current: {weapon.damage})";
+        int currentBonusPct = Mathf.RoundToInt(WeaponUpgrades.DamageLevel * WeaponUpgrades.DamagePercentPerLevel * 100f);
+        int perLevelPct = Mathf.RoundToInt(WeaponUpgrades.DamagePercentPerLevel * 100f);
+        return $"+{perLevelPct}% Damage for ALL weapons (Shotgun +8%/pellet) [Current: +{currentBonusPct}%]";
     }
 
     public void Interact()
     {
-        Weapon weapon = CurrentWeapon;
-        if (!weapon) return;
-
-        weapon.damage += GetValue(weapon);
+        WeaponUpgrades.AddDamageLevel();
         if (audioManager) audioManager.PlaySFX(audioManager.nextWave);
         if (abilities) abilities.SetActive(false);
         if (capybara) capybara.SetActive(false);
-    }
-
-    private static int GetValue(Weapon weapon)
-    {
-        return weapon.gameObject.name == "Pump Action Shotgun" ? 5 : 3;
     }
 }

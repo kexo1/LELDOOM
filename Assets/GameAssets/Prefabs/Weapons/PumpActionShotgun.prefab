@@ -258,6 +258,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5881180075656007974}
   - component: {fileID: 2367504336595056430}
+  - component: {fileID: 3189475735436531526}
   m_Layer: 8
   m_Name: PumpActionShotgun
   m_TagString: Untagged
@@ -314,6 +315,10 @@ MonoBehaviour:
   scoping: 0
   shootAnimation: 1
   scopePos: {x: 0, y: 0.05, z: -0.35}
+  pelletCount: 1
+  pelletSpreadAngle: 0
+  falloffStartDistance: 8
+  falloffEndDistance: 24
   recoilX: -20
   recoilY: 3
   recoilZ: 0.6
@@ -324,6 +329,7 @@ MonoBehaviour:
   returnSpeed: 1
   kickbackForce: 1.7
   resetSmooth: 3
+  weaponAnimator: {fileID: 3189475735436531526}
   slideEndPosition: {x: 0.4, y: 0, z: 0}
   magazineReloadPosition: {x: 0, y: 0, z: 0}
   slideMoveTime: 0.5
@@ -345,6 +351,28 @@ MonoBehaviour:
   - {fileID: 8300000, guid: db7420e7d4583a546a8809fcafa97c4f, type: 3}
   - {fileID: 8300000, guid: 3946e0b104084314c88a4714e7f2e34a, type: 3}
   _ammoText: {fileID: 0}
+--- !u!95 &3189475735436531526
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6786900145196435411}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7af1507d106a02a4ab8fe68b9fef9946, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &2094281288248208839
 PrefabInstance:
   m_ObjectHideFlags: 0

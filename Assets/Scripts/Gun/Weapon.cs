@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -18,7 +19,6 @@ public class Weapon : MonoBehaviour
     [SerializeField] private GameObject background;
     [SerializeField] private GameObject slide;
     [SerializeField] private GameObject magazine;
-    [SerializeField] private GameObject smokePuff;
     [SerializeField] private GameObject hitParticle;
 
     [Header("Weapon Settings (Defaults if no WeaponData assigned)")]
@@ -32,6 +32,12 @@ public class Weapon : MonoBehaviour
     public bool scoping;
     [SerializeField] private bool shootAnimation;
     [SerializeField] private Vector3 scopePos;
+
+    [Header("Shotgun / Spread")]
+    public int pelletCount = 1;
+    public float pelletSpreadAngle;
+    public float falloffStartDistance = 8f;
+    public float falloffEndDistance = 24f;
 
     [Header("Recoil")]
     public float recoilX;
@@ -48,9 +54,15 @@ public class Weapon : MonoBehaviour
     [SerializeField] private float resetSmooth;
 
     [Header("Animations")]
+    [SerializeField] private Animator weaponAnimator;
     [SerializeField] private Vector3 slideEndPosition;
     [SerializeField] private Vector3 magazineReloadPosition;
     [SerializeField] private float slideMoveTime;
+
+    private static readonly int AnimShootHash = Animator.StringToHash("Shoot");
+    private static readonly int AnimReloadHash = Animator.StringToHash("Reload");
+    private static readonly int AnimReloadSpeedHash = Animator.StringToHash("ReloadSpeed");
+    private bool HasUnityAnimator => weaponAnimator && weaponAnimator.runtimeAnimatorController;
 
     [Header("Audio")]
     [SerializeField] private AudioClip loopEndSound;
@@ -73,6 +85,11 @@ public class Weapon : MonoBehaviour
     private Coroutine shootAnimCoroutine;
     private WeaponReloadType reloadState;
     private bool useShotgunFalloff;
+    private int baseDamage;
+    private int baseMagSize;
+    private float baseReloadSpeed;
+    private readonly Dictionary<AttributesManager, int> pelletDamageByTarget = new(8);
+    private readonly Dictionary<AttributesManager, Vector3> pelletHitPointByTarget = new(8);
 
     private float moveUpDown;
     private float timeDown;
@@ -81,13 +98,12 @@ public class Weapon : MonoBehaviour
     public TMP_Text _ammoText;
     private readonly int excludedLayerMask = ~(1 << 9);
 
-    private static int GroundLayer => _groundLayer != -1 ? _groundLayer : (_groundLayer = LayerMask.NameToLayer("WhatIsGround"));
     private static int EnemyLayer => _enemyLayer != -1 ? _enemyLayer : (_enemyLayer = LayerMask.NameToLayer("WhatIsEnemy"));
-    private static int _groundLayer = -1;
     private static int _enemyLayer = -1;
 
     private void Awake()
     {
+        if (!weaponAnimator) weaponAnimator = GetComponent<Animator>();
         ApplyWeaponDataIfAssigned();
     }
 
@@ -99,6 +115,8 @@ public class Weapon : MonoBehaviour
         if (!weaponData)
         {
             ResolveFallbackReloadType();
+            CacheBaseStats();
+            ApplyGlobalUpgrades(false);
             return;
         }
 
@@ -109,6 +127,10 @@ public class Weapon : MonoBehaviour
         magSize = weaponData.magSize;
         ammo = weaponData.magSize;
         allAmmo = weaponData.startingReserveAmmo;
+        pelletCount = Mathf.Max(1, weaponData.pelletCount);
+        pelletSpreadAngle = Mathf.Max(0f, weaponData.pelletSpreadAngle);
+        falloffStartDistance = weaponData.falloffStartDistance > 0f ? weaponData.falloffStartDistance : 8f;
+        falloffEndDistance = weaponData.falloffEndDistance > falloffStartDistance ? weaponData.falloffEndDistance : 24f;
         shootAnimation = weaponData.shootAnimation;
         scopePos = weaponData.scopePos;
 
@@ -136,6 +158,40 @@ public class Weapon : MonoBehaviour
 
         reloadState = weaponData.reloadType;
         useShotgunFalloff = weaponData.useShotgunDamageFalloff;
+
+        CacheBaseStats();
+        ApplyGlobalUpgrades(true);
+    }
+
+    private void CacheBaseStats()
+    {
+        baseDamage = Mathf.Max(1, damage);
+        baseMagSize = Mathf.Max(1, magSize);
+        baseReloadSpeed = Mathf.Max(0.1f, reloadSpeed);
+    }
+
+    public void ApplyGlobalUpgrades(bool grantExtraMagAmmo)
+    {
+        if (!initializedFromData) return;
+
+        bool isMultiPellet = pelletCount > 1 || useShotgunFalloff;
+        damage = WeaponUpgrades.ComputeDamage(baseDamage, isMultiPellet);
+
+        int previousMag = magSize;
+        magSize = WeaponUpgrades.ComputeMagSize(baseMagSize);
+        if (grantExtraMagAmmo && magSize > previousMag)
+            ammo = Mathf.Min(magSize, ammo + (magSize - previousMag));
+
+        float minReload = reloadState == WeaponReloadType.PutDown ? 0.14f : 0.35f;
+        reloadSpeed = WeaponUpgrades.ComputeReloadSpeed(baseReloadSpeed, minReload);
+
+        if (_ammoText && gameObject.activeInHierarchy && !reloading)
+            _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
+    }
+
+    private void HandleGlobalUpgradesChanged()
+    {
+        ApplyGlobalUpgrades(true);
     }
 
     private void ResolveFallbackReloadType()
@@ -160,6 +216,9 @@ public class Weapon : MonoBehaviour
     private void OnEnable()
     {
         ApplyWeaponDataIfAssigned();
+        ApplyGlobalUpgrades(true);
+        WeaponUpgrades.OnUpgradesChanged -= HandleGlobalUpgradesChanged;
+        WeaponUpgrades.OnUpgradesChanged += HandleGlobalUpgradesChanged;
 
         if (recoilScript) recoilScript.heldWeapon = this;
         if (weaponManager) weaponManager.heldWeapon = this;
@@ -170,6 +229,7 @@ public class Weapon : MonoBehaviour
 
     private void OnDisable()
     {
+        WeaponUpgrades.OnUpgradesChanged -= HandleGlobalUpgradesChanged;
         reloading = false;
         scoping = false;
         holdingButton = false;
@@ -231,7 +291,14 @@ public class Weapon : MonoBehaviour
                 if (shootSound is { Length: > 0 } && audioManager)
                     audioManager.PlaySFX(shootSound[Random.Range(0, shootSound.Length)]);
 
-                if (shootAnimation && slide)
+                if (HasUnityAnimator)
+                {
+                    if (reloadState == WeaponReloadType.PutDown && chokeSound is { Length: > 0 } && audioManager)
+                        audioManager.PlaySFX(chokeSound[Random.Range(0, chokeSound.Length)]);
+                    weaponAnimator.ResetTrigger(AnimShootHash);
+                    weaponAnimator.SetTrigger(AnimShootHash);
+                }
+                else if (shootAnimation && slide)
                 {
                     if (shootAnimCoroutine != null) StopCoroutine(shootAnimCoroutine);
                     shootAnimCoroutine = StartCoroutine(ShootAnimation());
@@ -268,50 +335,126 @@ public class Weapon : MonoBehaviour
         if (recoilScript) recoilScript.RecoilFire();
         if (muzzleFlash) muzzleFlash.Play();
 
-        if (!_playerCamera || !Physics.Raycast(_playerCamera.position, _playerCamera.forward, out var hitInfo, 500f, excludedLayerMask))
-            return;
+        if (!_playerCamera) return;
 
-        Rigidbody hitRb = hitInfo.rigidbody;
-        if (hitRb && !hitRb.isKinematic)
+        int pellets = Mathf.Max(1, pelletCount);
+        float spreadDeg = scoping ? pelletSpreadAngle * 0.68f : pelletSpreadAngle;
+        bool hasFalloff = useShotgunFalloff || reloadState == WeaponReloadType.PutDown;
+
+        pelletDamageByTarget.Clear();
+        pelletHitPointByTarget.Clear();
+        int groundPuffsSpawned = 0;
+
+        for (int i = 0; i < pellets; i++)
         {
-            // Controlled VelocityChange + small upward hop & torque so props pop/tumble naturally without flying into orbit
-            Vector3 knockDir = (_playerCamera.forward + Vector3.up * 0.28f).normalized;
-            float deltaSpeed = Mathf.Clamp(hitForce * 0.32f, 1.8f, 5.2f);
-            hitRb.AddForce(knockDir * deltaSpeed, ForceMode.VelocityChange);
+            Vector3 shotDir = GetPelletDirection(_playerCamera, i, pellets, spreadDeg);
+            if (!Physics.Raycast(_playerCamera.position, shotDir, out var hitInfo, 500f, excludedLayerMask))
+                continue;
 
-            Vector3 lever = hitInfo.point - hitRb.worldCenterOfMass;
-            Vector3 spinAxis = Vector3.Cross(lever, _playerCamera.forward);
-            if (spinAxis.sqrMagnitude > 0.0001f)
-                hitRb.AddTorque(spinAxis.normalized * (deltaSpeed * 1.4f), ForceMode.VelocityChange);
+            Rigidbody hitRb = hitInfo.rigidbody;
+            if (hitRb && !hitRb.isKinematic)
+            {
+                Vector3 knockDir = (shotDir + Vector3.up * 0.28f).normalized;
+                float perPelletForce = hitForce / Mathf.Sqrt(pellets);
+                float deltaSpeed = Mathf.Clamp(perPelletForce * 0.32f, 1.0f, 5.2f);
+                hitRb.AddForce(knockDir * deltaSpeed, ForceMode.VelocityChange);
+
+                Vector3 lever = hitInfo.point - hitRb.worldCenterOfMass;
+                Vector3 spinAxis = Vector3.Cross(lever, shotDir);
+                if (spinAxis.sqrMagnitude > 0.0001f)
+                    hitRb.AddTorque(spinAxis.normalized * (deltaSpeed * 1.4f), ForceMode.VelocityChange);
+            }
+
+            if (hitInfo.transform.TryGetComponent<Secret>(out var secret))
+                secret.RunSecret();
+
+            bool hasAttributes = hitInfo.transform.TryGetComponent<AttributesManager>(out var atm);
+            bool isEnemyHit = hasAttributes
+                || hitInfo.transform.gameObject.layer == EnemyLayer
+                || hitInfo.transform.CompareTag("Enemy");
+
+            if (!isEnemyHit && !hitInfo.collider.isTrigger && !hitInfo.transform.CompareTag("Pickables"))
+            {
+                bool disallowDecal = hitInfo.transform.GetComponentInParent<IInteractable>() != null
+                    || hitInfo.transform.GetComponentInParent<IInformable>() != null
+                    || hitInfo.transform.GetComponentInParent<PickupBase>() != null;
+
+                bool spawnFx = groundPuffsSpawned < 4;
+                BulletImpactFX.SpawnImpact(hitInfo.point, hitInfo.normal, hitInfo.transform, spawnFx, !disallowDecal);
+                if (spawnFx) groundPuffsSpawned++;
+            }
+
+            if (!hasAttributes)
+                continue;
+
+            int pelletDamage = damage;
+            if (hasFalloff)
+            {
+                if (hitInfo.distance >= falloffEndDistance)
+                {
+                    pelletDamage = 1;
+                }
+                else if (hitInfo.distance > falloffStartDistance)
+                {
+                    float t = (hitInfo.distance - falloffStartDistance) / Mathf.Max(0.1f, falloffEndDistance - falloffStartDistance);
+                    pelletDamage = Mathf.Max(1, Mathf.RoundToInt(Mathf.Lerp(damage, 1f, t)));
+                }
+            }
+
+            if (pelletDamageByTarget.TryGetValue(atm, out int existing))
+                pelletDamageByTarget[atm] = existing + pelletDamage;
+            else
+                pelletDamageByTarget[atm] = pelletDamage;
+
+            if (!pelletHitPointByTarget.ContainsKey(atm))
+                pelletHitPointByTarget[atm] = hitInfo.point;
         }
 
-        if (hitInfo.transform.gameObject.layer == GroundLayer)
-            ObjectPoolManager.SpawnParticle(smokePuff, hitInfo.point, Quaternion.identity);
-
-        if (hitInfo.transform.gameObject.layer == EnemyLayer)
-            ObjectPoolManager.SpawnParticle(hitParticle, hitInfo.point, Quaternion.identity, -1f, damage);
-
-        if (hitInfo.transform.TryGetComponent<Secret>(out var secret))
-            secret.RunSecret();
-
-        if (!hitInfo.transform.TryGetComponent<AttributesManager>(out var atm)) return;
-
-        int dealtDamage = damage;
-        if (useShotgunFalloff || reloadState == WeaponReloadType.PutDown)
+        // Apply summed blast damage once per hit enemy (cleaner VFX, single hit SFX, no double kill triggers)
+        bool hitAnyEnemy = false;
+        foreach (var kvp in pelletDamageByTarget)
         {
-            if (hitInfo.distance >= 30f)
-            {
-                dealtDamage = 1;
-            }
-            else if (hitInfo.distance >= 8f)
-            {
-                float distanceNormalised = (hitInfo.distance - 8f) / 22f;
-                dealtDamage = Mathf.RoundToInt(Mathf.Lerp(dealtDamage, 1f, distanceNormalised));
-            }
+            AttributesManager atm = kvp.Key;
+            int totalDamage = kvp.Value;
+            if (!atm) continue;
+
+            if (atm.gameObject.layer == EnemyLayer && pelletHitPointByTarget.TryGetValue(atm, out Vector3 pt))
+                ObjectPoolManager.SpawnParticle(hitParticle, pt, Quaternion.identity, -1f, totalDamage);
+
+            atm.DealDamage(atm.gameObject, totalDamage);
+            hitAnyEnemy = true;
         }
 
-        atm.DealDamage(atm.gameObject, dealtDamage);
-        if (audioManager) audioManager.PlaySFX(audioManager.enemyHit);
+        if (hitAnyEnemy && audioManager)
+            audioManager.PlaySFX(audioManager.enemyHit);
+    }
+
+    private static Vector3 GetPelletDirection(Transform cam, int pelletIndex, int totalPellets, float spreadAngleDeg)
+    {
+        if (totalPellets <= 1 || spreadAngleDeg <= 0.001f)
+            return cam.forward;
+
+        float maxTan = Mathf.Tan(spreadAngleDeg * Mathf.Deg2Rad);
+        float radius;
+        float theta;
+
+        if (pelletIndex == 0)
+        {
+            radius = Random.Range(0f, 0.25f) * maxTan;
+            theta = Random.Range(0f, Mathf.PI * 2f);
+        }
+        else
+        {
+            int ringCount = totalPellets - 1;
+            float sector = Mathf.PI * 2f / ringCount;
+            theta = (pelletIndex - 1) * sector + Random.Range(-sector * 0.35f, sector * 0.35f);
+            radius = Mathf.Sqrt(Random.Range(0.28f, 1f)) * maxTan;
+        }
+
+        Vector3 dir = cam.forward
+            + cam.right * (Mathf.Cos(theta) * radius)
+            + cam.up * (Mathf.Sin(theta) * radius);
+        return dir.normalized;
     }
 
     private IEnumerator ShootAnimation()
@@ -353,7 +496,15 @@ public class Weapon : MonoBehaviour
 
         if (reloadState == WeaponReloadType.MagazineDrop)
         {
-            StartCoroutine(DropMagazine());
+            if (HasUnityAnimator)
+            {
+                weaponAnimator.SetFloat(AnimReloadSpeedHash, 1f / Mathf.Max(0.15f, reloadSpeed));
+                weaponAnimator.SetTrigger(AnimReloadHash);
+            }
+            else
+            {
+                StartCoroutine(DropMagazine());
+            }
             yield return CoroutineWait.Seconds(reloadSpeed);
         }
         else if (reloadState == WeaponReloadType.PutDown)
@@ -363,12 +514,28 @@ public class Weapon : MonoBehaviour
             timeDown = ammoToReload * reloadSpeed;
 
             float modifiedReloadSpeed = moveUpDown * 2f + timeDown;
-            StartCoroutine(PutDown());
+            if (HasUnityAnimator)
+            {
+                weaponAnimator.SetFloat(AnimReloadSpeedHash, 1f / Mathf.Max(0.25f, modifiedReloadSpeed));
+                weaponAnimator.SetTrigger(AnimReloadHash);
+            }
+            else
+            {
+                StartCoroutine(PutDown());
+            }
             yield return CoroutineWait.Seconds(modifiedReloadSpeed);
         }
         else if (reloadState == WeaponReloadType.Rotate)
         {
-            StartCoroutine(RotationReload());
+            if (HasUnityAnimator)
+            {
+                weaponAnimator.SetFloat(AnimReloadSpeedHash, 1f / Mathf.Max(0.15f, reloadSpeed));
+                weaponAnimator.SetTrigger(AnimReloadHash);
+            }
+            else
+            {
+                StartCoroutine(RotationReload());
+            }
             yield return CoroutineWait.Seconds(reloadSpeed);
         }
 

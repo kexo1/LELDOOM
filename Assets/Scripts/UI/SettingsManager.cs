@@ -5,12 +5,16 @@ using UnityEngine;
 [Serializable]
 public class GameSettingsData
 {
-    public bool fullscreen = true;
+    // 0 = Exclusive Fullscreen, 1 = Borderless Window (default: best 1% lows on laptops/Windows), 2 = Windowed
+    public int displayMode = 1;
     public bool vsync;
-    public bool postProcessing = true;
+    public bool vignette = true;
+    public bool chromaticAberration = true;
+    public bool bloom = true;
+    public bool showFpsCounter;
     public bool showPlayerSpeed;
-    public bool classicDoomHud = true;
     public bool invincibility;
+    public float masterVolume = 1f;
     public float musicVolume = 0.5f;
     public float sfxVolume = 0.5f;
     public int targetFps = 120;
@@ -105,6 +109,8 @@ public static class SettingsManager
 
     private static void Sanitize(GameSettingsData data)
     {
+        data.displayMode = Mathf.Clamp(data.displayMode, 0, 2);
+        data.masterVolume = Mathf.Clamp(data.masterVolume, 0.0001f, 1f);
         data.musicVolume = Mathf.Clamp(data.musicVolume, 0.0001f, 1f);
         data.sfxVolume = Mathf.Clamp(data.sfxVolume, 0.0001f, 1f);
         data.targetFps = Mathf.Clamp(data.targetFps, 30, 1000);

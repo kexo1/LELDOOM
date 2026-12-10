@@ -258,6 +258,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3749769855418972977}
   - component: {fileID: 2666894901897476121}
+  - component: {fileID: 5417361145369555111}
   m_Layer: 8
   m_Name: Malorian
   m_TagString: Untagged
@@ -314,6 +315,10 @@ MonoBehaviour:
   scoping: 0
   shootAnimation: 0
   scopePos: {x: 0, y: 0.05, z: -0.24}
+  pelletCount: 1
+  pelletSpreadAngle: 0
+  falloffStartDistance: 8
+  falloffEndDistance: 24
   recoilX: -20
   recoilY: 9
   recoilZ: 0.6
@@ -324,6 +329,7 @@ MonoBehaviour:
   returnSpeed: 1
   kickbackForce: 0.3
   resetSmooth: 10
+  weaponAnimator: {fileID: 5417361145369555111}
   slideEndPosition: {x: 0, y: 0, z: 0}
   magazineReloadPosition: {x: 0, y: 0, z: 0}
   slideMoveTime: 0
@@ -338,6 +344,28 @@ MonoBehaviour:
   reloadInSound: []
   chokeSound: []
   _ammoText: {fileID: 0}
+--- !u!95 &5417361145369555111
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6597913851496008618}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9491ca4095c9b204a9d010ee4c2add92, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &7695427517894719061
 GameObject:
   m_ObjectHideFlags: 0
@@ -394,7 +422,7 @@ MeshRenderer:
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
+  m_ReflectionProbeUsage: 0
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
@@ -484,7 +512,7 @@ MeshRenderer:
   m_StaticShadowCaster: 0
   m_MotionVectors: 1
   m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
+  m_ReflectionProbeUsage: 0
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
