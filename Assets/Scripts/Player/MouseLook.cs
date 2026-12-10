@@ -10,6 +10,13 @@ public class MouseLook : MonoBehaviour
     private static float cachedSensitivity = 500f;
     private static bool hasCachedSensitivity;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        cachedSensitivity = 500f;
+        hasCachedSensitivity = false;
+    }
+
     private const float MouseSensitivityScale = 0.004f;
 
     public static void SetCachedSensitivity(float value)

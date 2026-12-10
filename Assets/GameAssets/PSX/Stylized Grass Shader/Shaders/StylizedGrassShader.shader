@@ -174,6 +174,7 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
             // Universal Pipeline keywords (unused variants stripped to slash build time)
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile _ EVALUATE_SH_MIXED EVALUATE_SH_VERTEX
             //#pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS //Disabled: additional light shadows off
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW

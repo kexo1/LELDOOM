@@ -168,7 +168,7 @@ MonoBehaviour:
   active: 1
   shadows:
     m_OverrideState: 1
-    m_Value: {x: 0.89325863, y: 0.94017214, z: 1, w: 0}
+    m_Value: {x: 0.89325863, y: 0.94017214, z: 1, w: 0.14}
   midtones:
     m_OverrideState: 1
     m_Value: {x: 1, y: 0.9921806, z: 0.8917859, w: 0}
@@ -248,7 +248,7 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: 0.3
+    m_Value: 0.42
   contrast:
     m_OverrideState: 1
     m_Value: 18

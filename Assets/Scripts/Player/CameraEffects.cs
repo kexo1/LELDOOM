@@ -26,6 +26,13 @@ public class CameraEffects : MonoBehaviour
     private static float cachedFovBase = 90f;
     private static bool hasCachedFov;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        cachedFovBase = 90f;
+        hasCachedFov = false;
+    }
+
     public static void SetCachedFov(float value)
     {
         cachedFovBase = value;

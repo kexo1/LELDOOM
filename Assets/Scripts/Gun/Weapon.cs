@@ -81,6 +81,11 @@ public class Weapon : MonoBehaviour
     public TMP_Text _ammoText;
     private readonly int excludedLayerMask = ~(1 << 9);
 
+    private static int GroundLayer => _groundLayer != -1 ? _groundLayer : (_groundLayer = LayerMask.NameToLayer("WhatIsGround"));
+    private static int EnemyLayer => _enemyLayer != -1 ? _enemyLayer : (_enemyLayer = LayerMask.NameToLayer("WhatIsEnemy"));
+    private static int _groundLayer = -1;
+    private static int _enemyLayer = -1;
+
     private void Awake()
     {
         ApplyWeaponDataIfAssigned();
@@ -280,10 +285,10 @@ public class Weapon : MonoBehaviour
                 hitRb.AddTorque(spinAxis.normalized * (deltaSpeed * 1.4f), ForceMode.VelocityChange);
         }
 
-        if (hitInfo.transform.gameObject.layer == 6)
+        if (hitInfo.transform.gameObject.layer == GroundLayer)
             ObjectPoolManager.SpawnParticle(smokePuff, hitInfo.point, Quaternion.identity);
 
-        if (hitInfo.transform.gameObject.layer == 10)
+        if (hitInfo.transform.gameObject.layer == EnemyLayer)
             ObjectPoolManager.SpawnParticle(hitParticle, hitInfo.point, Quaternion.identity, -1f, damage);
 
         if (hitInfo.transform.TryGetComponent<Secret>(out var secret))

@@ -8,6 +8,16 @@ ShaderVariantCollection:
   m_PrefabAsset: {fileID: 0}
   m_Name: LELDOOM_ShaderWarmup
   m_Shaders:
+  - first: {fileID: 4800000, guid: c4d8e1a27b3f4098a52c1e6f8d3b9012, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: f1c8a3d52e7b4904861c3e5a7d9b2f08, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
   - first: {fileID: 4800000, guid: b2c3d4e5f6a74890b1c2d3e4f5000010, type: 3}
     second:
       variants:

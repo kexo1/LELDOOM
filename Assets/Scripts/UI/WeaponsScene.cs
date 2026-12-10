@@ -5,10 +5,12 @@ public class WeaponsScene : MonoBehaviour
     public float jumpForce = 10.0f;
     public float randomRotationRange = 30.0f;
     private Camera mainCamera;
+    private int weaponLayer;
 
     private void Start()
     {
         mainCamera = Camera.main;
+        weaponLayer = LayerMask.NameToLayer("Weapon");
     }
 
     void Update()
@@ -20,7 +22,7 @@ public class WeaponsScene : MonoBehaviour
 
             if (Physics.Raycast(mainCamera.ScreenPointToRay(GameInput.PointerPosition), out RaycastHit hit, 20.0f))
             {
-                if (hit.collider.gameObject.layer == 8)
+                if (hit.collider.gameObject.layer == weaponLayer)
                 {
                     Rigidbody otherRb = hit.collider.gameObject.GetComponentInParent<Rigidbody>();
                     if (otherRb)

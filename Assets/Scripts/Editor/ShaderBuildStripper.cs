@@ -1,19 +1,54 @@
 #if UNITY_EDITOR
+using System;
 using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
 using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEditor.Rendering;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Automatically strips unused URP / built-in shader variants during player builds
-/// (DOTS/BRG instancing, unused fog modes, dynamic GI, decals/DBuffer, light layers/cookies,
-/// additional light shadows, debug display) to slash shader compilation from ~9,000 variants
-/// down to only the variants LELDOOM actually renders.
+/// Fully automated build-time shader & variant stripper for LELDOOM:
+/// 1. Before every player build, scans all enabled Build Settings scenes, Resources/,
+///    active URP assets, and TerrainData to discover the exact set of shaders actually used.
+/// 2. Automatically strips 100% of variants for unreferenced shaders and unused render passes
+///    (GBuffer/Deferred, Meta, Universal2D, SceneSelection/Picking).
+/// 3. Strips dead URP keywords (DOTS/BRG, unused fog modes, decals/DBuffer, light layers/cookies,
+///    additional light shadows, screen-space shadows, unused soft shadow tiers, debug display).
 /// </summary>
-public sealed class ShaderBuildStripper : IPreprocessShaders
+public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreprocessShaders, IPostprocessBuildWithReport
 {
     public int callbackOrder => 100;
+
+    private static HashSet<string> usedShaderNames;
+    private static int strippedShaderCount;
+    private static int strippedVariantCount;
+    private static int keptVariantCount;
+
+    // Essential internal URP/UI/TMP shaders that may not appear as direct scene material dependencies
+    private static readonly string[] AlwaysKeepShaderPrefixes =
+    {
+        "Hidden/Universal Render Pipeline/",
+        "Hidden/Core/",
+        "Hidden/Blit",
+        "Hidden/Internal",
+        "UI/",
+        "Sprites/",
+        "TextMeshPro/",
+        "LELDOOM/"
+    };
+
+    private static readonly HashSet<string> StrippedPassNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "GBuffer",
+        "Deferred",
+        "Meta",
+        "Universal2D",
+        "SceneSelectionPass",
+        "ScenePickingPass"
+    };
 
     private static readonly string[] StrippedKeywordNames =
     {
@@ -33,20 +68,47 @@ public sealed class ShaderBuildStripper : IPreprocessShaders
         "_SHADOWS_SOFT_HIGH",
         "_REFLECTION_PROBE_BLENDING",
         "_REFLECTION_PROBE_BOX_PROJECTION",
+        "_GBUFFER_NORMALS_OCT",
         "DEBUG_DISPLAY",
         "SCREEN_COORD_OVERRIDE"
     };
 
+    public void OnPreprocessBuild(BuildReport report)
+    {
+        usedShaderNames = CollectActiveBuildShaders();
+        strippedShaderCount = 0;
+        strippedVariantCount = 0;
+        keptVariantCount = 0;
+        Debug.Log($"[ShaderBuildStripper] Discovered {usedShaderNames.Count} actively referenced shaders for build.");
+    }
+
     public void OnProcessShader(Shader shader, ShaderSnippetData snippet, IList<ShaderCompilerData> data)
     {
-        if (data == null || data.Count == 0) return;
+        if (data == null || data.Count == 0 || !shader) return;
 
-        // Build per-shader LocalKeyword/GlobalKeyword lookup once per snippet
+        int initialCount = data.Count;
+
+        // 1. Strip unused render passes (Deferred/GBuffer, Meta, 2D, Editor picking)
+        if (!string.IsNullOrEmpty(snippet.passName) && StrippedPassNames.Contains(snippet.passName))
+        {
+            strippedVariantCount += initialCount;
+            data.Clear();
+            return;
+        }
+
+        // 2. Strip entire shaders not referenced by any enabled build scene, Resources, or URP internals
+        if (usedShaderNames != null && !IsShaderAllowed(shader.name))
+        {
+            strippedShaderCount++;
+            strippedVariantCount += initialCount;
+            data.Clear();
+            return;
+        }
+
+        // 3. Strip dead URP keywords on kept shaders
         var keywordsToStrip = new List<ShaderKeyword>(StrippedKeywordNames.Length);
         for (int k = 0; k < StrippedKeywordNames.Length; k++)
-        {
             keywordsToStrip.Add(new ShaderKeyword(shader, StrippedKeywordNames[k]));
-        }
 
         for (int i = data.Count - 1; i >= 0; i--)
         {
@@ -60,6 +122,135 @@ public sealed class ShaderBuildStripper : IPreprocessShaders
                 }
             }
         }
+
+        strippedVariantCount += (initialCount - data.Count);
+        keptVariantCount += data.Count;
+    }
+
+    public void OnPostprocessBuild(BuildReport report)
+    {
+        Debug.Log($"[ShaderBuildStripper] Build shader summary: kept {keptVariantCount} variants, stripped {strippedVariantCount} variants ({strippedShaderCount} unused shader passes dropped).");
+        usedShaderNames = null;
+    }
+
+    private static bool IsShaderAllowed(string shaderName)
+    {
+        if (string.IsNullOrEmpty(shaderName)) return false;
+        if (usedShaderNames.Contains(shaderName)) return true;
+
+        for (int i = 0; i < AlwaysKeepShaderPrefixes.Length; i++)
+        {
+            if (shaderName.StartsWith(AlwaysKeepShaderPrefixes[i], StringComparison.Ordinal))
+                return true;
+        }
+
+        return false;
+    }
+
+    private static HashSet<string> CollectActiveBuildShaders()
+    {
+        var roots = new List<string>();
+
+        // 1. Enabled build scenes
+        foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+        {
+            if (scene.enabled && !string.IsNullOrEmpty(scene.path))
+                roots.Add(scene.path);
+        }
+
+        // 2. All assets in any Resources folder
+        if (Directory.Exists("Assets/Resources"))
+        {
+            foreach (string guid in AssetDatabase.FindAssets("", new[] { "Assets/Resources" }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!string.IsNullOrEmpty(path) && !AssetDatabase.IsValidFolder(path))
+                    roots.Add(path);
+            }
+        }
+
+        // 3. Active render pipeline & renderer assets
+        if (GraphicsSettings.defaultRenderPipeline)
+        {
+            string rpPath = AssetDatabase.GetAssetPath(GraphicsSettings.defaultRenderPipeline);
+            if (!string.IsNullOrEmpty(rpPath)) roots.Add(rpPath);
+        }
+
+        for (int q = 0; q < QualitySettings.count; q++)
+        {
+            RenderPipelineAsset qrp = QualitySettings.GetRenderPipelineAssetAt(q);
+            if (qrp)
+            {
+                string p = AssetDatabase.GetAssetPath(qrp);
+                if (!string.IsNullOrEmpty(p)) roots.Add(p);
+            }
+        }
+
+        var result = new HashSet<string>(StringComparer.Ordinal);
+        string[] deps = AssetDatabase.GetDependencies(roots.ToArray(), true);
+
+        foreach (string dep in deps)
+        {
+            if (dep.EndsWith(".mat", StringComparison.OrdinalIgnoreCase))
+            {
+                Material mat = AssetDatabase.LoadAssetAtPath<Material>(dep);
+                if (mat && mat.shader) result.Add(mat.shader.name);
+            }
+            else if (dep.EndsWith(".shader", StringComparison.OrdinalIgnoreCase) ||
+                     dep.EndsWith(".shadergraph", StringComparison.OrdinalIgnoreCase))
+            {
+                Shader sh = AssetDatabase.LoadAssetAtPath<Shader>(dep);
+                if (sh) result.Add(sh.name);
+            }
+            else if (dep.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))
+            {
+                TerrainData td = AssetDatabase.LoadAssetAtPath<TerrainData>(dep);
+                if (td)
+                {
+                    foreach (TreePrototype tp in td.treePrototypes)
+                        CollectPrefabShaders(tp.prefab, result);
+                    foreach (DetailPrototype dp in td.detailPrototypes)
+                        CollectPrefabShaders(dp.prototype, result);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    private static void CollectPrefabShaders(GameObject prefab, HashSet<string> result)
+    {
+        if (!prefab) return;
+        foreach (Renderer r in prefab.GetComponentsInChildren<Renderer>(true))
+        {
+            foreach (Material m in r.sharedMaterials)
+            {
+                if (m && m.shader) result.Add(m.shader.name);
+            }
+        }
+        foreach (BillboardRenderer br in prefab.GetComponentsInChildren<BillboardRenderer>(true))
+        {
+            if (br.billboard && br.billboard.material && br.billboard.material.shader)
+                result.Add(br.billboard.material.shader.name);
+        }
+    }
+
+    [MenuItem("LELDOOM/Tools/Audit Used vs Unused Shaders")]
+    private static void AuditShadersMenu()
+    {
+        HashSet<string> active = CollectActiveBuildShaders();
+        var unused = new List<string>();
+
+        foreach (string guid in AssetDatabase.FindAssets("t:Shader", new[] { "Assets" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            Shader sh = AssetDatabase.LoadAssetAtPath<Shader>(path);
+            if (sh && !active.Contains(sh.name))
+                unused.Add($"{sh.name} ({path})");
+        }
+
+        Debug.Log($"[ShaderBuildStripper] Active build shaders ({active.Count}):\n  - " + string.Join("\n  - ", active));
+        Debug.Log($"[ShaderBuildStripper] Unused shaders in Assets/ that will be auto-stripped during builds ({unused.Count}):\n  - " + string.Join("\n  - ", unused));
     }
 }
 #endif

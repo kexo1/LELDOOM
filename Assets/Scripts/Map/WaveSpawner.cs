@@ -94,8 +94,19 @@ public class WaveSpawner : MonoBehaviour
     private int lastDisplayedWave = -1;
     private int lastDisplayedAlive = -1;
 
+    public static bool FirstWaveStarted { get; private set; }
+    public static event Action OnFirstWaveStarted;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        FirstWaveStarted = false;
+        OnFirstWaveStarted = null;
+    }
+
     private void Start()
     {
+        FirstWaveStarted = false;
         CacheSpawnPosts();
         waveCountdown = timeBetweenWaves;
         pickWave = UnityEngine.Random.Range(5, 12);
@@ -243,6 +254,12 @@ public class WaveSpawner : MonoBehaviour
 
     private IEnumerator SpawnWaveRoutine(Wave wave)
     {
+        if (!FirstWaveStarted)
+        {
+            FirstWaveStarted = true;
+            OnFirstWaveStarted?.Invoke();
+        }
+
         state = SpawnState.Spawning;
         ApplyWaveProjectileDamage(wave);
 

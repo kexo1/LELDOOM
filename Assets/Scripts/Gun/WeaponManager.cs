@@ -39,6 +39,9 @@ public class WeaponManager : MonoBehaviour
     public TMP_Text ammoText;
     public static bool IsScoping { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState() => IsScoping = false;
+
     private const float MaxSwayOffset = 0.25f;
     private const float MaxSwayAngle = 18f;
 
