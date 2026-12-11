@@ -645,8 +645,9 @@ public class PlayerMovement : MonoBehaviour
                 ? pushDir.normalized
                 : (orientation ? orientation.forward : transform.forward);
 
-            float kickSpeed = Mathf.Clamp(rigidBody.linearVelocity.magnitude * 0.28f, 0.8f, 3.4f);
-            Vector3 kick = (pushDir + Vector3.up * 0.14f).normalized * kickSpeed;
+            float massScale = Mathf.Clamp(1.0f / Mathf.Max(0.45f, propRb.mass), 0.12f, 1.15f);
+            float kickSpeed = Mathf.Clamp(rigidBody.linearVelocity.magnitude * 0.25f, 0.7f, 3.0f) * massScale;
+            Vector3 kick = (pushDir + Vector3.up * 0.12f).normalized * kickSpeed;
             propRb.AddForce(kick, ForceMode.VelocityChange);
         }
     }

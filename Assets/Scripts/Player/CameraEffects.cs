@@ -41,6 +41,9 @@ public class CameraEffects : MonoBehaviour
     private void Start()
     {
         playerMovement = SceneCache.PlayerMovement;
+        if (playerCamera && playerCamera.nearClipPlane > 0.05f)
+            playerCamera.nearClipPlane = 0.05f;
+
         if (!hasCachedFov)
         {
             cachedFovBase = SettingsManager.Current.fov;

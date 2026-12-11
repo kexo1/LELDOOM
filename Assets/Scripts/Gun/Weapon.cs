@@ -354,15 +354,13 @@ public class Weapon : MonoBehaviour
             Rigidbody hitRb = hitInfo.rigidbody;
             if (hitRb && !hitRb.isKinematic)
             {
-                Vector3 knockDir = (shotDir + Vector3.up * 0.28f).normalized;
-                float perPelletForce = hitForce / Mathf.Sqrt(pellets);
-                float deltaSpeed = Mathf.Clamp(perPelletForce * 0.32f, 1.0f, 5.2f);
-                hitRb.AddForce(knockDir * deltaSpeed, ForceMode.VelocityChange);
-
-                Vector3 lever = hitInfo.point - hitRb.worldCenterOfMass;
-                Vector3 spinAxis = Vector3.Cross(lever, shotDir);
-                if (spinAxis.sqrMagnitude > 0.0001f)
-                    hitRb.AddTorque(spinAxis.normalized * (deltaSpeed * 1.4f), ForceMode.VelocityChange);
+                Vector3 knockDir = (shotDir + Vector3.up * 0.16f).normalized;
+                float totalImpulse = hitForce * (pellets > 1 ? 0.15f : 0.095f);
+                float perPelletImpulse = totalImpulse / pellets;
+                float safeMass = Mathf.Max(hitRb.mass, 0.2f);
+                float maxPerPelletSpeed = pellets > 1 ? 7.2f / pellets : 5.5f;
+                float clampedImpulse = Mathf.Min(perPelletImpulse, safeMass * maxPerPelletSpeed);
+                hitRb.AddForceAtPosition(knockDir * clampedImpulse, hitInfo.point, ForceMode.Impulse);
             }
 
             if (hitInfo.transform.TryGetComponent<Secret>(out var secret))

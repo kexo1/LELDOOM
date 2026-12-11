@@ -32,6 +32,10 @@ public class PlayerUI : MonoBehaviour
     private bool hudHidden;
     private Canvas[] hudCanvases;
     private Vignette cachedVignette;
+    private Image damageFlashImage;
+    private float hurtFlashAlpha;
+
+    private const float HurtFlashFadeSpeed = 1.15f;
 
     void Start()
     {
@@ -42,12 +46,36 @@ public class PlayerUI : MonoBehaviour
         if (uiElements)
             hudCanvases = uiElements.GetComponentsInChildren<Canvas>(true);
 
+        EnsureDamageFlashOverlay();
         FpsCounterHUD.SetHudHidden(false);
 
         if (postProcessing && postProcessing.profile)
             postProcessing.profile.TryGet(out cachedVignette);
 
         UpdateVignette();
+    }
+
+    private void EnsureDamageFlashOverlay()
+    {
+        if (damageFlashImage) return;
+
+        Transform canvasRoot = uiElements ? uiElements.transform.parent : transform.parent;
+        if (!canvasRoot) return;
+
+        var overlayObj = new GameObject("DamageFlashOverlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        overlayObj.transform.SetParent(canvasRoot, false);
+        overlayObj.transform.SetSiblingIndex(0);
+
+        RectTransform rt = overlayObj.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+
+        damageFlashImage = overlayObj.GetComponent<Image>();
+        damageFlashImage.color = new Color(0.75f, 0.03f, 0.03f, 0f);
+        damageFlashImage.raycastTarget = false;
+        damageFlashImage.enabled = false;
     }
 
     private void OnDestroy()
@@ -57,9 +85,57 @@ public class PlayerUI : MonoBehaviour
 
     public void Health_Update(int health)
     {
+        int damageTaken = healthValue - health;
         _healthText.SetText("{0}", health);
         healthValue = health;
+
+        if (damageTaken > 0 && health > 0)
+            TriggerHurtFlash(damageTaken);
+
         UpdateVignette();
+    }
+
+    private void TriggerHurtFlash(int damageTaken)
+    {
+        EnsureDamageFlashOverlay();
+        float targetAlpha = Mathf.Clamp(0.20f + damageTaken * 0.008f, 0.24f, 0.44f);
+        hurtFlashAlpha = Mathf.Max(hurtFlashAlpha, targetAlpha);
+
+        if (damageFlashImage)
+        {
+            damageFlashImage.color = new Color(0.75f, 0.03f, 0.03f, hurtFlashAlpha);
+            damageFlashImage.enabled = true;
+        }
+    }
+
+    private void UpdateHurtFlash(float dt)
+    {
+        if (hurtFlashAlpha <= 0f) return;
+
+        hurtFlashAlpha = Mathf.MoveTowards(hurtFlashAlpha, 0f, dt * HurtFlashFadeSpeed);
+
+        if (damageFlashImage)
+        {
+            if (hurtFlashAlpha > 0.001f)
+            {
+                damageFlashImage.color = new Color(0.75f, 0.03f, 0.03f, hurtFlashAlpha);
+                damageFlashImage.enabled = true;
+            }
+            else
+            {
+                hurtFlashAlpha = 0f;
+                damageFlashImage.enabled = false;
+            }
+        }
+
+        UpdateVignette();
+    }
+
+    private void ClearHurtFlash()
+    {
+        hurtFlashAlpha = 0f;
+        if (damageFlashImage)
+            damageFlashImage.enabled = false;
     }
 
     private void UpdateVignette()
@@ -69,20 +145,37 @@ public class PlayerUI : MonoBehaviour
         cachedVignette.active = SettingsManager.Current.vignette;
         if (!cachedVignette.active) return;
 
+        Color baseColor;
+        float baseIntensity;
         if (healthValue <= 30)
         {
-            cachedVignette.color.value = Color.red;
-            cachedVignette.intensity.value = Mathf.Lerp(0.6f, 0.1f, Mathf.InverseLerp(0, 30, healthValue));
+            baseColor = Color.red;
+            baseIntensity = Mathf.Lerp(0.6f, 0.1f, Mathf.InverseLerp(0, 30, healthValue));
         }
         else
         {
-            cachedVignette.color.value = Color.black;
-            cachedVignette.intensity.value = 0.3f;
+            baseColor = Color.black;
+            baseIntensity = 0.3f;
+        }
+
+        if (hurtFlashAlpha > 0.001f)
+        {
+            float t = Mathf.Clamp01(hurtFlashAlpha / 0.35f);
+            cachedVignette.color.value = Color.Lerp(baseColor, Color.red, t);
+            cachedVignette.intensity.value = Mathf.Max(baseIntensity, Mathf.Lerp(baseIntensity, 0.52f, t));
+        }
+        else
+        {
+            cachedVignette.color.value = baseColor;
+            cachedVignette.intensity.value = baseIntensity;
         }
     }
 
     void Update()
     {
+        if (Time.timeScale > 0f)
+            UpdateHurtFlash(Time.deltaTime);
+
         if (GameInput.ToggleHudPressed && !playerDied && !playerSurvived && !background.activeInHierarchy)
             SetHudHidden(!hudHidden);
 
@@ -124,6 +217,7 @@ public class PlayerUI : MonoBehaviour
     private void DeathMenu()
     {
         Time.timeScale = 0;
+        ClearHurtFlash();
 
         uiElements.SetActive(false);
         optionsMenu.SetActive(false);
@@ -142,6 +236,7 @@ public class PlayerUI : MonoBehaviour
     private void Pause()
     {
         Time.timeScale = 0;
+        ClearHurtFlash();
         uiElements.SetActive(false);
         optionsMenu.SetActive(false);
         background.SetActive(true);
@@ -175,6 +270,7 @@ public class PlayerUI : MonoBehaviour
     public void WinScreen(string time)
     {
         Time.timeScale = 0;
+        ClearHurtFlash();
 
         uiElements.SetActive(false);
         optionsMenu.SetActive(false);
