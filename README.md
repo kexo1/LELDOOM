@@ -18,11 +18,11 @@ Find beers for temporary boosts
 </div>
 
 ## Features
-- Fast, FPS-independent movement with bunny-hop and slope sliding mechanics
+- Fast  movement with bunny-hop and slope sliding mechanics
 - 5 permanent global upgrades to choose from between waves
-- 6 distinct animated weapons (including a multi-pellet shotgun and a hidden weapon) with recoil, muzzle flash, spark impacts, and pooled bullet hole decals
-- 4 detailed locations with temporary beer power-up spawns and HUD buff timers
-- 3 unique blocky retro enemies (`Mago`, flanking `Runner`, `Rambo`) that scale in difficulty across waves
+- 6 distinct animated weapons (including a multi-pellet shotgun and a hidden weapon) with recoil, muzzle flash, spark impacts
+- 4 detailed locations with temporary beer power-up spawns
+- 3 unique enemies (`Mago`, flanking `Runner`, `Rambo`) that scale in difficulty across waves
 - 15 waves — unlock a new weapon every 3 waves
 
 ## Tech Stack
@@ -44,6 +44,10 @@ Find beers for temporary boosts
 - If you find any problem, solution, or need help with something, message me on Discord: `_kexo`
 
 ## Reworks & Optimizations
+
+> [!NOTE]
+> The latest reworks and optimizations in version 1.1 were done with AI assistance; overall, the game stayed visually and functionally the same as older versions.
+
 - Migrated weapons to `WeaponData` ScriptableObjects with Unity animations and pooled bullet impacts/decals
 - Merged movement & sliding into one FPS-independent `PlayerMovement` controller with improved slope, ceiling, and bunny-hop handling
 - Refactored enemy AI into `EnemyStateManager` with staggered sensing, flanking melee behavior, and stable colliders

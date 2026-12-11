@@ -398,7 +398,7 @@ public class Settings : MonoBehaviour
         if (displayModeDropdown)
             displayModeDropdown.SetValueWithoutNotify(Mathf.Clamp(data.displayMode, 0, DisplayModeOptions.Count - 1));
         if (borderlessWarningText)
-            borderlessWarningText.gameObject.SetActive(data.displayMode == 1);
+            borderlessWarningText.gameObject.SetActive(ShouldShowBorderlessWarning(data.displayMode));
 
         if (resolutionDropdown && availableResolutions.Count > 0)
         {
@@ -430,9 +430,16 @@ public class Settings : MonoBehaviour
         GameSettingsData data = SettingsManager.Current;
         data.displayMode = clamped;
         if (borderlessWarningText)
-            borderlessWarningText.gameObject.SetActive(clamped == 1);
+            borderlessWarningText.gameObject.SetActive(ShouldShowBorderlessWarning(clamped));
         ApplyDisplayAndResolutionRuntime(clamped, data.resolutionWidth, data.resolutionHeight);
         SettingsManager.Save();
+    }
+
+    private static bool ShouldShowBorderlessWarning(int modeIndex)
+    {
+        if (modeIndex != 1) return false;
+        return Application.platform == RuntimePlatform.WindowsPlayer
+            || Application.platform == RuntimePlatform.WindowsEditor;
     }
 
     public void SetResolutionIndex(int index)

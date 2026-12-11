@@ -29,6 +29,8 @@ public class PlayerUI : MonoBehaviour
     private int healthValue;
     private bool playerDied;
     private bool playerSurvived;
+    private bool hudHidden;
+    private Canvas[] hudCanvases;
     private Vignette cachedVignette;
 
     void Start()
@@ -37,10 +39,20 @@ public class PlayerUI : MonoBehaviour
         healthValue = playerObject.GetComponent<AttributesManager>().health;
         _healthText.SetText("{0}", attributesManager.health);
 
+        if (uiElements)
+            hudCanvases = uiElements.GetComponentsInChildren<Canvas>(true);
+
+        FpsCounterHUD.SetHudHidden(false);
+
         if (postProcessing && postProcessing.profile)
             postProcessing.profile.TryGet(out cachedVignette);
 
         UpdateVignette();
+    }
+
+    private void OnDestroy()
+    {
+        FpsCounterHUD.SetHudHidden(false);
     }
 
     public void Health_Update(int health)
@@ -71,6 +83,9 @@ public class PlayerUI : MonoBehaviour
 
     void Update()
     {
+        if (GameInput.ToggleHudPressed && !playerDied && !playerSurvived && !background.activeInHierarchy)
+            SetHudHidden(!hudHidden);
+
         if (GameInput.PausePressed && !playerDied && !playerSurvived)
         {
             if (background.activeInHierarchy)
@@ -85,6 +100,25 @@ public class PlayerUI : MonoBehaviour
             _healthText.text = "0";
             DeathMenu();
         }
+    }
+
+    private void SetHudHidden(bool hidden)
+    {
+        hudHidden = hidden;
+
+        if (uiElements)
+        {
+            if (hudCanvases == null || hudCanvases.Length == 0)
+                hudCanvases = uiElements.GetComponentsInChildren<Canvas>(true);
+
+            for (int i = 0; i < hudCanvases.Length; i++)
+            {
+                if (hudCanvases[i])
+                    hudCanvases[i].enabled = !hudHidden;
+            }
+        }
+
+        FpsCounterHUD.SetHudHidden(hudHidden);
     }
 
     private void DeathMenu()
@@ -162,6 +196,7 @@ public class PlayerUI : MonoBehaviour
     {
         Time.timeScale = 1;
         uiElements.SetActive(true);
+        SetHudHidden(hudHidden);
         optionsMenu.SetActive(false);
         background.SetActive(false);
         pauseMenu.SetActive(false);

@@ -113,6 +113,7 @@ public static class GameInput
     public static bool SlideReleased { get { EnsureLoaded(); return slideAction != null && slideAction.WasReleasedThisFrame(); } }
     public static bool InteractPressed { get { EnsureLoaded(); return interactAction != null && interactAction.WasPressedThisFrame(); } }
     public static bool PausePressed { get { EnsureLoaded(); return pauseAction != null && pauseAction.WasPressedThisFrame(); } }
+    public static bool ToggleHudPressed => Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame;
     public static float WeaponScroll { get { EnsureLoaded(); return scrollAction != null ? scrollAction.ReadValue<float>() : 0f; } }
     public static Vector2 PointerPosition => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
 

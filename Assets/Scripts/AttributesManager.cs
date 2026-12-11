@@ -19,7 +19,7 @@ public class AttributesManager : MonoBehaviour
         health -= amount;
     }
 
-    public void DealDamage(GameObject target, int damage)
+    public void DealDamage(GameObject target, int damage, bool guaranteeAmmoDrop = false)
     {
         if (!target || !target.TryGetComponent<AttributesManager>(out var atm))
             return;
@@ -44,7 +44,7 @@ public class AttributesManager : MonoBehaviour
         }
 
         if (atm.health <= 0 && enemy)
-            enemy.KillEnemy();
+            enemy.KillEnemy(guaranteeAmmoDrop);
     }
 
     public void AddHP(int hp)

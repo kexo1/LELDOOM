@@ -9,6 +9,8 @@ using UnityEngine.UI;
 public class FpsCounterHUD : MonoBehaviour
 {
     private static FpsCounterHUD instance;
+    private static bool requestedVisible;
+    private static bool hudHiddenOverride;
 
     private Canvas canvas;
     private TMP_Text fpsText;
@@ -17,10 +19,24 @@ public class FpsCounterHUD : MonoBehaviour
     private int lastDisplayedFps = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    private static void ResetStatics() => instance = null;
+    private static void ResetStatics()
+    {
+        instance = null;
+        requestedVisible = false;
+        hudHiddenOverride = false;
+    }
+
+    public static void SetHudHidden(bool hidden)
+    {
+        hudHiddenOverride = hidden;
+        if (instance && instance.canvas)
+            instance.canvas.enabled = requestedVisible && !hudHiddenOverride;
+    }
 
     public static void SetVisible(bool visible, TMP_FontAsset font = null)
     {
+        requestedVisible = visible;
+
         if (!visible)
         {
             if (instance && instance.canvas)
@@ -41,7 +57,7 @@ public class FpsCounterHUD : MonoBehaviour
         }
 
         if (instance.canvas)
-            instance.canvas.enabled = true;
+            instance.canvas.enabled = !hudHiddenOverride;
     }
 
     private void OnDestroy()

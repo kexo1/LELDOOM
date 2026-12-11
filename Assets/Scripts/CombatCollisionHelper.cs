@@ -46,7 +46,7 @@ public static class CombatCollisionHelper
         if (collision.gameObject.name != EnemyObjectName) return false;
         if (!collision.transform.TryGetComponent<AttributesManager>(out var enemyAtm)) return false;
 
-        enemyAtm.DealDamage(enemyAtm.gameObject, 50);
+        enemyAtm.DealDamage(enemyAtm.gameObject, 50, guaranteeAmmoDrop: true);
 
         if (audioManager)
             audioManager.PlaySFX(audioManager.slideHit);

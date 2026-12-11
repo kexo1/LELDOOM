@@ -353,7 +353,7 @@ public abstract class EnemyStateManager : MonoBehaviour
             audioSource.PlayOneShot(enemyAmbushSound);
     }
 
-    public void KillEnemy()
+    public void KillEnemy(bool guaranteeAmmoDrop = false)
     {
         if (isDead) return;
         isDead = true;
@@ -361,7 +361,7 @@ public abstract class EnemyStateManager : MonoBehaviour
         ObjectPoolManager.SpawnParticle(bloodExplosion, transform.position, Quaternion.identity, 1f);
         SceneCache.PlayPooledSFX(deathSound, sfxMixer);
 
-        if (ammoPack && Random.Range(0, 3) == 1)
+        if (ammoPack && (guaranteeAmmoDrop || Random.Range(0, 3) == 1))
             Instantiate(ammoPack, transform.position + Vector3.up, Quaternion.identity);
 
         Destroy(gameObject);
