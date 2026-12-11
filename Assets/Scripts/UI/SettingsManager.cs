@@ -23,6 +23,8 @@ public class GameSettingsData
     public int fov = 90;
     public float sensitivity = 500f;
     public int qualityLevel = -1;
+    // 0 = Off, 1 = FXAA, 2 = SMAA (default), 3 = MSAA 2x, 4 = MSAA 4x
+    public int antiAliasing = 2;
 }
 
 
@@ -123,5 +125,6 @@ public static class SettingsManager
         data.targetFps = Mathf.Clamp(data.targetFps, 30, 1000);
         data.fov = Mathf.Clamp(data.fov, 60, 120);
         data.sensitivity = Mathf.Clamp(data.sensitivity, 1f, 1000f);
+        data.antiAliasing = Mathf.Clamp(data.antiAliasing, 0, 4);
     }
 }

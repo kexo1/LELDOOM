@@ -10,6 +10,7 @@ using UnityEngine.UI;
 public class Settings : MonoBehaviour
 {
     private static readonly List<string> DisplayModeOptions = new() { "FULLSCREEN", "BORDERLESS", "WINDOWED" };
+    private static readonly List<string> AntiAliasingOptions = new() { "OFF", "FXAA", "SMAA", "MSAA 2X", "MSAA 4X" };
 
     [Header("References")]
     [SerializeField] private AudioMixer myMixer;
@@ -42,6 +43,7 @@ public class Settings : MonoBehaviour
     private TMP_Text borderlessWarningText;
     private TMP_Dropdown resolutionDropdown;
     private TMP_Dropdown qualityDropdown;
+    private TMP_Dropdown antiAliasingDropdown;
     private readonly List<Vector2Int> availableResolutions = new();
     private Slider masterSlider;
     private TMP_Text masterValueText;
@@ -69,6 +71,7 @@ public class Settings : MonoBehaviour
         QualitySettings.SetQualityLevel(data.qualityLevel, true);
 
         ApplyDisplayAndResolutionRuntime(data.displayMode, data.resolutionWidth, data.resolutionHeight);
+        ApplyAntiAliasingRuntime(data.antiAliasing);
 
         QualitySettings.vSyncCount = data.vsync ? 1 : 0;
         if (vSyncToggle) vSyncToggle.SetIsOnWithoutNotify(data.vsync);
@@ -162,14 +165,14 @@ public class Settings : MonoBehaviour
 
         const float leftColX = -560f;
         const float rightColX = 560f;
-        const float startY = 410f;
-        const float rowPitch = 86f;
+        const float startY = 430f;
+        const float rowPitch = 78f;
 
         Toggle toggleTemplate = vSyncToggle ? vSyncToggle : playerSpeedToggle;
 
         // Column Section Headers
-        CreateSectionHeader("VideoHeader", gridObj.transform, leftColX, startY + 72f, "VIDEO & DISPLAY");
-        CreateSectionHeader("AudioHeader", gridObj.transform, rightColX, startY + 72f, "AUDIO & GAMEPLAY");
+        CreateSectionHeader("VideoHeader", gridObj.transform, leftColX, startY + 66f, "VIDEO & DISPLAY");
+        CreateSectionHeader("AudioHeader", gridObj.transform, rightColX, startY + 66f, "AUDIO & GAMEPLAY");
 
         // ===== LEFT COLUMN: VIDEO & DISPLAY =====
         int leftRow = 0;
@@ -182,7 +185,7 @@ public class Settings : MonoBehaviour
             "BorderlessWarning",
             gridObj.transform,
             leftColX,
-            startY - leftRow * rowPitch - 38f,
+            startY - leftRow * rowPitch - 35f,
             "NOTE: BORDERLESS MAY STUTTER ON WINDOWS — USE FULLSCREEN");
         leftRow++;
 
@@ -200,6 +203,12 @@ public class Settings : MonoBehaviour
         CreateRowLabel("Lbl_Graphics", gridObj.transform, leftColX, startY - leftRow * rowPitch, "GRAPHICS");
         qualityDropdown = CreateDropdown("GraphicsDropdown", gridObj.transform, leftColX, startY - leftRow * rowPitch, qualityNames);
         qualityDropdown.onValueChanged.AddListener(SetQualityLevel);
+        leftRow++;
+
+        // Row 3: ANTI-ALIASING (Dropdown)
+        CreateRowLabel("Lbl_AntiAliasing", gridObj.transform, leftColX, startY - leftRow * rowPitch, "ANTI-ALIASING");
+        antiAliasingDropdown = CreateDropdown("AntiAliasingDropdown", gridObj.transform, leftColX, startY - leftRow * rowPitch, AntiAliasingOptions);
+        antiAliasingDropdown.onValueChanged.AddListener(SetAntiAliasing);
         leftRow++;
 
         // Row 2: V-SYNC
@@ -305,6 +314,7 @@ public class Settings : MonoBehaviour
         }
 
         // Keep dropdowns last in sibling order (bottom-to-top) so expanded menus always render above rows below them
+        if (antiAliasingDropdown) antiAliasingDropdown.transform.SetAsLastSibling();
         if (qualityDropdown) qualityDropdown.transform.SetAsLastSibling();
         if (resolutionDropdown) resolutionDropdown.transform.SetAsLastSibling();
         if (displayModeDropdown) displayModeDropdown.transform.SetAsLastSibling();
@@ -402,6 +412,9 @@ public class Settings : MonoBehaviour
             qualityDropdown.SetValueWithoutNotify(Mathf.Clamp(q, 0, QualitySettings.names.Length - 1));
         }
 
+        if (antiAliasingDropdown)
+            antiAliasingDropdown.SetValueWithoutNotify(Mathf.Clamp(data.antiAliasing, 0, AntiAliasingOptions.Count - 1));
+
         if (masterSlider) masterSlider.SetValueWithoutNotify(data.masterVolume);
         if (masterValueText) masterValueText.SetText("{0}", Mathf.RoundToInt(data.masterVolume * 100f));
 
@@ -441,6 +454,15 @@ public class Settings : MonoBehaviour
         QualitySettings.SetQualityLevel(levelIndex, true);
         QualitySettings.vSyncCount = SettingsManager.Current.vsync ? 1 : 0;
         SettingsManager.Current.qualityLevel = levelIndex;
+        ApplyAntiAliasingRuntime(SettingsManager.Current.antiAliasing);
+        SettingsManager.Save();
+    }
+
+    public void SetAntiAliasing(int modeIndex)
+    {
+        int clamped = Mathf.Clamp(modeIndex, 0, AntiAliasingOptions.Count - 1);
+        SettingsManager.Current.antiAliasing = clamped;
+        ApplyAntiAliasingRuntime(clamped);
         SettingsManager.Save();
     }
 
@@ -610,6 +632,50 @@ public class Settings : MonoBehaviour
             return;
 
         Screen.SetResolution(targetW, targetH, mode);
+    }
+
+    private static void ApplyAntiAliasingRuntime(int aaIndex)
+    {
+        // 0 = Off, 1 = FXAA, 2 = SMAA, 3 = MSAA 2x, 4 = MSAA 4x
+        int msaaSamples = aaIndex switch
+        {
+            3 => 2,
+            4 => 4,
+            _ => 1
+        };
+
+        if (QualitySettings.renderPipeline is UniversalRenderPipelineAsset activeUrp)
+            activeUrp.msaaSampleCount = msaaSamples;
+        else if (GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset defaultUrp)
+            defaultUrp.msaaSampleCount = msaaSamples;
+
+        AntialiasingMode postMode = aaIndex switch
+        {
+            1 => AntialiasingMode.FastApproximateAntialiasing,
+            2 => AntialiasingMode.SubpixelMorphologicalAntiAliasing,
+            _ => AntialiasingMode.None
+        };
+
+        Camera[] cameras = FindObjectsByType<Camera>(FindObjectsInactive.Include);
+        for (int i = 0; i < cameras.Length; i++)
+        {
+            Camera cam = cameras[i];
+            if (!cam) continue;
+
+            cam.allowMSAA = msaaSamples > 1;
+
+            if (!cam.TryGetComponent<UniversalAdditionalCameraData>(out var camData))
+                continue;
+
+            if (camData.renderType != CameraRenderType.Base)
+            {
+                camData.antialiasing = AntialiasingMode.None;
+                continue;
+            }
+
+            camData.antialiasing = postMode;
+            camData.antialiasingQuality = AntialiasingQuality.High;
+        }
     }
 
     private void ApplyPostProcessOverrides(bool vignetteEnabled, bool chromaticEnabled, bool bloomEnabled)
@@ -852,8 +918,8 @@ public class Settings : MonoBehaviour
     private TMP_Dropdown CreateDropdown(string name, Transform parent, float colCenterX, float y, List<string> options)
     {
         const float width = 440f;
-        const float height = 56f;
-        const float itemHeight = 52f;
+        const float height = 50f;
+        const float itemHeight = 48f;
 
         var root = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(TMP_Dropdown));
         root.transform.SetParent(parent, false);
