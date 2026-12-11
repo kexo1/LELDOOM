@@ -154,7 +154,7 @@ QualitySettings:
     asyncUploadBufferSize: 32
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
-    customRenderPipeline: {fileID: 11400000, guid: bc818e2344c177445a158d45b223ba96, type: 2}
+    customRenderPipeline: {fileID: 11400000, guid: a1b2c3d4e5f64789a0b1c2d3e4f50004, type: 2}
     terrainQualityOverrides: 58
     terrainPixelError: 1
     terrainDetailDensityScale: 0.6
@@ -245,7 +245,7 @@ QualitySettings:
     realtimeGICPUUsage: 50
     adaptiveVsyncExtraA: 0
     adaptiveVsyncExtraB: 0
-    lodBias: 1.8
+    lodBias: 1.35
     meshLodThreshold: 1
     maximumLODLevel: 0
     enableLODCrossFade: 1
@@ -267,7 +267,7 @@ QualitySettings:
     terrainBasemapDistance: 1000
     terrainDetailDistance: 80
     terrainTreeDistance: 5000
-    terrainBillboardStart: 135
+    terrainBillboardStart: 105
     terrainFadeLength: 12
     terrainMaxTrees: 50
     excludedTargetPlatforms: []
@@ -298,7 +298,7 @@ QualitySettings:
     realtimeGICPUUsage: 50
     adaptiveVsyncExtraA: 0
     adaptiveVsyncExtraB: 0
-    lodBias: 2.2
+    lodBias: 1.5
     meshLodThreshold: 1
     maximumLODLevel: 0
     enableLODCrossFade: 1
@@ -320,7 +320,7 @@ QualitySettings:
     terrainBasemapDistance: 1000
     terrainDetailDistance: 80
     terrainTreeDistance: 5000
-    terrainBillboardStart: 170
+    terrainBillboardStart: 120
     terrainFadeLength: 15
     terrainMaxTrees: 50
     excludedTargetPlatforms: []

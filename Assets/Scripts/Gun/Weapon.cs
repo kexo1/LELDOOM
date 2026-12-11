@@ -518,12 +518,22 @@ public class Weapon : MonoBehaviour
             {
                 weaponAnimator.SetFloat(AnimReloadSpeedHash, 1f / Mathf.Max(0.25f, modifiedReloadSpeed));
                 weaponAnimator.SetTrigger(AnimReloadHash);
+
+                // Play one shell-insert SFX per shell while the shotgun is lowered (matches PutDown timing)
+                yield return CoroutineWait.Seconds(moveUpDown);
+                for (int s = 0; s < ammoToReload; s++)
+                {
+                    if (reloadInSound is { Length: > 0 } && audioManager)
+                        audioManager.PlaySFX(reloadInSound[Random.Range(0, reloadInSound.Length)]);
+                    yield return CoroutineWait.Seconds(moveUpDown);
+                }
+                yield return CoroutineWait.Seconds(moveUpDown);
             }
             else
             {
                 StartCoroutine(PutDown());
+                yield return CoroutineWait.Seconds(modifiedReloadSpeed);
             }
-            yield return CoroutineWait.Seconds(modifiedReloadSpeed);
         }
         else if (reloadState == WeaponReloadType.Rotate)
         {

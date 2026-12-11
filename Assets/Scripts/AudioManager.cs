@@ -6,6 +6,7 @@ public class AudioManager : MonoBehaviour
     [Header("References")]
     public AudioSource musicScore;
     public AudioSource SFXSource;
+    [SerializeField] private AudioSource unusedSecretAudioSource;
 
     [Header("Music (Unlicensed / Public Default)")]
     public AudioClip arenaSoundtrack;
@@ -42,6 +43,25 @@ public class AudioManager : MonoBehaviour
     private void Start()
     {
         PlayStartMusic();
+        ApplyUnusedSecretMusic();
+    }
+
+    private void ApplyUnusedSecretMusic()
+    {
+        if (!unusedSecretAudioSource) return;
+
+#if USE_LICENSED_MUSIC
+        AudioClip secretClip = activeLicensedPack != null ? activeLicensedPack.unusedSecretSoundtrack : null;
+        if (secretClip != null)
+        {
+            unusedSecretAudioSource.clip = secretClip;
+            unusedSecretAudioSource.loop = true;
+            unusedSecretAudioSource.Play();
+            return;
+        }
+#endif
+        unusedSecretAudioSource.Stop();
+        unusedSecretAudioSource.clip = null;
     }
 
     public void SetBuildLicensedPack(MusicPack pack)

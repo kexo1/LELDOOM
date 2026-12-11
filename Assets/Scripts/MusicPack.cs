@@ -8,4 +8,5 @@ public class MusicPack : ScriptableObject
     public AudioClip arenaSoundtrack;
     public AudioClip youSurvived;
     public AudioClip youDied;
+    public AudioClip unusedSecretSoundtrack;
 }

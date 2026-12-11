@@ -39,7 +39,10 @@ public class Settings : MonoBehaviour
     [SerializeField] private Sprite uiSteelSprite;
 
     private TMP_Dropdown displayModeDropdown;
+    private TMP_Text borderlessWarningText;
+    private TMP_Dropdown resolutionDropdown;
     private TMP_Dropdown qualityDropdown;
+    private readonly List<Vector2Int> availableResolutions = new();
     private Slider masterSlider;
     private TMP_Text masterValueText;
     private Toggle vignetteToggle;
@@ -65,7 +68,7 @@ public class Settings : MonoBehaviour
             data.qualityLevel = QualitySettings.GetQualityLevel();
         QualitySettings.SetQualityLevel(data.qualityLevel, true);
 
-        ApplyDisplayModeRuntime(data.displayMode);
+        ApplyDisplayAndResolutionRuntime(data.displayMode, data.resolutionWidth, data.resolutionHeight);
 
         QualitySettings.vSyncCount = data.vsync ? 1 : 0;
         if (vSyncToggle) vSyncToggle.SetIsOnWithoutNotify(data.vsync);
@@ -159,14 +162,14 @@ public class Settings : MonoBehaviour
 
         const float leftColX = -560f;
         const float rightColX = 560f;
-        const float startY = 395f;
-        const float rowPitch = 96f;
+        const float startY = 410f;
+        const float rowPitch = 86f;
 
         Toggle toggleTemplate = vSyncToggle ? vSyncToggle : playerSpeedToggle;
 
         // Column Section Headers
-        CreateSectionHeader("VideoHeader", gridObj.transform, leftColX, startY + 78f, "VIDEO & DISPLAY");
-        CreateSectionHeader("AudioHeader", gridObj.transform, rightColX, startY + 78f, "AUDIO & GAMEPLAY");
+        CreateSectionHeader("VideoHeader", gridObj.transform, leftColX, startY + 72f, "VIDEO & DISPLAY");
+        CreateSectionHeader("AudioHeader", gridObj.transform, rightColX, startY + 72f, "AUDIO & GAMEPLAY");
 
         // ===== LEFT COLUMN: VIDEO & DISPLAY =====
         int leftRow = 0;
@@ -175,9 +178,22 @@ public class Settings : MonoBehaviour
         CreateRowLabel("Lbl_DisplayMode", gridObj.transform, leftColX, startY - leftRow * rowPitch, "DISPLAY MODE");
         displayModeDropdown = CreateDropdown("DisplayModeDropdown", gridObj.transform, leftColX, startY - leftRow * rowPitch, DisplayModeOptions);
         displayModeDropdown.onValueChanged.AddListener(SetDisplayMode);
+        borderlessWarningText = CreateInlineWarning(
+            "BorderlessWarning",
+            gridObj.transform,
+            leftColX,
+            startY - leftRow * rowPitch - 38f,
+            "NOTE: BORDERLESS MAY STUTTER ON WINDOWS — USE FULLSCREEN");
         leftRow++;
 
-        // Row 1: GRAPHICS (Dropdown)
+        // Row 1: RESOLUTION (Dropdown)
+        List<string> resolutionLabels = BuildResolutionOptions();
+        CreateRowLabel("Lbl_Resolution", gridObj.transform, leftColX, startY - leftRow * rowPitch, "RESOLUTION");
+        resolutionDropdown = CreateDropdown("ResolutionDropdown", gridObj.transform, leftColX, startY - leftRow * rowPitch, resolutionLabels);
+        resolutionDropdown.onValueChanged.AddListener(SetResolutionIndex);
+        leftRow++;
+
+        // Row 2: GRAPHICS (Dropdown)
         List<string> qualityNames = new();
         for (int i = 0; i < QualitySettings.names.Length; i++)
             qualityNames.Add(QualitySettings.names[i].ToUpperInvariant());
@@ -288,9 +304,81 @@ public class Settings : MonoBehaviour
             PlaceSlider(waveSlider, gridObj.transform, rightColX, startY - rightRow * rowPitch);
         }
 
-        // Keep dropdowns last in sibling order so expanded menus always render above adjacent rows
+        // Keep dropdowns last in sibling order (bottom-to-top) so expanded menus always render above rows below them
         if (qualityDropdown) qualityDropdown.transform.SetAsLastSibling();
+        if (resolutionDropdown) resolutionDropdown.transform.SetAsLastSibling();
         if (displayModeDropdown) displayModeDropdown.transform.SetAsLastSibling();
+    }
+
+    private List<string> BuildResolutionOptions()
+    {
+        availableResolutions.Clear();
+        var seen = new HashSet<long>();
+
+        Resolution[] all = Screen.resolutions;
+        for (int i = 0; i < all.Length; i++)
+        {
+            int w = all[i].width;
+            int h = all[i].height;
+            if (w < 800 || h < 600) continue;
+            long key = ((long)w << 32) | (uint)h;
+            if (seen.Add(key))
+                availableResolutions.Add(new Vector2Int(w, h));
+        }
+
+        int nativeW = Display.main.systemWidth > 0 ? Display.main.systemWidth : Screen.currentResolution.width;
+        int nativeH = Display.main.systemHeight > 0 ? Display.main.systemHeight : Screen.currentResolution.height;
+        if (nativeW >= 800 && nativeH >= 600)
+        {
+            long nativeKey = ((long)nativeW << 32) | (uint)nativeH;
+            if (seen.Add(nativeKey))
+                availableResolutions.Add(new Vector2Int(nativeW, nativeH));
+        }
+
+        if (availableResolutions.Count == 0)
+            availableResolutions.Add(new Vector2Int(Mathf.Max(Screen.width, 1280), Mathf.Max(Screen.height, 720)));
+
+        // Sort highest resolution first
+        availableResolutions.Sort((a, b) =>
+        {
+            int cmp = b.x.CompareTo(a.x);
+            return cmp != 0 ? cmp : b.y.CompareTo(a.y);
+        });
+
+        var labels = new List<string>(availableResolutions.Count);
+        for (int i = 0; i < availableResolutions.Count; i++)
+            labels.Add($"{availableResolutions[i].x} X {availableResolutions[i].y}");
+        return labels;
+    }
+
+    private int FindResolutionIndex(int width, int height)
+    {
+        if (availableResolutions.Count == 0) return 0;
+
+        int targetW = width > 0 ? width : Screen.width;
+        int targetH = height > 0 ? height : Screen.height;
+
+        for (int i = 0; i < availableResolutions.Count; i++)
+        {
+            if (availableResolutions[i].x == targetW && availableResolutions[i].y == targetH)
+                return i;
+        }
+
+        // Closest match fallback
+        int bestIdx = 0;
+        long bestDist = long.MaxValue;
+        for (int i = 0; i < availableResolutions.Count; i++)
+        {
+            long dw = availableResolutions[i].x - targetW;
+            long dh = availableResolutions[i].y - targetH;
+            long dist = dw * dw + dh * dh;
+            if (dist < bestDist)
+            {
+                bestDist = dist;
+                bestIdx = i;
+            }
+        }
+        return bestIdx;
     }
 
     private void SyncDynamicControlsFromData()
@@ -299,6 +387,14 @@ public class Settings : MonoBehaviour
 
         if (displayModeDropdown)
             displayModeDropdown.SetValueWithoutNotify(Mathf.Clamp(data.displayMode, 0, DisplayModeOptions.Count - 1));
+        if (borderlessWarningText)
+            borderlessWarningText.gameObject.SetActive(data.displayMode == 1);
+
+        if (resolutionDropdown && availableResolutions.Count > 0)
+        {
+            int idx = FindResolutionIndex(data.resolutionWidth, data.resolutionHeight);
+            resolutionDropdown.SetValueWithoutNotify(idx);
+        }
 
         if (qualityDropdown && QualitySettings.names.Length > 0)
         {
@@ -318,8 +414,23 @@ public class Settings : MonoBehaviour
     public void SetDisplayMode(int modeIndex)
     {
         int clamped = Mathf.Clamp(modeIndex, 0, 2);
-        SettingsManager.Current.displayMode = clamped;
-        ApplyDisplayModeRuntime(clamped);
+        GameSettingsData data = SettingsManager.Current;
+        data.displayMode = clamped;
+        if (borderlessWarningText)
+            borderlessWarningText.gameObject.SetActive(clamped == 1);
+        ApplyDisplayAndResolutionRuntime(clamped, data.resolutionWidth, data.resolutionHeight);
+        SettingsManager.Save();
+    }
+
+    public void SetResolutionIndex(int index)
+    {
+        if (index < 0 || index >= availableResolutions.Count) return;
+
+        Vector2Int res = availableResolutions[index];
+        GameSettingsData data = SettingsManager.Current;
+        data.resolutionWidth = res.x;
+        data.resolutionHeight = res.y;
+        ApplyDisplayAndResolutionRuntime(data.displayMode, res.x, res.y);
         SettingsManager.Save();
     }
 
@@ -465,7 +576,7 @@ public class Settings : MonoBehaviour
             mainMenu._waveText.SetText("{0}", waveSpawner.nextWave + 1);
     }
 
-    private void ApplyDisplayModeRuntime(int modeIndex)
+    private void ApplyDisplayAndResolutionRuntime(int modeIndex, int width, int height)
     {
         FullScreenMode mode = modeIndex switch
         {
@@ -477,16 +588,28 @@ public class Settings : MonoBehaviour
         int nativeW = Display.main.systemWidth > 0 ? Display.main.systemWidth : Screen.currentResolution.width;
         int nativeH = Display.main.systemHeight > 0 ? Display.main.systemHeight : Screen.currentResolution.height;
 
-        if (mode == FullScreenMode.Windowed)
+        int targetW;
+        int targetH;
+        if (width >= 640 && height >= 360)
         {
-            int winW = Mathf.Clamp(Mathf.RoundToInt(nativeW * 0.8f), 1280, nativeW);
-            int winH = Mathf.Clamp(Mathf.RoundToInt(nativeH * 0.8f), 720, nativeH);
-            Screen.SetResolution(winW, winH, FullScreenMode.Windowed);
+            targetW = width;
+            targetH = height;
+        }
+        else if (mode == FullScreenMode.Windowed)
+        {
+            targetW = Mathf.Clamp(Mathf.RoundToInt(nativeW * 0.8f), 1280, nativeW);
+            targetH = Mathf.Clamp(Mathf.RoundToInt(nativeH * 0.8f), 720, nativeH);
         }
         else
         {
-            Screen.SetResolution(nativeW, nativeH, mode);
+            targetW = nativeW;
+            targetH = nativeH;
         }
+
+        if (Screen.width == targetW && Screen.height == targetH && Screen.fullScreenMode == mode)
+            return;
+
+        Screen.SetResolution(targetW, targetH, mode);
     }
 
     private void ApplyPostProcessOverrides(bool vignetteEnabled, bool chromaticEnabled, bool bloomEnabled)
@@ -538,7 +661,7 @@ public class Settings : MonoBehaviour
         if (fpsLock)
             fpsLock.ApplyFrameRate(fpsValue);
         else
-            Application.targetFrameRate = fpsValue;
+            Application.targetFrameRate = fpsValue >= 1000 ? -1 : fpsValue;
 
         if (mainMenu && mainMenu._fpsText) mainMenu._fpsText.SetText("{0}", fpsValue);
     }
@@ -573,6 +696,25 @@ public class Settings : MonoBehaviour
         Image img = line.GetComponent<Image>();
         img.color = new Color(0.65f, 0.10f, 0.08f, 0.85f);
         img.raycastTarget = false;
+    }
+
+    private TMP_Text CreateInlineWarning(string name, Transform parent, float colCenterX, float y, string message)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0f, 0.5f);
+        rt.anchoredPosition = new Vector2(colCenterX - 75f, y);
+        rt.sizeDelta = new Vector2(560f, 24f);
+
+        TextMeshProUGUI tmp = go.GetComponent<TextMeshProUGUI>();
+        ApplyCleanRetroFont(tmp, 16f, new Color(0.98f, 0.72f, 0.25f, 0.95f), TextAlignmentOptions.MidlineLeft);
+        tmp.text = message;
+        tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        go.SetActive(false);
+        return tmp;
     }
 
     private void CreateRowLabel(string name, Transform parent, float colCenterX, float y, string text)

@@ -12,6 +12,6 @@ public class FpsLock : MonoBehaviour
     public void ApplyFrameRate(int fps)
     {
         frameRate = fps;
-        Application.targetFrameRate = frameRate;
+        Application.targetFrameRate = fps >= 1000 ? -1 : fps;
     }
 }

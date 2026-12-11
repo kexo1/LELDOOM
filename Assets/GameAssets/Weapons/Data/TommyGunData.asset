@@ -34,7 +34,7 @@ MonoBehaviour:
   snapiness: 8
   returnSpeed: 3
   slideEndPosition: {x: 0, y: 0, z: 0}
-  magazineReloadPosition: {x: 0, y: -5, z: 0}
+  magazineReloadPosition: {x: 0, y: -14, z: 0}
   slideMoveTime: 0
   loopEndSound: {fileID: 8300000, guid: ca4f0a74263770446a8cd8ca52304ce0, type: 3}
   emptyMagSound: {fileID: 8300000, guid: fffd9ffa13a9e114788cac404ce52580, type: 3}

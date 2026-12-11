@@ -12,6 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _SPECULARHIGHLIGHTS_OFF
   - _SIMPLE_LIGHTING
   - _ENVIRONMENTREFLECTIONS_OFF
   m_InvalidKeywords: []
@@ -108,7 +109,7 @@ Material:
     - _ShadowBiasCorrection: 0
     - _Smoothness: 0
     - _SmoothnessTextureChannel: 0
-    - _SpecularHighlights: 1
+    - _SpecularHighlights: 0
     - _SpherifyNormals: 0
     - _SrcBlend: 1
     - _Surface: 0

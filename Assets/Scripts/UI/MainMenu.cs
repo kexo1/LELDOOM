@@ -22,13 +22,6 @@ public class MainMenu : MonoBehaviour
         if (data.qualityLevel >= 0 && data.qualityLevel < QualitySettings.names.Length)
             QualitySettings.SetQualityLevel(data.qualityLevel, true);
         QualitySettings.vSyncCount = data.vsync ? 1 : 0;
-
-        Screen.fullScreenMode = data.displayMode switch
-        {
-            0 => FullScreenMode.ExclusiveFullScreen,
-            2 => FullScreenMode.Windowed,
-            _ => FullScreenMode.FullScreenWindow
-        };
     }
 
     private void Start()

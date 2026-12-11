@@ -15,26 +15,26 @@ MonoBehaviour:
   weaponName: MG3
   reloadType: 1
   useShotgunDamageFalloff: 0
-  damage: 22
+  damage: 26
   fireRate: 8
   hitForce: 30
-  reloadSpeed: 3
+  reloadSpeed: 4
   magSize: 100
   startingReserveAmmo: 100
   shootAnimation: 0
   scopePos: {x: 0, y: 0.06, z: -0.35}
-  kickbackForce: 0.36
+  kickbackForce: 0.48
   resetSmooth: 5.5
-  recoilX: -4.2
-  recoilY: 2.6
-  recoilZ: -0.75
-  aimRecoilX: -1.8
-  aimRecoilY: 1.0
-  aimRecoilZ: -0.35
-  snapiness: 16
+  recoilX: -5.8
+  recoilY: 3.8
+  recoilZ: -1.2
+  aimRecoilX: -2.6
+  aimRecoilY: 1.6
+  aimRecoilZ: -0.55
+  snapiness: 19
   returnSpeed: 1.5
   slideEndPosition: {x: 0, y: 0, z: 0}
-  magazineReloadPosition: {x: 0, y: -2, z: 0}
+  magazineReloadPosition: {x: 0, y: -7, z: 0}
   slideMoveTime: 0
   loopEndSound: {fileID: 8300000, guid: 5d33188ac373df547a11a6fe90db31ba, type: 3}
   emptyMagSound: {fileID: 8300000, guid: e24e7b4c9bd77824f8c091e27e09985b, type: 3}

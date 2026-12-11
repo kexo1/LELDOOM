@@ -18,12 +18,15 @@ Find beers for temporary boosts
 </div>
 
 ## Features
-- Fast and smooth movement with bunny-hop and sliding mechanics
-- 5 abilities to choose from
-- 6 different weapons (one is hidden somewhere)
-- 4 detailed locations with beer spawns
-- 3 unique enemies with special abilities; enemies get more difficult every wave
-- 15 waves, and every three waves you get a new weapon
+- Fast, FPS-independent movement with bunny-hop and slope sliding mechanics
+- 5 permanent global upgrades to choose from between waves
+- 6 distinct animated weapons (including a multi-pellet shotgun and a hidden weapon) with recoil, muzzle flash, spark impacts, and pooled bullet hole decals
+- 4 detailed locations with temporary beer power-up spawns and HUD buff timers
+- 3 unique blocky retro enemies (`Mago`, flanking `Runner`, `Rambo`) that scale in difficulty across waves
+- 15 waves — unlock a new weapon every 3 waves
+
+## Tech Stack
+- **Engine:** Unity 6 (`6000.6`) — Universal Render Pipeline (URP, Forward+), Linear Color Space, Direct3D 11
 
 ## Download
 - Download from [Itch.io](https://kexo1.itch.io/leldoom)
@@ -38,23 +41,14 @@ Find beers for temporary boosts
 - I made this game as my final school-year work, learning the basics of Unity and C# by myself.
 - Developing this game took approximately half a year.
 - You can view my Trello board [here](https://trello.com/b/rUmtAu4S/leldoom).
-- If you find any problem, solution, or need help with something, message me on Discord: _kexo
+- If you find any problem, solution, or need help with something, message me on Discord: `_kexo`
 
-## Needs reworking and fixing
-- Weapons aren’t made in Scriptable Objects, which makes the code messier.
-- `PlayerMovement` and sliding scripts should be merged.
-- Sliding sometimes bugs out on slopes.
-- Optimize the `PlayerMovement` script.
-- Rework ceiling detection when the player is under something.
-- Make bunny-hop logic more readable.
-- Rewrite the settings save system (replace `Prefs` with JSON).
-- Optimize interaction detection.
-- Rewrite the wave script.
-- Create StateManagers for repetitive logic.
-- Agent colliders drift from their correct position.
-- Collision logic is spread across multiple scripts.
-- SphereCast is unreliable for enemy sight; Raycast isn’t ideal for projectiles.
-- Overall performance is poor; standard Unity optimizations didn’t help.
+## Reworks & Optimizations
+- Migrated weapons to `WeaponData` ScriptableObjects with Unity animations and pooled bullet impacts/decals
+- Merged movement & sliding into one FPS-independent `PlayerMovement` controller with improved slope, ceiling, and bunny-hop handling
+- Refactored enemy AI into `EnemyStateManager` with staggered sensing, flanking melee behavior, and stable colliders
+- Switched to the Unity Input System, JSON settings saving, and a unified Options menu
+- Upgraded to Unity 6 URP (Forward+, Linear) with object pooling, shadow/LOD tuning, HUD canvas isolation, and automated shader stripping
 
 ## Credits
 - [ScreamingBrainStudios](https://screamingbrainstudios.itch.io/) – old-school textures

@@ -5,8 +5,10 @@ using UnityEngine;
 [Serializable]
 public class GameSettingsData
 {
-    // 0 = Exclusive Fullscreen, 1 = Borderless Window (default: best 1% lows on laptops/Windows), 2 = Windowed
-    public int displayMode = 1;
+    // 0 = Exclusive Fullscreen (default: lowest latency & bypasses Windows DWM), 1 = Borderless Window, 2 = Windowed
+    public int displayMode = 0;
+    public int resolutionWidth;
+    public int resolutionHeight;
     public bool vsync;
     public bool vignette = true;
     public bool chromaticAberration = true;
@@ -110,6 +112,11 @@ public static class SettingsManager
     private static void Sanitize(GameSettingsData data)
     {
         data.displayMode = Mathf.Clamp(data.displayMode, 0, 2);
+        if (data.resolutionWidth < 640 || data.resolutionHeight < 360)
+        {
+            data.resolutionWidth = 0;
+            data.resolutionHeight = 0;
+        }
         data.masterVolume = Mathf.Clamp(data.masterVolume, 0.0001f, 1f);
         data.musicVolume = Mathf.Clamp(data.musicVolume, 0.0001f, 1f);
         data.sfxVolume = Mathf.Clamp(data.sfxVolume, 0.0001f, 1f);
