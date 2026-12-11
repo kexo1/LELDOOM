@@ -96,7 +96,8 @@ public class Weapon : MonoBehaviour
     private float ammoToReload;
     private Transform _playerCamera;
     public TMP_Text _ammoText;
-    private readonly int excludedLayerMask = ~(1 << 9);
+    // Exclude Ignore Raycast (2), WhatIsPlayer (3), CameraOverlay (7), Weapon (8), ExcludedProjectile (9)
+    private readonly int excludedLayerMask = ~((1 << 2) | (1 << 3) | (1 << 7) | (1 << 8) | (1 << 9));
 
     private static int EnemyLayer => _enemyLayer != -1 ? _enemyLayer : (_enemyLayer = LayerMask.NameToLayer("WhatIsEnemy"));
     private static int _enemyLayer = -1;
@@ -348,7 +349,7 @@ public class Weapon : MonoBehaviour
         for (int i = 0; i < pellets; i++)
         {
             Vector3 shotDir = GetPelletDirection(_playerCamera, i, pellets, spreadDeg);
-            if (!Physics.Raycast(_playerCamera.position, shotDir, out var hitInfo, 500f, excludedLayerMask))
+            if (!Physics.Raycast(_playerCamera.position, shotDir, out var hitInfo, 500f, excludedLayerMask, QueryTriggerInteraction.Ignore))
                 continue;
 
             Rigidbody hitRb = hitInfo.rigidbody;

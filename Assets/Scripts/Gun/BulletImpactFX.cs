@@ -106,6 +106,9 @@ public class BulletImpactFX : MonoBehaviour
 
     private void SpawnBulletHole(Vector3 point, Vector3 normal, Transform hitSurface)
     {
+        if (hitSurface && (hitSurface.gameObject.layer == 3 || hitSurface.CompareTag("Player") || hitSurface.GetComponentInParent<PlayerMovement>() != null))
+            return;
+
         Transform decal = decalPool[nextDecalIndex];
         nextDecalIndex = (nextDecalIndex + 1) % DecalPoolSize;
 
