@@ -48,7 +48,7 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyUnusedSecretMusic()
     {
-        if (!unusedSecretAudioSource) return;
+        if (!unusedSecretAudioSource || !unusedSecretAudioSource.isActiveAndEnabled) return;
 
 #if USE_LICENSED_MUSIC
         AudioClip secretClip = activeLicensedPack != null ? activeLicensedPack.unusedSecretSoundtrack : null;

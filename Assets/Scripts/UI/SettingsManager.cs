@@ -15,6 +15,7 @@ public class GameSettingsData
     public bool bloom = true;
     public bool showFpsCounter;
     public bool showPlayerSpeed;
+    public bool enableDevConsole;
     public bool invincibility;
     public float masterVolume = 1f;
     public float musicVolume = 0.5f;

@@ -11,6 +11,7 @@ public class Rambo : EnemyStateManager
     private Camera playerCamera;
     private Rigidbody playerRb;
 
+    private float projectileRadius = 0.15f;
     private float ammo;
     private float leftRight = 1f;
     private float strafeSwitchTimer;
@@ -25,6 +26,7 @@ public class Rambo : EnemyStateManager
         playerCamera = SceneCache.PlayerCamera;
         projectile = SceneCache.RamboProjectile;
         projectileLead = SceneCache.RamboLeadProjectile;
+        projectileRadius = GetProjectileWorldRadius(projectile, 0.15f);
         ammo = maxAmmo;
         strafeSwitchTimer = Random.Range(1.5f, 3f);
     }
@@ -60,16 +62,13 @@ public class Rambo : EnemyStateManager
         playerInSightRange = distSqr <= sightRangePad * sightRangePad;
         playerInAttackRange = distSqr <= attackRangePad * attackRangePad;
 
-        if (!playerInSightRange)
+        if (!playerInSightRange && !spotted && !ambushed)
         {
             playerIsVisible = false;
             return;
         }
 
-        Vector3 castOrigin = transform.position + Vector3.up;
-        Vector3 castTarget = playerTarget.position + Vector3.down - transform.position;
-
-        if (Physics.Raycast(castOrigin, castTarget, out RaycastHit hit, attackRange + 1f, excludedLayerMask) && hit.collider.CompareTag("Player"))
+        if (TryGetClearProjectileShot(projectileRadius, attackRange + 1f, out _, out _))
         {
             playerIsVisible = true;
 
@@ -92,7 +91,7 @@ public class Rambo : EnemyStateManager
 
     private void ZigZag()
     {
-        if (!agent || !agent.isOnNavMesh) return;
+        if (!agent || !agent.isOnNavMesh || agent.isOnOffMeshLink) return;
 
         if (strafeSwitchTimer <= 0f)
         {
@@ -105,6 +104,7 @@ public class Rambo : EnemyStateManager
         float distanceToPlayer = toPlayer.magnitude;
         float desiredShootDistance = attackRange * 0.75f;
 
+        agent.isStopped = false;
         if (distanceToPlayer > desiredShootDistance && distanceToPlayer <= attackRange)
         {
             float newDistance = Mathf.Clamp(distanceToPlayer - 1f, desiredShootDistance, attackRange);
@@ -122,20 +122,36 @@ public class Rambo : EnemyStateManager
 
         if (alreadyAttacked) return;
 
-        Vector3 spawnPos = transform.position + Vector3.up;
+        if (!TryGetClearProjectileShot(projectileRadius, attackRange + 1f, out Vector3 spawnPos, out Vector3 aimDirection))
+        {
+            playerIsVisible = false;
+            CurrentState = EnemyState.Chasing;
+            ChasePlayer();
+            return;
+        }
+
         Rigidbody bulletRig;
-        Vector3 aimDirection;
 
         if (player && player.playerPrediction && ability && playerRb)
         {
-            bulletRig = ObjectPoolManager.SpawnProjectile(projectileLead, spawnPos, Quaternion.identity, 2f);
-            Vector3 predictedPos = playerTarget.position + Vector3.down + playerRb.linearVelocity * (Vector3.Distance(transform.position, playerTarget.position) / 32f);
-            aimDirection = (predictedPos - transform.position).normalized;
+            Vector3 predictedPos = playerTarget.position + playerRb.linearVelocity * (Vector3.Distance(spawnPos, playerTarget.position) / 32f);
+            Vector3 toPredicted = predictedPos - spawnPos;
+            float predictedDist = toPredicted.magnitude;
+            Vector3 leadDir = predictedDist > 0.001f ? toPredicted / predictedDist : aimDirection;
+
+            if (IsProjectileSegmentClear(spawnPos, leadDir, Mathf.Min(predictedDist, 4f), projectileRadius))
+            {
+                bulletRig = ObjectPoolManager.SpawnProjectile(projectileLead, spawnPos, Quaternion.identity, 2f);
+                aimDirection = leadDir;
+            }
+            else
+            {
+                bulletRig = ObjectPoolManager.SpawnProjectile(projectile, spawnPos, Quaternion.identity, 2f);
+            }
         }
         else
         {
             bulletRig = ObjectPoolManager.SpawnProjectile(projectile, spawnPos, Quaternion.identity, 2f);
-            aimDirection = (playerTarget.position + Vector3.down - transform.position).normalized;
         }
 
         if (bulletRig)

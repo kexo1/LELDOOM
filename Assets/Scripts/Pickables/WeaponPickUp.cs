@@ -10,6 +10,8 @@ public class WeaponPickUp : PickupBase
     [SerializeField] private GameObject door;
     [SerializeField] private GameObject player;
 
+    public GameObject MalorianObject => malorian;
+
     protected override bool TryConsume(Collider playerCollider)
     {
         if (malorian && weaponHolder)

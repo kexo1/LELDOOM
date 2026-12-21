@@ -107,3 +107,6 @@ Thumbs.db
 /Assets/GameAssets/Sounds/Music/Deadly Arena - Pixel Gun 3D Soundtrack.mp3.meta
 /Assets/GameAssets/Sounds/Music/Dusk.mp3
 /Assets/GameAssets/Sounds/Music/Dusk.mp3.meta
+
+# Local AI agent instructions
+AGENTS.md

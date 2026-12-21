@@ -68,9 +68,13 @@ public class Runner : EnemyStateManager
         }
     }
 
-    protected override Vector3 ComputeSpreadChaseTarget(Vector3 playerGroundPos)
+    protected override Vector3 ComputeSpreadChaseTarget(Vector3 playerNavPos)
     {
-        Vector3 toRunner = transform.position - playerGroundPos;
+        // Without line of sight (e.g. player camping inside a house), path directly through doorways into the room
+        if (!playerIsVisible)
+            return playerNavPos;
+
+        Vector3 toRunner = transform.position - playerNavPos;
         toRunner.y = 0f;
         float dist = toRunner.magnitude;
 
@@ -83,7 +87,7 @@ public class Runner : EnemyStateManager
         Vector3 dirFromPlayer = dist > 0.01f ? toRunner / dist : camFwd;
         float inFrontDot = Vector3.Dot(camFwd, dirFromPlayer);
 
-        // Strong wide melee flanking arc while approaching from the front at 5m..26m
+        // Strong wide melee flanking arc while approaching from the front at 5m..26m in open space
         if (dist > 5.0f && dist < 26f && inFrontDot > 0.05f)
         {
             Vector3 right = Vector3.Cross(Vector3.up, dirFromPlayer).normalized;
@@ -93,16 +97,17 @@ public class Runner : EnemyStateManager
             float lateralArc = Mathf.Lerp(3.0f, 7.0f, playerAimPressure) * Mathf.Clamp01((dist - 4.2f) / 9f);
 
             // Curve around the player's shoulder toward their flank
-            Vector3 flankGoal = playerGroundPos
+            Vector3 flankGoal = playerNavPos
                 + right * (flankSide * lateralArc)
                 - camFwd * (1.8f * playerAimPressure);
 
-            if (UnityEngine.AI.NavMesh.SamplePosition(flankGoal, out UnityEngine.AI.NavMeshHit hit, 4f, UnityEngine.AI.NavMesh.AllAreas))
+            if (UnityEngine.AI.NavMesh.SamplePosition(flankGoal, out UnityEngine.AI.NavMeshHit hit, 3.0f, UnityEngine.AI.NavMesh.AllAreas)
+                && IsFlankPointInSameRoom(playerNavPos, hit.position))
                 return hit.position;
         }
 
         // Once close (<= 5m) OR already behind the player: commit straight into melee strike range (never wait behind player!)
-        return playerGroundPos;
+        return playerNavPos;
     }
 
     protected override void UpdateSensing()
@@ -115,21 +120,15 @@ public class Runner : EnemyStateManager
         float attackRangePad = attackRange + 0.5f;
         playerInAttackRange = toPlayerFromUpper.sqrMagnitude <= attackRangePad * attackRangePad;
 
-        if (!playerInSightRange)
+        if (!playerInSightRange && !spotted && !ambushed)
         {
             playerIsVisible = false;
             return;
         }
 
-        Vector3 castOrigin = transform.position + Vector3.up;
-        Vector3 castTarget = playerTarget.position + Vector3.down - transform.position;
+        playerIsVisible = HasDirectLineOfSight(sightRange + 1f);
 
-        if (Physics.Raycast(castOrigin, castTarget, out RaycastHit hit, attackRange + 1f, excludedLayerMask))
-            playerIsVisible = hit.collider.CompareTag("Player");
-        else
-            playerIsVisible = false;
-
-        if (ability && playerCamera && dashCooldownTimer <= 0f)
+        if (ability && playerCamera && dashCooldownTimer <= 0f && playerIsVisible)
         {
             Vector3 directionToEnemy = transform.position - playerCamera.transform.position;
             float angle = Vector3.Angle(playerCamera.transform.forward, directionToEnemy);
@@ -152,10 +151,20 @@ public class Runner : EnemyStateManager
 
     protected override void PerformAttack()
     {
-        if (agent) agent.isStopped = true;
+        if (agent && agent.isOnNavMesh && !agent.isOnOffMeshLink)
+            agent.isStopped = true;
+
         FacePlayer();
 
         if (alreadyAttacked) return;
+
+        if (!HasDirectLineOfSight(attackRange + 1f))
+        {
+            playerIsVisible = false;
+            CurrentState = EnemyState.Chasing;
+            ChasePlayer();
+            return;
+        }
 
         alreadyAttacked = true;
         attackCooldownTimer = timeBetweenAttacks;

@@ -7,6 +7,7 @@ using UnityEngine;
 /// </summary>
 public static class CombatCollisionHelper
 {
+    public const int PlayerLayer = 3;
     public const int GroundLayer = 6;
     public const int BulletLayer = 9;
     public const int EnemyLayer = 10;
@@ -19,7 +20,7 @@ public static class CombatCollisionHelper
 
     public static bool ShouldIgnoreProjectileHit(Collider other)
     {
-        if (!other) return true;
+        if (!other || other.isTrigger) return true;
         GameObject go = other.gameObject;
         return go.name == EnemyObjectName || go.CompareTag(PickablesTag) || go.CompareTag(ProjectileTag);
     }

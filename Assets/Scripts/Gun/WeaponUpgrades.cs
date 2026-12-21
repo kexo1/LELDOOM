@@ -65,6 +65,14 @@ public static class WeaponUpgrades
         return true;
     }
 
+    public static void SetLevels(int damageLvl, int magLvl, int reloadLvl)
+    {
+        DamageLevel = Mathf.Max(0, damageLvl);
+        MagSizeLevel = Mathf.Max(0, magLvl);
+        ReloadSpeedLevel = Mathf.Clamp(reloadLvl, 0, MaxReloadLevels);
+        OnUpgradesChanged?.Invoke();
+    }
+
     public static int ComputeDamage(int baseDamage, bool isMultiPellet)
     {
         if (DamageLevel <= 0) return baseDamage;

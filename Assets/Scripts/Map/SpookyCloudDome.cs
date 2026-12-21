@@ -16,6 +16,7 @@ public class SpookyCloudDome : MonoBehaviour
     private MeshFilter meshFilter;
     private MeshRenderer meshRenderer;
     private Transform mainCamTransform;
+    private Vector2 lastFollowedXZ = new(float.NaN, float.NaN);
 
     private void OnEnable()
     {
@@ -40,14 +41,22 @@ public class SpookyCloudDome : MonoBehaviour
 
         if (!mainCamTransform)
         {
-            Camera cam = Camera.main;
+            Camera cam = SceneCache.PlayerCamera;
+            if (!cam) cam = Camera.main;
             if (cam) mainCamTransform = cam.transform;
         }
 
         if (mainCamTransform)
         {
             Vector3 p = mainCamTransform.position;
-            transform.position = new Vector3(p.x, 0f, p.z);
+            float dx = p.x - lastFollowedXZ.x;
+            float dz = p.z - lastFollowedXZ.y;
+            // Only dirty the 115m sky dome transform bounds when viewer moves > 0.5m horizontally
+            if (float.IsNaN(lastFollowedXZ.x) || (dx * dx + dz * dz) > 0.25f)
+            {
+                lastFollowedXZ = new Vector2(p.x, p.z);
+                transform.position = new Vector3(p.x, 0f, p.z);
+            }
         }
     }
 

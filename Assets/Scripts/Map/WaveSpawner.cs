@@ -97,6 +97,141 @@ public class WaveSpawner : MonoBehaviour
     public static bool FirstWaveStarted { get; private set; }
     public static event Action OnFirstWaveStarted;
 
+    public GameObject MagoPrefab => magoObject;
+    public GameObject RunnerPrefab => runnerObject;
+    public GameObject RamboPrefab => ramboObject;
+    public GameObject WeaponHolder => weaponHolder;
+    public WeaponSwitching WeaponSwitchingRef => weaponSwitching;
+    public GameObject SecretDoor => secretDoor;
+    public GameObject AbilitiesObject => abilities;
+    public int WaveCount => waves != null ? waves.Length : 0;
+
+    private Wave difficultyOverride;
+    private string difficultyOverrideLabel;
+
+    public string DifficultyLabel => difficultyOverride != null
+        ? difficultyOverrideLabel
+        : $"Wave {Mathf.Clamp(nextWave + 1, 1, Mathf.Max(1, WaveCount))} (Auto)";
+
+    public Wave GetWaveConfig(int oneBasedWave)
+    {
+        if (waves == null || waves.Length == 0) return null;
+        int idx = Mathf.Clamp(oneBasedWave - 1, 0, waves.Length - 1);
+        return waves[idx];
+    }
+
+    public Wave GetActiveWaveConfig()
+    {
+        if (difficultyOverride != null) return difficultyOverride;
+        if (waves == null || waves.Length == 0) return null;
+        int idx = Mathf.Clamp(nextWave, 0, waves.Length - 1);
+        return waves[idx];
+    }
+
+    public void SetDifficultyOverride(Wave customConfig, string label)
+    {
+        difficultyOverride = customConfig;
+        difficultyOverrideLabel = label;
+
+        Wave activeCfg = GetActiveWaveConfig();
+        if (activeCfg != null)
+            ApplyDifficultyToAllAlive(activeCfg);
+    }
+
+    public void ClearDifficultyOverride()
+    {
+        difficultyOverride = null;
+        difficultyOverrideLabel = null;
+
+        Wave activeCfg = GetActiveWaveConfig();
+        if (activeCfg != null)
+            ApplyDifficultyToAllAlive(activeCfg);
+    }
+
+    private void ApplyDifficultyToAllAlive(Wave cfg)
+    {
+        ApplyWaveProjectileDamage(cfg);
+        var alive = EnemyStateManager.AllActiveEnemies;
+        for (int i = 0; i < alive.Count; i++)
+        {
+            if (alive[i])
+                alive[i].ConfigureForWave(cfg);
+        }
+    }
+
+    public GameObject GetMilestoneWeaponObject(string key)
+    {
+        return key switch
+        {
+            "tommy" or "tommygun" => tommyGun,
+            "ak" or "ak47" => ak47,
+            "shotgun" or "pump" => shotgun,
+            "mg3" or "mg" => mg3,
+            _ => null
+        };
+    }
+
+    public EnemyStateManager SpawnEnemyFromConsole(GameObject prefab, Vector3 position, Quaternion rotation)
+    {
+        if (!prefab) return null;
+
+        Wave cfg = GetActiveWaveConfig();
+        if (cfg != null)
+            ApplyWaveProjectileDamage(cfg);
+
+        GameObject spawned = Instantiate(prefab, position, rotation);
+        if (spawned.TryGetComponent<EnemyStateManager>(out var enemy))
+        {
+            if (cfg != null)
+                enemy.ConfigureForWave(cfg);
+            return enemy;
+        }
+        return null;
+    }
+
+    public void SetNextWaveFromConsole(int oneBasedWave, bool startImmediately)
+    {
+        if (waves == null || waves.Length == 0) return;
+
+        int clampedIndex = Mathf.Clamp(oneBasedWave - 1, 0, waves.Length - 1);
+        nextWave = clampedIndex;
+
+        if (settings) settings.SetWave(true);
+
+        if (startImmediately)
+        {
+            gameWon = false;
+            StopAllCoroutines();
+            if (abilities) abilities.SetActive(false);
+            if (audioManager && !waveMusicStarted)
+            {
+                audioManager.PlayArenaMusic();
+                waveMusicStarted = true;
+            }
+
+            var alive = EnemyStateManager.AllActiveEnemies;
+            for (int i = alive.Count - 1; i >= 0; i--)
+            {
+                if (alive[i]) Destroy(alive[i].gameObject);
+            }
+
+            StartCoroutine(SpawnWaveRoutine(waves[nextWave]));
+        }
+        else if (waveInfo && state == SpawnState.PickBoost)
+        {
+            waveInfo.SetText("Next wave: {0}", (float)(nextWave + 1));
+        }
+    }
+
+    public void TriggerWinFromConsole()
+    {
+        if (gameWon) return;
+        gameWon = true;
+        TimeSpan time = TimeSpan.FromSeconds(timePlayed);
+        string formattedTime = $"{(int)time.TotalMinutes:D2}:{time.Seconds:D2}";
+        if (playerUI) playerUI.WinScreen(formattedTime);
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
     {
@@ -357,13 +492,14 @@ public class WaveSpawner : MonoBehaviour
         }
 
         state = SpawnState.Spawning;
-        ApplyWaveProjectileDamage(wave);
+        Wave effectiveStats = GetActiveWaveConfig() ?? wave;
+        ApplyWaveProjectileDamage(effectiveStats);
 
         WaitForSeconds spawnDelay = CoroutineWait.Seconds(wave.spawnRate);
 
-        yield return SpawnBatch(magoObject, wave.magoCount, wave, spawnDelay);
-        yield return SpawnBatch(runnerObject, wave.runnerCount, wave, spawnDelay);
-        yield return SpawnBatch(ramboObject, wave.ramboCount, wave, spawnDelay);
+        yield return SpawnBatch(magoObject, wave.magoCount, effectiveStats, spawnDelay);
+        yield return SpawnBatch(runnerObject, wave.runnerCount, effectiveStats, spawnDelay);
+        yield return SpawnBatch(ramboObject, wave.ramboCount, effectiveStats, spawnDelay);
 
         state = SpawnState.Waiting;
     }

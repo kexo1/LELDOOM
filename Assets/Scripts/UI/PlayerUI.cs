@@ -171,31 +171,38 @@ public class PlayerUI : MonoBehaviour
         }
     }
 
+    public bool IsHudHidden => hudHidden;
+    public bool IsMenuBlocking => playerDied || playerSurvived || (background && background.activeInHierarchy);
+
     void Update()
     {
         if (Time.timeScale > 0f)
             UpdateHurtFlash(Time.deltaTime);
 
-        if (GameInput.ToggleHudPressed && !playerDied && !playerSurvived && !background.activeInHierarchy)
-            SetHudHidden(!hudHidden);
-
-        if (GameInput.PausePressed && !playerDied && !playerSurvived)
+        if (!DevConsole.SuppressMenuInput)
         {
-            if (background.activeInHierarchy)
-                Resume();
-            else
-                Pause();
+            if (GameInput.ToggleHudPressed && !playerDied && !playerSurvived && !background.activeInHierarchy)
+                SetHudHidden(!hudHidden);
+
+            if (GameInput.PausePressed && !playerDied && !playerSurvived)
+            {
+                if (background.activeInHierarchy)
+                    Resume();
+                else
+                    Pause();
+            }
         }
 
         if (healthValue <= 0 && !playerDied)
         {
             playerDied = true;
+            DevConsole.CloseIfOpen();
             _healthText.text = "0";
             DeathMenu();
         }
     }
 
-    private void SetHudHidden(bool hidden)
+    public void SetHudHidden(bool hidden)
     {
         hudHidden = hidden;
 

@@ -51,6 +51,7 @@ public class Settings : MonoBehaviour
     private Toggle chromaticAberrationToggle;
     private Toggle bloomToggle;
     private Toggle fpsCounterToggle;
+    private Toggle devConsoleToggle;
     private TMP_FontAsset menuFont;
     private Material menuFontMaterial;
     private bool layoutBuilt;
@@ -103,8 +104,7 @@ public class Settings : MonoBehaviour
         if (playerSpeed) playerSpeed.SetActive(data.showPlayerSpeed);
         if (playerSpeedToggle) playerSpeedToggle.SetIsOnWithoutNotify(data.showPlayerSpeed);
 
-        if (attributesManager) attributesManager.invincibility = data.invincibility;
-        if (invincibilityToggle) invincibilityToggle.SetIsOnWithoutNotify(data.invincibility);
+        if (attributesManager) attributesManager.invincibility = false;
 
         SyncDynamicControlsFromData();
 
@@ -145,9 +145,11 @@ public class Settings : MonoBehaviour
                 oldPanel.GetChild(i).gameObject.SetActive(false);
         }
 
-        // Hide deprecated checkboxes that we replace with clean dropdowns/toggles
+        // Hide deprecated checkboxes/sliders replaced by dropdowns or the F1 developer console
         if (fullScreenToggle) fullScreenToggle.gameObject.SetActive(false);
         if (postProcessToggle) postProcessToggle.gameObject.SetActive(false);
+        if (invincibilityToggle) invincibilityToggle.gameObject.SetActive(false);
+        if (waveSlider) waveSlider.gameObject.SetActive(false);
 
         // Create unified, centered 2-column grid container directly under OptionsPanel (same coordinate space in both scenes!)
         var gridObj = new GameObject("OrganizedOptionsGrid", typeof(RectTransform));
@@ -300,17 +302,11 @@ public class Settings : MonoBehaviour
             rightRow++;
         }
 
-        if (invincibilityToggle)
+        if (toggleTemplate)
         {
-            CreateRowLabel("Lbl_Invincibility", gridObj.transform, rightColX, startY - rightRow * rowPitch, "INVINCIBILITY");
-            PlaceToggle(invincibilityToggle, gridObj.transform, rightColX, startY - rightRow * rowPitch);
+            CreateRowLabel("Lbl_DevConsole", gridObj.transform, rightColX, startY - rightRow * rowPitch, "DEV CONSOLE (F1)");
+            devConsoleToggle = CloneToggle("DevConsoleToggle", toggleTemplate, gridObj.transform, rightColX, startY - rightRow * rowPitch, SetDevConsole);
             rightRow++;
-        }
-
-        if (waveSlider)
-        {
-            CreateRowLabel("Lbl_NextWave", gridObj.transform, rightColX, startY - rightRow * rowPitch, "NEXT WAVE");
-            PlaceSlider(waveSlider, gridObj.transform, rightColX, startY - rightRow * rowPitch);
         }
 
         // Keep dropdowns last in sibling order (bottom-to-top) so expanded menus always render above rows below them
@@ -422,6 +418,7 @@ public class Settings : MonoBehaviour
         if (chromaticAberrationToggle) chromaticAberrationToggle.SetIsOnWithoutNotify(data.chromaticAberration);
         if (bloomToggle) bloomToggle.SetIsOnWithoutNotify(data.bloom);
         if (fpsCounterToggle) fpsCounterToggle.SetIsOnWithoutNotify(data.showFpsCounter);
+        if (devConsoleToggle) devConsoleToggle.SetIsOnWithoutNotify(data.enableDevConsole);
     }
 
     public void SetDisplayMode(int modeIndex)
@@ -511,6 +508,15 @@ public class Settings : MonoBehaviour
         bool enabled = fpsCounterToggle && fpsCounterToggle.isOn;
         SettingsManager.Current.showFpsCounter = enabled;
         FpsCounterHUD.SetVisible(enabled, menuFont);
+        SettingsManager.Save();
+    }
+
+    public void SetDevConsole()
+    {
+        bool enabled = devConsoleToggle && devConsoleToggle.isOn;
+        SettingsManager.Current.enableDevConsole = enabled;
+        if (!enabled)
+            DevConsole.CloseIfOpen();
         SettingsManager.Save();
     }
 

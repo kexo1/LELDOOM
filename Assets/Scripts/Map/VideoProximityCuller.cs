@@ -29,6 +29,10 @@ public class VideoProximityCuller : MonoBehaviour
         {
             playerTransform = SceneCache.PlayerObject;
         }
+        else if (SceneCache.PlayerCamera != null)
+        {
+            playerTransform = SceneCache.PlayerCamera.transform;
+        }
         else if (Camera.main != null)
         {
             playerTransform = Camera.main.transform;

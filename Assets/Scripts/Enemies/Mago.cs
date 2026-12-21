@@ -17,8 +17,7 @@ public class Mago : EnemyStateManager
     protected override void OnEnemyStart()
     {
         projectile = SceneCache.MagoProjectile;
-        if (projectile && projectile.TryGetComponent<SphereCollider>(out var col))
-            projectileRadius = col.radius;
+        projectileRadius = GetProjectileWorldRadius(projectile, 0.3f);
     }
 
     public override void ConfigureForWave(WaveSpawner.Wave wave)
@@ -42,30 +41,31 @@ public class Mago : EnemyStateManager
         playerInSightRange = distSqr <= sightRangePad * sightRangePad;
         playerInAttackRange = distSqr <= attackRangePad * attackRangePad;
 
-        if (!playerInSightRange)
+        if (!playerInSightRange && !spotted && !ambushed)
         {
             playerIsVisible = false;
             return;
         }
 
-        Vector3 castOrigin = transform.position + Vector3.up;
-        Vector3 castTarget = playerTarget.position + Vector3.down - transform.position;
-
-        if (Physics.SphereCast(castOrigin, projectileRadius, castTarget, out RaycastHit hit, attackRange + 1f, excludedLayerMask))
-            playerIsVisible = hit.collider.CompareTag("Player");
-        else
-            playerIsVisible = false;
+        playerIsVisible = TryGetClearProjectileShot(projectileRadius, sightRange + 1f, out _, out _);
     }
 
     protected override void PerformAttack()
     {
-        if (agent) agent.isStopped = true;
+        if (agent && agent.isOnNavMesh && !agent.isOnOffMeshLink)
+            agent.isStopped = true;
+
         FacePlayer();
 
         if (alreadyAttacked) return;
 
-        Vector3 spawnPos = transform.position + Vector3.up;
-        Vector3 directionToPlayer = (playerTarget.position + Vector3.down - transform.position).normalized;
+        if (!TryGetClearProjectileShot(projectileRadius, attackRange + 1f, out Vector3 spawnPos, out Vector3 directionToPlayer))
+        {
+            playerIsVisible = false;
+            CurrentState = EnemyState.Chasing;
+            ChasePlayer();
+            return;
+        }
 
         if (ability)
         {

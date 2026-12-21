@@ -11,7 +11,13 @@ public class Secret : MonoBehaviour
         if (!played)
         {
             played = true;
-            audioManager.PlaySFX(sfx);
+            if (audioManager && sfx)
+                audioManager.PlaySFX(sfx);
         }  
+    }
+
+    public void ResetSecret()
+    {
+        played = false;
     }
 }

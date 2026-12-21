@@ -90,6 +90,7 @@ public class PlayerMovement : MonoBehaviour
     public bool sliding;
     public bool underCeiling;
     public bool isFalling;
+    public bool noclip;
     public MovementState state;
     public float moveSpeed = 12f;
     public Vector3 moveDirection;
@@ -142,6 +143,13 @@ public class PlayerMovement : MonoBehaviour
 
         float dt = Time.deltaTime;
 
+        if (noclip)
+        {
+            UpdateNoclipMovement(dt);
+            UpdateSpeedHUD();
+            return;
+        }
+
         UpdateCooldowns(dt);
         CheckGroundAndSlope(dt);
         ReadInput(dt);
@@ -154,12 +162,52 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (Time.timeScale == 0f) return;
+        if (Time.timeScale == 0f || noclip) return;
 
         if (sliding)
             UpdateSlidePhysics(Time.fixedDeltaTime);
 
         MovePlayer();
+    }
+
+    public void SetNoclip(bool enabled)
+    {
+        noclip = enabled;
+        sliding = false;
+        underCeiling = false;
+
+        if (capsuleCollider)
+            capsuleCollider.enabled = !enabled;
+
+        if (rigidBody)
+        {
+            rigidBody.linearVelocity = Vector3.zero;
+            rigidBody.isKinematic = enabled;
+            rigidBody.useGravity = !enabled;
+        }
+    }
+
+    private void UpdateNoclipMovement(float dt)
+    {
+        Vector2 move = GameInput.Move;
+        Transform camTr = cameraHolder ? cameraHolder : orientation;
+        Vector3 forward = camTr ? camTr.forward : transform.forward;
+        Vector3 right = orientation ? orientation.right : transform.right;
+
+        float vertical = 0f;
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null)
+        {
+            if (kb.spaceKey.isPressed) vertical += 1f;
+            if (kb.leftCtrlKey.isPressed || kb.cKey.isPressed) vertical -= 1f;
+        }
+
+        Vector3 dir = forward * move.y + right * move.x + Vector3.up * vertical;
+        if (dir.sqrMagnitude > 1f) dir.Normalize();
+
+        float boost = (kb != null && kb.leftShiftKey.isPressed) ? 2.5f : 1.5f;
+        transform.position += dir * (walkSpeed * boost * dt);
+        groundPosition = transform.position;
     }
 
     #region Input & Timers

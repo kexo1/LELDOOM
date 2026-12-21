@@ -78,6 +78,35 @@ public class Weapon : MonoBehaviour
     private bool switchedWeapon;
 
     public bool IsReloading => reloading;
+    public float FireRate => fireRate;
+    public static bool InfiniteAmmoCheat;
+    public static bool NoRecoilCheat;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetWeaponCheatStatics()
+    {
+        InfiniteAmmoCheat = false;
+        NoRecoilCheat = false;
+    }
+
+    public void SetConsoleDamage(int newDamage)
+    {
+        damage = Mathf.Max(1, newDamage);
+        baseDamage = damage;
+    }
+
+    public void SetConsoleFireRate(float newFireRate)
+    {
+        fireRate = Mathf.Clamp(newFireRate, 0.25f, 100f);
+    }
+
+    public void RefillAmmo(int addReserve)
+    {
+        ammo = magSize;
+        allAmmo = Mathf.Max(0, allAmmo + addReserve);
+        if (_ammoText && gameObject.activeInHierarchy && !reloading)
+            _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
+    }
     public string DisplayName => weaponData && !string.IsNullOrEmpty(weaponData.weaponName)
         ? weaponData.weaponName
         : gameObject.name;
@@ -282,11 +311,11 @@ public class Weapon : MonoBehaviour
         bool fireHeld = GameInput.FireHeld;
         if (fireHeld && fireCooldown <= 0f && !reloading && !switchedWeapon)
         {
-            if (ammo > 0)
+            if (ammo > 0 || InfiniteAmmoCheat)
             {
                 Shoot();
                 holdingButton = true;
-                ammo--;
+                if (!InfiniteAmmoCheat) ammo = Mathf.Max(0, ammo - 1);
                 if (_ammoText) _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
 
                 if (shootSound is { Length: > 0 } && audioManager)
@@ -332,8 +361,11 @@ public class Weapon : MonoBehaviour
 
     private void Shoot()
     {
-        transform.localPosition += new Vector3(kickbackForce, 0f, 0f);
-        if (recoilScript) recoilScript.RecoilFire();
+        if (!NoRecoilCheat)
+        {
+            transform.localPosition += new Vector3(kickbackForce, 0f, 0f);
+            if (recoilScript) recoilScript.RecoilFire();
+        }
         if (muzzleFlash) muzzleFlash.Play();
 
         if (!_playerCamera) return;
