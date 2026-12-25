@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>
 /// Lightweight, zero-allocation scene-scoped object pool for combat VFX and enemy projectiles.
 /// Automatically cleans up when scenes unload (e.g., Respawn / Main Menu).
 /// </summary>
+[NoAutoStaticsCleanup]
 public class ObjectPoolManager : MonoBehaviour
 {
     private sealed class PooledItem : MonoBehaviour
@@ -41,7 +43,8 @@ public class ObjectPoolManager : MonoBehaviour
             if (rootParticle != null)
             {
                 defaultParticleDuration = rootParticle.main.duration + rootParticle.main.startLifetime.constantMax;
-                if (defaultParticleDuration <= 0.05f) defaultParticleDuration = 1f;
+                if (defaultParticleDuration <= 0.05f)
+                    defaultParticleDuration = 1f;
             }
             else if (allParticles != null && allParticles.Length > 0)
             {
@@ -49,7 +52,8 @@ public class ObjectPoolManager : MonoBehaviour
                 for (int i = 0; i < allParticles.Length; i++)
                 {
                     float d = allParticles[i].main.duration;
-                    if (d > maxDur) maxDur = d;
+                    if (d > maxDur)
+                        maxDur = d;
                 }
                 defaultParticleDuration = maxDur;
             }
@@ -161,7 +165,8 @@ public class ObjectPoolManager : MonoBehaviour
 
     private void ReturnInternal(PooledItem item)
     {
-        if (item == null || item.isInPool) return;
+        if (item == null || item.isInPool)
+            return;
 
         item.isInPool = true;
         item.generation++;
@@ -204,9 +209,16 @@ public class ObjectPoolManager : MonoBehaviour
     /// Spawns a pooled particle VFX prefab, replays its ParticleSystem(s), and auto-returns it after its duration.
     /// Optionally overrides burst[0] count (used for damage-scaled blood hits).
     /// </summary>
-    public static void SpawnParticle(GameObject prefab, Vector3 position, Quaternion rotation, float overrideDuration = -1f, int burstCount = -1)
+    public static void SpawnParticle(
+        GameObject prefab,
+        Vector3 position,
+        Quaternion rotation,
+        float overrideDuration = -1f,
+        int burstCount = -1
+    )
     {
-        if (prefab == null) return;
+        if (prefab == null)
+            return;
 
         var mgr = EnsureInstance();
         PooledItem item = mgr.Acquire(prefab, position, rotation);
@@ -234,21 +246,29 @@ public class ObjectPoolManager : MonoBehaviour
         }
 
         float lifetime = overrideDuration > 0f ? overrideDuration : item.defaultParticleDuration;
-        mgr.timers.Add(new ReturnTimer
-        {
-            item = item,
-            generation = item.generation,
-            returnAtTime = Time.time + lifetime
-        });
+        mgr.timers.Add(
+            new ReturnTimer
+            {
+                item = item,
+                generation = item.generation,
+                returnAtTime = Time.time + lifetime,
+            }
+        );
     }
 
     /// <summary>
     /// Spawns a pooled enemy projectile, resets Rigidbody/Trails/Particles, syncs current wave damage
     /// from the template projectile, and schedules automatic return after lifetime seconds.
     /// </summary>
-    public static Rigidbody SpawnProjectile(GameObject templatePrefab, Vector3 position, Quaternion rotation, float lifetime)
+    public static Rigidbody SpawnProjectile(
+        GameObject templatePrefab,
+        Vector3 position,
+        Quaternion rotation,
+        float lifetime
+    )
     {
-        if (templatePrefab == null) return null;
+        if (templatePrefab == null)
+            return null;
 
         var mgr = EnsureInstance();
         PooledItem item = mgr.Acquire(templatePrefab, position, rotation);
@@ -293,12 +313,14 @@ public class ObjectPoolManager : MonoBehaviour
             item.cachedProjectile.ResetForSpawn(currentDamage);
         }
 
-        mgr.timers.Add(new ReturnTimer
-        {
-            item = item,
-            generation = item.generation,
-            returnAtTime = Time.time + lifetime
-        });
+        mgr.timers.Add(
+            new ReturnTimer
+            {
+                item = item,
+                generation = item.generation,
+                returnAtTime = Time.time + lifetime,
+            }
+        );
 
         return item.cachedRigidbody;
     }
@@ -307,7 +329,8 @@ public class ObjectPoolManager : MonoBehaviour
     /// so first-wave combat has zero instantiation hitches).
     public static void Prewarm(GameObject prefab, int count)
     {
-        if (!prefab || count <= 0) return;
+        if (!prefab || count <= 0)
+            return;
 
         var mgr = EnsureInstance();
         EntityId id = prefab.GetEntityId();
@@ -322,7 +345,8 @@ public class ObjectPoolManager : MonoBehaviour
         {
             GameObject created = Instantiate(prefab, Vector3.zero, Quaternion.identity, mgr.transform);
             PooledItem item = created.GetComponent<PooledItem>();
-            if (!item) item = created.AddComponent<PooledItem>();
+            if (!item)
+                item = created.AddComponent<PooledItem>();
             item.CacheComponents(id);
             item.isInPool = true;
             created.SetActive(false);
@@ -333,7 +357,8 @@ public class ObjectPoolManager : MonoBehaviour
     /// Returns a pooled GameObject back to its pool, or destroys it if it wasn't created by the pool.
     public static void Return(GameObject obj)
     {
-        if (obj == null) return;
+        if (obj == null)
+            return;
 
         if (instance != null && obj.TryGetComponent<PooledItem>(out var item))
         {

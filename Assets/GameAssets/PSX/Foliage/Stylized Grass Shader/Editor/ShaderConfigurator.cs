@@ -11,6 +11,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Rendering;
@@ -23,6 +24,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace StylizedGrass
 {
+    [NoAutoStaticsCleanup]
     public class ShaderConfigurator
     {
         public enum Configuration

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
@@ -11,6 +12,7 @@ namespace StylizedGrass
     [RequireComponent(typeof(Renderer))]
     [AddComponentMenu("Stylized Grass/Grass Bender")]
     [HelpURL(("http://staggart.xyz/unity/stylized-grass-shader/sgs-docs/?section=using-grass-bending"))]
+    [NoAutoStaticsCleanup]
     public class GrassBender : MonoBehaviour
     {
         [Tooltip("Higher layers are always drawn over lower layers. Use this to override other benders on a lower layer.")]

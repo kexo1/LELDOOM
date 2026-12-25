@@ -1,15 +1,16 @@
 using System;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
 public enum PiwoBuffType
 {
     Rage,
-    Speed
+    Speed,
 }
 
-
+[NoAutoStaticsCleanup]
 public class PiwoBuffHUD : MonoBehaviour
 {
     private sealed class BuffSlot
@@ -42,12 +43,15 @@ public class PiwoBuffHUD : MonoBehaviour
 
     public static PiwoBuffHUD EnsureInitialized(GameObject piwoIndicatorTemplate)
     {
-        if (instance) return instance;
-        if (!piwoIndicatorTemplate) return null;
+        if (instance)
+            return instance;
+        if (!piwoIndicatorTemplate)
+            return null;
 
         Transform parent = piwoIndicatorTemplate.transform.parent;
         var host = new GameObject("[PiwoBuffHUD]");
-        if (parent) host.transform.SetParent(parent, false);
+        if (parent)
+            host.transform.SetParent(parent, false);
 
         instance = host.AddComponent<PiwoBuffHUD>();
         instance.InitializeFromTemplate(piwoIndicatorTemplate);
@@ -72,7 +76,8 @@ public class PiwoBuffHUD : MonoBehaviour
         if (template.transform.parent)
         {
             TMP_Text siblingText = template.transform.parent.GetComponentInChildren<TMP_Text>(true);
-            if (siblingText) hudFont = siblingText.font;
+            if (siblingText)
+                hudFont = siblingText.font;
         }
 
         // Reuse original PiwoIndicator as Rage slot and clone a matching Speed slot beside it
@@ -103,7 +108,12 @@ public class PiwoBuffHUD : MonoBehaviour
         badgeBg.color = new Color(0f, 0f, 0f, 0.72f);
         badgeBg.raycastTarget = false;
 
-        var textObj = new GameObject("TimerText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        var textObj = new GameObject(
+            "TimerText",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(TextMeshProUGUI)
+        );
         textObj.transform.SetParent(badgeObj.transform, false);
 
         RectTransform textRect = textObj.GetComponent<RectTransform>();
@@ -113,7 +123,8 @@ public class PiwoBuffHUD : MonoBehaviour
         textRect.offsetMax = Vector2.zero;
 
         TextMeshProUGUI tmp = textObj.GetComponent<TextMeshProUGUI>();
-        if (hudFont) tmp.font = hudFont;
+        if (hudFont)
+            tmp.font = hudFont;
         tmp.alignment = TextAlignmentOptions.Center;
         tmp.fontStyle = FontStyles.Bold;
         tmp.fontSize = 34f;
@@ -148,7 +159,8 @@ public class PiwoBuffHUD : MonoBehaviour
         {
             slot.onExpire = onExpire;
             slot.active = true;
-            if (slot.root) slot.root.SetActive(true);
+            if (slot.root)
+                slot.root.SetActive(true);
             RefreshLayout();
         }
         else if (onExpire != null && slot.onExpire == null)
@@ -161,13 +173,16 @@ public class PiwoBuffHUD : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f) return;
+        if (Time.timeScale == 0f)
+            return;
 
         float dt = Time.deltaTime;
         bool layoutChanged = false;
 
-        if (TickSlot(rageSlot, dt)) layoutChanged = true;
-        if (TickSlot(speedSlot, dt)) layoutChanged = true;
+        if (TickSlot(rageSlot, dt))
+            layoutChanged = true;
+        if (TickSlot(speedSlot, dt))
+            layoutChanged = true;
 
         if (layoutChanged)
             RefreshLayout();
@@ -175,14 +190,16 @@ public class PiwoBuffHUD : MonoBehaviour
 
     private bool TickSlot(BuffSlot slot, float dt)
     {
-        if (!slot.active) return false;
+        if (!slot.active)
+            return false;
 
         slot.remainingTime -= dt;
         if (slot.remainingTime <= 0f)
         {
             slot.active = false;
             slot.remainingTime = 0f;
-            if (slot.root) slot.root.SetActive(false);
+            if (slot.root)
+                slot.root.SetActive(false);
 
             Action expireCallback = slot.onExpire;
             slot.onExpire = null;
@@ -196,16 +213,17 @@ public class PiwoBuffHUD : MonoBehaviour
 
     private static void UpdateTimerText(BuffSlot slot)
     {
-        if (!slot.timerText) return;
+        if (!slot.timerText)
+            return;
 
         int tenths = Mathf.CeilToInt(slot.remainingTime * 10f);
-        if (tenths == slot.lastDisplayedTenths) return;
+        if (tenths == slot.lastDisplayedTenths)
+            return;
         slot.lastDisplayedTenths = tenths;
 
         float displaySeconds = tenths * 0.1f;
-        slot.timerText.text = displaySeconds >= 10f
-            ? $"{Mathf.CeilToInt(slot.remainingTime)}s"
-            : $"{displaySeconds:0.0}s";
+        slot.timerText.text =
+            displaySeconds >= 10f ? $"{Mathf.CeilToInt(slot.remainingTime)}s" : $"{displaySeconds:0.0}s";
     }
 
     private void RefreshLayout()

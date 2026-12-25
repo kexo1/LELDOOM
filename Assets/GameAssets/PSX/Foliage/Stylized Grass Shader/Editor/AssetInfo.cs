@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEngine;
@@ -9,6 +10,7 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 
 namespace StylizedGrass
 {
+    [NoAutoStaticsCleanup]
     public class AssetInfo
     {
         public const string ASSET_NAME = "Stylized Grass Shader";
@@ -144,6 +146,7 @@ namespace StylizedGrass
             return PACKAGE_ROOT_FOLDER;
         }
 
+        [NoAutoStaticsCleanup]
         public static class VersionChecking
         {
             public static void CheckUnityVersion()

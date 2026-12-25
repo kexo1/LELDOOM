@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEditorInternal;
@@ -9,6 +10,7 @@ using UnityEngine;
 namespace StylizedGrass
 {
     [CustomEditor(typeof(GrassColorMapRenderer))]
+    [NoAutoStaticsCleanup]
     public class GrassColorMapRendererInspector : Editor
     {
         GrassColorMapRenderer script;

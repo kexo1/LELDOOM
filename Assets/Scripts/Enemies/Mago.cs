@@ -57,9 +57,17 @@ public class Mago : EnemyStateManager
 
         FacePlayer();
 
-        if (alreadyAttacked) return;
+        if (alreadyAttacked)
+            return;
 
-        if (!TryGetClearProjectileShot(projectileRadius, attackRange + 1f, out Vector3 spawnPos, out Vector3 directionToPlayer))
+        if (
+            !TryGetClearProjectileShot(
+                projectileRadius,
+                attackRange + 1f,
+                out Vector3 spawnPos,
+                out Vector3 directionToPlayer
+            )
+        )
         {
             playerIsVisible = false;
             CurrentState = EnemyState.Chasing;
@@ -88,7 +96,8 @@ public class Mago : EnemyStateManager
         }
 
         alreadyAttacked = true;
-        if (audioSource && shootSound) audioSource.PlayOneShot(shootSound);
+        if (audioSource && shootSound)
+            audioSource.PlayOneShot(shootSound);
         attackCooldownTimer = timeBetweenAttacks;
     }
 }

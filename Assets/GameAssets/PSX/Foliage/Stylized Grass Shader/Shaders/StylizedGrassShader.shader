@@ -1,4 +1,4 @@
-/* Configuration: VegetationStudio */
+/* Configuration: UnityTerrain */
 
 //Stylized Grass Shader
 //Staggart Creations (http://staggart.xyz)
@@ -110,9 +110,9 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
 		//Change this to 4.5 to add support for the Hybrid Renderer. Doing so removes WebGL support!
 		#pragma target 3.5
 
-		// GPU Instancing
+		// GPU Instancing (Unity Terrain Details use DrawMeshInstanced, not DOTS Instancing)
 		#pragma multi_compile_instancing
-		//#pragma multi_compile _ DOTS_INSTANCING_ON //Disabled: DOTS/Entities not used (halves all pass variants)
+		//#pragma multi_compile _ DOTS_INSTANCING_ON
 
 		/* start CurvedWorld */
 		//#define CURVEDWORLD_BEND_TYPE_CLASSICRUNNER_X_POSITIVE
@@ -122,9 +122,9 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
 		//#include "Assets/Amazing Assets/Curved World/Shaders/Core/CurvedWorldTransform.cginc"
 		/* end CurvedWorld */
 
-		//* start VegetationStudio */
-		#include "Libraries/VS_InstancedIndirect.cginc"
-		#pragma instancing_options assumeuniformscaling renderinglayer procedural:setup
+		/* start VegetationStudio */
+//		#include "Libraries/VS_InstancedIndirect.cginc"
+//		#pragma instancing_options assumeuniformscaling renderinglayer procedural:setup
 		/* end VegetationStudio */
 
 		/* include GPUInstancer */

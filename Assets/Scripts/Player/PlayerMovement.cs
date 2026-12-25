@@ -6,22 +6,41 @@ public class PlayerMovement : MonoBehaviour
 {
     #region References
     [Header("References")]
-    [SerializeField] private Transform orientation;
-    [SerializeField] private Transform cameraHolder;
-    [SerializeField] private CapsuleCollider capsuleCollider;
+    [SerializeField]
+    private Transform orientation;
+
+    [SerializeField]
+    private Transform cameraHolder;
+
+    [SerializeField]
+    private CapsuleCollider capsuleCollider;
     public Rigidbody rigidBody;
-    [SerializeField] private TMP_Text playerSpeed;
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private AttributesManager playerHealth;
-    [SerializeField] private PlayerScript playerScript;
+
+    [SerializeField]
+    private TMP_Text playerSpeed;
+
+    [SerializeField]
+    private AudioManager audioManager;
+
+    [SerializeField]
+    private AttributesManager playerHealth;
+
+    [SerializeField]
+    private PlayerScript playerScript;
     #endregion
 
     #region Movement Settings
     [Header("Movement")]
     public float walkSpeed = 12f;
-    [SerializeField] private float maxSlideSlopeSpeed = 30f;
-    [SerializeField] private float crouchSpeed = 3f;
-    [SerializeField] private float playerPredictionTime = 1.5f;
+
+    [SerializeField]
+    private float maxSlideSlopeSpeed = 30f;
+
+    [SerializeField]
+    private float crouchSpeed = 3f;
+
+    [SerializeField]
+    private float playerPredictionTime = 1.5f;
     public float desiredMoveSpeed;
     public float speedChangeMultiplier = 1.5f;
     public float slopeIncreaseMultiplier = 2.5f;
@@ -30,13 +49,25 @@ public class PlayerMovement : MonoBehaviour
     #region Jumping & Bunny-Hop Settings
     [Header("Jumping & Bunny-Hop")]
     public float jumpForce = 10f;
-    [SerializeField] private float jumpPadMultiplier = 2.8f;
-    [SerializeField] private float jumpCooldown = 0.25f;
-    [SerializeField] private float airMultiplier = 0.7f;
-    [SerializeField] private float groundTimer = 0.2f;
-    [SerializeField] private float jumpBufferTime = 0.2f;
+
+    [SerializeField]
+    private float jumpPadMultiplier = 2.8f;
+
+    [SerializeField]
+    private float jumpCooldown = 0.25f;
+
+    [SerializeField]
+    private float airMultiplier = 0.7f;
+
+    [SerializeField]
+    private float groundTimer = 0.2f;
+
+    [SerializeField]
+    private float jumpBufferTime = 0.2f;
+
     [FormerlySerializedAs("jumpStrike")]
-    [SerializeField] private int bunnyHopStacks;
+    [SerializeField]
+    private int bunnyHopStacks;
     public int maxJumpStrikes = 4;
 
     private const float MinBunnyHopSpeedSqr = 11f * 11f;
@@ -54,10 +85,18 @@ public class PlayerMovement : MonoBehaviour
     public float slideSpeed = 15f;
     public float slideForce = 200f;
     public float slideTimer;
-    [SerializeField] private bool autoDetectCeiling = true;
-    [SerializeField] private float crouchSmooth = 20f;
-    [SerializeField] private float maxSlideTime = 0.75f;
-    [SerializeField] private float slideCooldown = 0.15f;
+
+    [SerializeField]
+    private bool autoDetectCeiling = true;
+
+    [SerializeField]
+    private float crouchSmooth = 20f;
+
+    [SerializeField]
+    private float maxSlideTime = 0.75f;
+
+    [SerializeField]
+    private float slideCooldown = 0.15f;
 
     private const float MinSlideStartSpeedSqr = 10f * 10f;
     private const float MinSlideMaintainSpeedSqr = 2f * 2f;
@@ -76,13 +115,19 @@ public class PlayerMovement : MonoBehaviour
 
     #region Ground & Slope Settings
     [Header("Ground Check")]
-    [SerializeField] private float groundDrag = 7f;
-    [SerializeField] private float playerHeight = 2f;
-    [SerializeField] private LayerMask whatIsGround;
+    [SerializeField]
+    private float groundDrag = 7f;
+
+    [SerializeField]
+    private float playerHeight = 2f;
+
+    [SerializeField]
+    private LayerMask whatIsGround;
     public bool isGrounded;
 
     [Header("Slope Handling")]
-    [SerializeField] private float maxSlopeAngle = 40f;
+    [SerializeField]
+    private float maxSlopeAngle = 40f;
     #endregion
 
     #region Runtime State & Enemy Data
@@ -124,7 +169,7 @@ public class PlayerMovement : MonoBehaviour
         walking,
         air,
         underCeiling,
-        sliding
+        sliding,
     }
     #endregion
 
@@ -139,7 +184,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f) return;
+        if (Time.timeScale == 0f)
+            return;
 
         float dt = Time.deltaTime;
 
@@ -162,7 +208,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (Time.timeScale == 0f || noclip) return;
+        if (Time.timeScale == 0f || noclip)
+            return;
 
         if (sliding)
             UpdateSlidePhysics(Time.fixedDeltaTime);
@@ -198,12 +245,15 @@ public class PlayerMovement : MonoBehaviour
         var kb = UnityEngine.InputSystem.Keyboard.current;
         if (kb != null)
         {
-            if (kb.spaceKey.isPressed) vertical += 1f;
-            if (kb.leftCtrlKey.isPressed || kb.cKey.isPressed) vertical -= 1f;
+            if (kb.spaceKey.isPressed)
+                vertical += 1f;
+            if (kb.leftCtrlKey.isPressed || kb.cKey.isPressed)
+                vertical -= 1f;
         }
 
         Vector3 dir = forward * move.y + right * move.x + Vector3.up * vertical;
-        if (dir.sqrMagnitude > 1f) dir.Normalize();
+        if (dir.sqrMagnitude > 1f)
+            dir.Normalize();
 
         float boost = (kb != null && kb.leftShiftKey.isPressed) ? 2.5f : 1.5f;
         transform.position += dir * (walkSpeed * boost * dt);
@@ -259,7 +309,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void TryExecuteJump()
     {
-        if (jumpBufferCounter <= 0f || coyoteTimeCounter <= 0f) return;
+        if (jumpBufferCounter <= 0f || coyoteTimeCounter <= 0f)
+            return;
 
         if (sliding)
             StopSlide();
@@ -304,7 +355,12 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateSlideInput()
     {
-        if (GameInput.SlidePressed && !sliding && slideCooldownTimer <= 0f && rigidBody.linearVelocity.sqrMagnitude > MinSlideStartSpeedSqr)
+        if (
+            GameInput.SlidePressed
+            && !sliding
+            && slideCooldownTimer <= 0f
+            && rigidBody.linearVelocity.sqrMagnitude > MinSlideStartSpeedSqr
+        )
             StartSlide();
 
         if (GameInput.SlideReleased && sliding)
@@ -389,10 +445,12 @@ public class PlayerMovement : MonoBehaviour
 
     private bool IsSlidingDownhill()
     {
-        if (!isOnSlope || slopeAngle < MinDownhillSlopeAngle) return false;
+        if (!isOnSlope || slopeAngle < MinDownhillSlopeAngle)
+            return false;
 
         Vector3 vel = rigidBody.linearVelocity;
-        if (vel.y >= MinDownhillVelocityY) return false;
+        if (vel.y >= MinDownhillVelocityY)
+            return false;
 
         Vector3 downhillDir = Vector3.ProjectOnPlane(Vector3.down, slopeNormal).normalized;
         return Vector3.Dot(vel.normalized, downhillDir) > MinDownhillAlignment;
@@ -453,7 +511,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateSpeedLerp(float dt)
     {
-        if (!isLerpingSpeed) return;
+        if (!isLerpingSpeed)
+            return;
 
         float rate = speedChangeMultiplier;
         if (isOnSlope)
@@ -488,9 +547,10 @@ public class PlayerMovement : MonoBehaviour
             if (IsSlidingDownhill())
             {
                 Vector3 downhillDir = Vector3.ProjectOnPlane(Vector3.down, slopeNormal).normalized;
-                Vector3 slideDir = flatDir != Vector3.zero
-                    ? (GetSlopeMoveDirection(flatDir) * 0.4f + downhillDir * 0.6f).normalized
-                    : downhillDir;
+                Vector3 slideDir =
+                    flatDir != Vector3.zero
+                        ? (GetSlopeMoveDirection(flatDir) * 0.4f + downhillDir * 0.6f).normalized
+                        : downhillDir;
                 rigidBody.AddForce(slideDir * slideForce, ForceMode.Force);
             }
             else if (isGrounded && slideTimer > 0f)
@@ -568,7 +628,8 @@ public class PlayerMovement : MonoBehaviour
 
     public void StopSlide()
     {
-        if (!sliding) return;
+        if (!sliding)
+            return;
 
         sliding = false;
         slideCooldownTimer = slideCooldown;
@@ -619,7 +680,8 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
-        if (!isGrounded && !underCeiling) return;
+        if (!isGrounded && !underCeiling)
+            return;
 
         float damp = 1f - Mathf.Exp(-crouchSmooth * dt);
         capsuleCollider.height = Mathf.Lerp(capsuleCollider.height, heightTarget, damp);
@@ -648,7 +710,8 @@ public class PlayerMovement : MonoBehaviour
             out _,
             castDistance,
             ceilingLayerMask,
-            QueryTriggerInteraction.Ignore);
+            QueryTriggerInteraction.Ignore
+        );
     }
 
     private void ForceResetWalkSpeed()
@@ -682,16 +745,18 @@ public class PlayerMovement : MonoBehaviour
             walkSpeed,
             audioManager,
             playerHealth,
-            playerScript);
+            playerScript
+        );
 
         Rigidbody propRb = other.rigidbody;
         if (propRb && !propRb.isKinematic && !other.gameObject.CompareTag("Enemy"))
         {
             Vector3 pushDir = other.transform.position - transform.position;
             pushDir.y = 0f;
-            pushDir = pushDir.sqrMagnitude > 0.0001f
-                ? pushDir.normalized
-                : (orientation ? orientation.forward : transform.forward);
+            pushDir =
+                pushDir.sqrMagnitude > 0.0001f
+                    ? pushDir.normalized
+                    : (orientation ? orientation.forward : transform.forward);
 
             float massScale = Mathf.Clamp(1.0f / Mathf.Max(0.45f, propRb.mass), 0.12f, 1.15f);
             float kickSpeed = Mathf.Clamp(rigidBody.linearVelocity.magnitude * 0.25f, 0.7f, 3.0f) * massScale;
@@ -703,7 +768,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void UpdateSpeedHUD()
     {
-        if (!playerSpeed || !playerSpeed.gameObject.activeInHierarchy) return;
+        if (!playerSpeed || !playerSpeed.gameObject.activeInHierarchy)
+            return;
 
         int speedTenths = Mathf.RoundToInt(rigidBody.linearVelocity.magnitude * 10f);
         if (speedTenths != lastDisplayedSpeedTenths)

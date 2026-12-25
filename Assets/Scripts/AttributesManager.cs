@@ -24,7 +24,8 @@ public class AttributesManager : MonoBehaviour
         if (!target || !target.TryGetComponent<AttributesManager>(out var atm))
             return;
 
-        if (atm.invincibility) return;
+        if (atm.invincibility)
+            return;
 
         bool isEnemy = target.name == "EnemyObject";
         EnemyStateManager enemy = isEnemy ? target.GetComponentInParent<EnemyStateManager>() : null;
@@ -36,11 +37,15 @@ public class AttributesManager : MonoBehaviour
 
         if (target.name == "PlayerObject")
         {
-            if (!playerUI) playerUI = SceneCache.PlayerUI;
-            if (playerUI) playerUI.Health_Update(atm.health);
+            if (!playerUI)
+                playerUI = SceneCache.PlayerUI;
+            if (playerUI)
+                playerUI.Health_Update(atm.health);
 
-            if (!audioManager) audioManager = SceneCache.AudioManager;
-            if (audioManager) audioManager.PlaySFX(audioManager.playerHit);
+            if (!audioManager)
+                audioManager = SceneCache.AudioManager;
+            if (audioManager)
+                audioManager.PlaySFX(audioManager.playerHit);
         }
 
         if (atm.health <= 0 && enemy)
@@ -50,7 +55,9 @@ public class AttributesManager : MonoBehaviour
     public void AddHP(int hp)
     {
         health = hp;
-        if (!playerUI) playerUI = SceneCache.PlayerUI;
-        if (playerUI) playerUI.Health_Update(health);
+        if (!playerUI)
+            playerUI = SceneCache.PlayerUI;
+        if (playerUI)
+            playerUI.Health_Update(health);
     }
 }

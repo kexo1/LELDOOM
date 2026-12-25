@@ -40,7 +40,9 @@ public static class LogoBuildModeMenu
             list.Add(DefineSymbol);
 
         PlayerSettings.SetScriptingDefineSymbols(target, list.ToArray());
-        Debug.Log($"[LELDOOM] Logo Mode set to: {(enabling ? "NEW LOGO (local build)" : "ORIGINAL LOGO (itch.io/public build)")}");
+        Debug.Log(
+            $"[LELDOOM] Logo Mode set to: {(enabling ? "NEW LOGO (local build)" : "ORIGINAL LOGO (itch.io/public build)")}"
+        );
     }
 
     [MenuItem(ToggleMenuPath, true)]
@@ -59,8 +61,10 @@ public class LogoBuildSceneProcessor : IProcessSceneWithReport
 
     public void OnProcessScene(Scene scene, BuildReport report)
     {
-        if (report == null) return; // Skip Play Mode; MainMenu.Awake handles Editor Play Mode
-        if (scene.name != "Main Menu") return;
+        if (report == null)
+            return; // Skip Play Mode; MainMenu.Awake handles Editor Play Mode
+        if (scene.name != "Main Menu")
+            return;
 
         bool useNew = LogoBuildModeMenu.IsNewLogoEnabled();
         string clipPath = useNew ? LogoBuildModeMenu.NewLogoPath : LogoBuildModeMenu.OriginalLogoPath;

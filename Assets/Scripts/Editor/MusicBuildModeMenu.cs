@@ -41,7 +41,9 @@ public static class MusicBuildModeMenu
             list.Add(DefineSymbol);
 
         PlayerSettings.SetScriptingDefineSymbols(target, list.ToArray());
-        Debug.Log($"[LELDOOM] Music Mode set to: {(enabling ? "LICENSED (local build)" : "UNLICENSED (public/GitHub build)")}");
+        Debug.Log(
+            $"[LELDOOM] Music Mode set to: {(enabling ? "LICENSED (local build)" : "UNLICENSED (public/GitHub build)")}"
+        );
     }
 
     [MenuItem(ToggleMenuPath, true)]
@@ -82,7 +84,8 @@ public class MusicBuildSceneProcessor : IProcessSceneWithReport
 
     public void OnProcessScene(Scene scene, BuildReport report)
     {
-        if (report == null) return; // Skip Play Mode; AudioManager.Awake handles Editor Play Mode
+        if (report == null)
+            return; // Skip Play Mode; AudioManager.Awake handles Editor Play Mode
 
         bool useLicensed = MusicBuildModeMenu.IsLicensedEnabled();
         MusicPack pack = useLicensed
@@ -91,7 +94,9 @@ public class MusicBuildSceneProcessor : IProcessSceneWithReport
 
         if (useLicensed && pack == null)
         {
-            Debug.LogWarning($"[LELDOOM] USE_LICENSED_MUSIC is enabled, but {MusicBuildModeMenu.LicensedPackPath} was not found. Falling back to unlicensed tracks.");
+            Debug.LogWarning(
+                $"[LELDOOM] USE_LICENSED_MUSIC is enabled, but {MusicBuildModeMenu.LicensedPackPath} was not found. Falling back to unlicensed tracks."
+            );
         }
 
         foreach (var root in scene.GetRootGameObjects())

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>
@@ -7,6 +8,7 @@ using UnityEngine;
 /// 0 raycasts, 0 colliders, 0 per-frame CPU work during gameplay, and rain stays visible outside windows!
 /// </summary>
 [ExecuteAlways]
+[NoAutoStaticsCleanup]
 public class RainExclusionZone : MonoBehaviour
 {
     public const int MaxZones = 24;
@@ -20,7 +22,9 @@ public class RainExclusionZone : MonoBehaviour
     [Tooltip("Uncheck ONLY if this exclusion box moves dynamically during gameplay (e.g. a moving vehicle).")]
     public bool staticDuringGameplay = true;
 
-    [Tooltip("If you attach this component to a regular Unity Cube for easy placement, automatically hides its MeshRenderer & Collider in Play Mode.")]
+    [Tooltip(
+        "If you attach this component to a regular Unity Cube for easy placement, automatically hides its MeshRenderer & Collider in Play Mode."
+    )]
     public bool autoHideRendererAndColliderInPlayMode = true;
 
     [Tooltip("Show subtle cyan outline in Scene View even when not selected.")]
@@ -94,10 +98,7 @@ public class RainExclusionZone : MonoBehaviour
 
     public Matrix4x4 ComputeWorldToUnitBoxMatrix()
     {
-        Vector3 safeSize = new(
-            Mathf.Max(0.05f, size.x),
-            Mathf.Max(0.05f, size.y),
-            Mathf.Max(0.05f, size.z));
+        Vector3 safeSize = new(Mathf.Max(0.05f, size.x), Mathf.Max(0.05f, size.y), Mathf.Max(0.05f, size.z));
 
         // Unit box in local space is [-0.5 .. +0.5] on each axis
         Matrix4x4 localBoxToTransform = Matrix4x4.TRS(center, Quaternion.identity, safeSize);
@@ -119,11 +120,14 @@ public class RainExclusionZone : MonoBehaviour
         for (int i = 0; i < ActiveZones.Count && count < MaxZones; i++)
         {
             RainExclusionZone z = ActiveZones[i];
-            if (!z || !z.isActiveAndEnabled) continue;
+            if (!z || !z.isActiveAndEnabled)
+                continue;
 
             // Guard against any previously saved oversized "RainZone_Trailer" (Trailer is the whole map container)
-            if (z.gameObject.name == "RainZone_Trailer" &&
-                (z.size.x > MaxAutoFitDimension || z.size.z > MaxAutoFitDimension))
+            if (
+                z.gameObject.name == "RainZone_Trailer"
+                && (z.size.x > MaxAutoFitDimension || z.size.z > MaxAutoFitDimension)
+            )
                 continue;
 
             MatrixBuffer[count++] = z.ComputeWorldToUnitBoxMatrix();
@@ -156,8 +160,10 @@ public class RainExclusionZone : MonoBehaviour
             for (int i = container.transform.childCount - 1; i >= 0; i--)
             {
                 GameObject child = container.transform.GetChild(i).gameObject;
-                if (Application.isPlaying) Destroy(child);
-                else DestroyImmediate(child);
+                if (Application.isPlaying)
+                    Destroy(child);
+                else
+                    DestroyImmediate(child);
             }
         }
 
@@ -166,11 +172,41 @@ public class RainExclusionZone : MonoBehaviour
         // dragging in outdoor yard props like cars/lights/jump pads).
         // Slight horizontal inset (-0.08m) keeps outdoor rain visible right outside windows, while +0.25m vertical
         // roof padding stops angled wind-blown rain streaks from poking through ceilings/cabin roofs.
-        EnsureFittedZone(container.transform, "House1", "RainZone_House1", new Vector3(-0.08f, 0.25f, -0.08f), forceRebuild);
-        EnsureFittedZone(container.transform, "House2", "RainZone_House2", new Vector3(-0.08f, 0.25f, -0.08f), forceRebuild);
-        EnsureFittedZone(container.transform, "Metal_Tower_Cabin", "RainZone_MetalTowerCabin", new Vector3(-0.06f, 0.35f, -0.06f), forceRebuild);
-        EnsureFittedZone(container.transform, "Tunnel", "RainZone_Tunnel", new Vector3(-0.10f, 0.15f, -0.10f), forceRebuild);
-        EnsureFittedZone(container.transform, "Trailer/Home_01", "RainZone_TrailerHome", new Vector3(-0.08f, 0.25f, -0.08f), forceRebuild);
+        EnsureFittedZone(
+            container.transform,
+            "House1",
+            "RainZone_House1",
+            new Vector3(-0.08f, 0.25f, -0.08f),
+            forceRebuild
+        );
+        EnsureFittedZone(
+            container.transform,
+            "House2",
+            "RainZone_House2",
+            new Vector3(-0.08f, 0.25f, -0.08f),
+            forceRebuild
+        );
+        EnsureFittedZone(
+            container.transform,
+            "Metal_Tower_Cabin",
+            "RainZone_MetalTowerCabin",
+            new Vector3(-0.06f, 0.35f, -0.06f),
+            forceRebuild
+        );
+        EnsureFittedZone(
+            container.transform,
+            "Tunnel",
+            "RainZone_Tunnel",
+            new Vector3(-0.10f, 0.15f, -0.10f),
+            forceRebuild
+        );
+        EnsureFittedZone(
+            container.transform,
+            "Trailer/Home_01",
+            "RainZone_TrailerHome",
+            new Vector3(-0.08f, 0.25f, -0.08f),
+            forceRebuild
+        );
 
         MarkDirtyAndUpload();
         return container;
@@ -183,15 +219,21 @@ public class RainExclusionZone : MonoBehaviour
         string targetObjectName,
         string zoneName,
         Vector3 sizePadding,
-        bool forceRebuild)
+        bool forceRebuild
+    )
     {
         Transform existingChild = parent.Find(zoneName);
         if (!forceRebuild && existingChild && existingChild.TryGetComponent(out RainExclusionZone existingZone))
         {
             // Keep user-adjusted or already-valid zone untouched
             Vector3 effSize = Vector3.Scale(existingZone.size, existingChild.lossyScale);
-            if (Mathf.Abs(effSize.x) > 0.25f && Mathf.Abs(effSize.y) > 0.25f && Mathf.Abs(effSize.z) > 0.25f &&
-                Mathf.Abs(effSize.x) <= MaxAutoFitDimension && Mathf.Abs(effSize.z) <= MaxAutoFitDimension)
+            if (
+                Mathf.Abs(effSize.x) > 0.25f
+                && Mathf.Abs(effSize.y) > 0.25f
+                && Mathf.Abs(effSize.z) > 0.25f
+                && Mathf.Abs(effSize.x) <= MaxAutoFitDimension
+                && Mathf.Abs(effSize.z) <= MaxAutoFitDimension
+            )
                 return existingZone;
         }
 
@@ -203,10 +245,12 @@ public class RainExclusionZone : MonoBehaviour
         string targetObjectName,
         string zoneName,
         Vector3 sizePadding,
-        bool includeChildren)
+        bool includeChildren
+    )
     {
         GameObject target = GameObject.Find(targetObjectName);
-        if (!target || !target.activeInHierarchy) return null;
+        if (!target || !target.activeInHierarchy)
+            return null;
 
         // If root (e.g. House1 / House2) is a container that also holds outdoor yard props (Car, etc.),
         // prefer its direct child shell mesh of the same name if root has no MeshRenderer itself.
@@ -220,7 +264,14 @@ public class RainExclusionZone : MonoBehaviour
             }
         }
 
-        if (!TryComputeOrientedLocalBounds(target.transform, includeChildren, out Vector3 localCenter, out Vector3 localSize))
+        if (
+            !TryComputeOrientedLocalBounds(
+                target.transform,
+                includeChildren,
+                out Vector3 localCenter,
+                out Vector3 localSize
+            )
+        )
             return null;
 
         // Align rotation with the building's world rotation; put exact meter size into localScale with size=(1,1,1)
@@ -229,7 +280,8 @@ public class RainExclusionZone : MonoBehaviour
         Vector3 worldSize = new(
             Mathf.Max(0.5f, Mathf.Abs(localSize.x * lossy.x) + sizePadding.x),
             Mathf.Max(0.5f, Mathf.Abs(localSize.y * lossy.y) + sizePadding.y),
-            Mathf.Max(0.5f, Mathf.Abs(localSize.z * lossy.z) + sizePadding.z));
+            Mathf.Max(0.5f, Mathf.Abs(localSize.z * lossy.z) + sizePadding.z)
+        );
 
         // Safety guard BEFORE creating/reusing any GameObject so failed targets never leave empty shells!
         if (worldSize.x > MaxAutoFitDimension || worldSize.y > MaxAutoFitDimension || worldSize.z > MaxAutoFitDimension)
@@ -255,7 +307,8 @@ public class RainExclusionZone : MonoBehaviour
         Transform root,
         bool includeChildren,
         out Vector3 localCenter,
-        out Vector3 localSize)
+        out Vector3 localSize
+    )
     {
         localCenter = Vector3.zero;
         localSize = Vector3.zero;
@@ -265,9 +318,11 @@ public class RainExclusionZone : MonoBehaviour
             // IMPORTANT: In Play Mode, Static Batching replaces MeshFilter.sharedMesh with
             // "Combined Mesh (root: scene)" spanning the entire map! Always skip combined meshes
             // and fall back to MeshCollider.sharedMesh or MeshRenderer.localBounds (never combined!).
-            if (root.TryGetComponent(out MeshFilter mf) &&
-                mf.sharedMesh &&
-                !mf.sharedMesh.name.StartsWith("Combined Mesh"))
+            if (
+                root.TryGetComponent(out MeshFilter mf)
+                && mf.sharedMesh
+                && !mf.sharedMesh.name.StartsWith("Combined Mesh")
+            )
             {
                 Bounds b = mf.sharedMesh.bounds;
                 localCenter = b.center;
@@ -311,8 +366,10 @@ public class RainExclusionZone : MonoBehaviour
         for (int i = 0; i < filters.Length; i++)
         {
             MeshFilter f = filters[i];
-            if (!f) continue;
-            if (f.TryGetComponent(out MeshRenderer mr) && !mr.enabled) continue;
+            if (!f)
+                continue;
+            if (f.TryGetComponent(out MeshRenderer mr) && !mr.enabled)
+                continue;
 
             Bounds mb;
             if (f.sharedMesh && !f.sharedMesh.name.StartsWith("Combined Mesh"))
@@ -345,7 +402,8 @@ public class RainExclusionZone : MonoBehaviour
             }
         }
 
-        if (!any) return false;
+        if (!any)
+            return false;
 
         localCenter = (min + max) * 0.5f;
         localSize = max - min;
@@ -354,7 +412,8 @@ public class RainExclusionZone : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        if (!showWireframeWhenUnselected) return;
+        if (!showWireframeWhenUnselected)
+            return;
         Gizmos.matrix = transform.localToWorldMatrix;
         Gizmos.color = new Color(0.15f, 0.88f, 1.0f, 0.35f);
         Gizmos.DrawWireCube(center, size);

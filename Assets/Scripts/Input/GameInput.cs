@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -8,6 +9,7 @@ using UnityEngine.SceneManagement;
 /// Thin runtime accessor over Assets/Resources/InputSystem_Actions.inputactions.
 /// Edit bindings visually in Unity's Input Actions Editor (Assets/Resources/InputSystem_Actions.inputactions).
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class GameInput
 {
     private const float LegacyMouseAxisScale = 0.1f; // Matches legacy Mouse X/Y sensitivity (0.1)
@@ -46,7 +48,8 @@ public static class GameInput
 
     private static void EnsureLoaded()
     {
-        if (playerMap != null) return;
+        if (playerMap != null)
+            return;
 
         asset = Resources.Load<InputActionAsset>("InputSystem_Actions");
         if (!asset)
@@ -84,7 +87,8 @@ public static class GameInput
     private static void EnsureUIInputModule()
     {
         EventSystem es = EventSystem.current ? EventSystem.current : Object.FindAnyObjectByType<EventSystem>();
-        if (!es) return;
+        if (!es)
+            return;
 
         if (es.TryGetComponent<StandaloneInputModule>(out var legacy))
             Object.Destroy(legacy);
@@ -102,26 +106,111 @@ public static class GameInput
         }
     }
 
-    public static Vector2 Move { get { EnsureLoaded(); return moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero; } }
-    public static Vector2 LookDelta { get { EnsureLoaded(); return lookAction != null ? lookAction.ReadValue<Vector2>() * LegacyMouseAxisScale : Vector2.zero; } }
-    public static bool FirePressed { get { EnsureLoaded(); return fireAction != null && fireAction.WasPressedThisFrame(); } }
-    public static bool FireHeld { get { EnsureLoaded(); return fireAction != null && fireAction.IsPressed(); } }
-    public static bool ScopeHeld { get { EnsureLoaded(); return scopeAction != null && scopeAction.IsPressed(); } }
-    public static bool ReloadReleased { get { EnsureLoaded(); return reloadAction != null && reloadAction.WasReleasedThisFrame(); } }
-    public static bool JumpPressed { get { EnsureLoaded(); return jumpAction != null && jumpAction.WasPressedThisFrame(); } }
-    public static bool SlidePressed { get { EnsureLoaded(); return slideAction != null && slideAction.WasPressedThisFrame(); } }
-    public static bool SlideReleased { get { EnsureLoaded(); return slideAction != null && slideAction.WasReleasedThisFrame(); } }
-    public static bool InteractPressed { get { EnsureLoaded(); return interactAction != null && interactAction.WasPressedThisFrame(); } }
-    public static bool PausePressed { get { EnsureLoaded(); return pauseAction != null && pauseAction.WasPressedThisFrame(); } }
+    public static Vector2 Move
+    {
+        get
+        {
+            EnsureLoaded();
+            return moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
+        }
+    }
+    public static Vector2 LookDelta
+    {
+        get
+        {
+            EnsureLoaded();
+            return lookAction != null ? lookAction.ReadValue<Vector2>() * LegacyMouseAxisScale : Vector2.zero;
+        }
+    }
+    public static bool FirePressed
+    {
+        get
+        {
+            EnsureLoaded();
+            return fireAction != null && fireAction.WasPressedThisFrame();
+        }
+    }
+    public static bool FireHeld
+    {
+        get
+        {
+            EnsureLoaded();
+            return fireAction != null && fireAction.IsPressed();
+        }
+    }
+    public static bool ScopeHeld
+    {
+        get
+        {
+            EnsureLoaded();
+            return scopeAction != null && scopeAction.IsPressed();
+        }
+    }
+    public static bool ReloadReleased
+    {
+        get
+        {
+            EnsureLoaded();
+            return reloadAction != null && reloadAction.WasReleasedThisFrame();
+        }
+    }
+    public static bool JumpPressed
+    {
+        get
+        {
+            EnsureLoaded();
+            return jumpAction != null && jumpAction.WasPressedThisFrame();
+        }
+    }
+    public static bool SlidePressed
+    {
+        get
+        {
+            EnsureLoaded();
+            return slideAction != null && slideAction.WasPressedThisFrame();
+        }
+    }
+    public static bool SlideReleased
+    {
+        get
+        {
+            EnsureLoaded();
+            return slideAction != null && slideAction.WasReleasedThisFrame();
+        }
+    }
+    public static bool InteractPressed
+    {
+        get
+        {
+            EnsureLoaded();
+            return interactAction != null && interactAction.WasPressedThisFrame();
+        }
+    }
+    public static bool PausePressed
+    {
+        get
+        {
+            EnsureLoaded();
+            return pauseAction != null && pauseAction.WasPressedThisFrame();
+        }
+    }
     public static bool ToggleConsolePressed => Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame;
     public static bool ToggleHudPressed => Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame;
-    public static float WeaponScroll { get { EnsureLoaded(); return scrollAction != null ? scrollAction.ReadValue<float>() : 0f; } }
+    public static float WeaponScroll
+    {
+        get
+        {
+            EnsureLoaded();
+            return scrollAction != null ? scrollAction.ReadValue<float>() : 0f;
+        }
+    }
     public static Vector2 PointerPosition => Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
 
     public static bool WasWeaponSlotPressed(int index)
     {
         EnsureLoaded();
-        if (weaponSlotActions == null || index < 0 || index >= weaponSlotActions.Length) return false;
+        if (weaponSlotActions == null || index < 0 || index >= weaponSlotActions.Length)
+            return false;
         InputAction action = weaponSlotActions[index];
         return action != null && action.WasPressedThisFrame();
     }

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -15,9 +16,11 @@ using UnityEngine.Rendering;
 ///    active URP assets, and TerrainData to discover the exact set of shaders actually used.
 /// 2. Automatically strips 100% of variants for unreferenced shaders and unused render passes
 ///    (GBuffer/Deferred, Meta, Universal2D, SceneSelection/Picking).
-/// 3. Strips dead URP keywords (DOTS/BRG, unused fog modes, decals/DBuffer, light layers/cookies,
+/// 3. Strips dead URP keywords (unused fog modes, decals/DBuffer, light layers/cookies,
 ///    additional light shadows, screen-space shadows, unused soft shadow tiers, debug display).
+///    Preserves DOTS_INSTANCING_ON for Unity 6.7 GPU Resident Drawer & GPU Occlusion Culling.
 /// </summary>
+[NoAutoStaticsCleanup]
 public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreprocessShaders, IPostprocessBuildWithReport
 {
     public int callbackOrder => 100;
@@ -41,7 +44,7 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
         "UI/",
         "Sprites/",
         "TextMeshPro/",
-        "LELDOOM/"
+        "LELDOOM/",
     };
 
     // Never strip keywords from tiny internal blit/post/video/UI shaders so URP 17 RenderGraph always works
@@ -54,7 +57,7 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
         "Legacy Shaders/Particles/",
         "UI/",
         "Sprites/",
-        "TextMeshPro/"
+        "TextMeshPro/",
     };
 
     private static readonly HashSet<string> StrippedPassNames = new(StringComparer.OrdinalIgnoreCase)
@@ -64,12 +67,11 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
         "Meta",
         "Universal2D",
         "SceneSelectionPass",
-        "ScenePickingPass"
+        "ScenePickingPass",
     };
 
     private static readonly string[] StrippedKeywordNames =
     {
-        "DOTS_INSTANCING_ON",
         "DYNAMICLIGHTMAP_ON",
         "FOG_LINEAR",
         "FOG_EXP",
@@ -87,7 +89,7 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
         "_REFLECTION_PROBE_BOX_PROJECTION",
         "_GBUFFER_NORMALS_OCT",
         "DEBUG_DISPLAY",
-        "SCREEN_COORD_OVERRIDE"
+        "SCREEN_COORD_OVERRIDE",
     };
 
     public void OnPreprocessBuild(BuildReport report)
@@ -101,7 +103,8 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
 
     public void OnProcessShader(Shader shader, ShaderSnippetData snippet, IList<ShaderCompilerData> data)
     {
-        if (data == null || data.Count == 0 || !shader) return;
+        if (data == null || data.Count == 0 || !shader)
+            return;
 
         int initialCount = data.Count;
 
@@ -153,13 +156,16 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
 
     public void OnPostprocessBuild(BuildReport report)
     {
-        Debug.Log($"[ShaderBuildStripper] Build shader summary: kept {keptVariantCount} variants, stripped {strippedVariantCount} variants ({strippedShaderCount} unused shader passes dropped).");
+        Debug.Log(
+            $"[ShaderBuildStripper] Build shader summary: kept {keptVariantCount} variants, stripped {strippedVariantCount} variants ({strippedShaderCount} unused shader passes dropped)."
+        );
         usedShaderNames = null;
     }
 
     private static bool ShouldSkipKeywordStripping(string shaderName)
     {
-        if (string.IsNullOrEmpty(shaderName)) return true;
+        if (string.IsNullOrEmpty(shaderName))
+            return true;
         for (int i = 0; i < SkipKeywordStrippingPrefixes.Length; i++)
         {
             if (shaderName.StartsWith(SkipKeywordStrippingPrefixes[i], StringComparison.Ordinal))
@@ -170,8 +176,10 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
 
     private static bool IsShaderAllowed(string shaderName)
     {
-        if (string.IsNullOrEmpty(shaderName)) return false;
-        if (usedShaderNames.Contains(shaderName)) return true;
+        if (string.IsNullOrEmpty(shaderName))
+            return false;
+        if (usedShaderNames.Contains(shaderName))
+            return true;
 
         for (int i = 0; i < AlwaysKeepShaderPrefixes.Length; i++)
         {
@@ -208,7 +216,8 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
         if (GraphicsSettings.defaultRenderPipeline)
         {
             string rpPath = AssetDatabase.GetAssetPath(GraphicsSettings.defaultRenderPipeline);
-            if (!string.IsNullOrEmpty(rpPath)) roots.Add(rpPath);
+            if (!string.IsNullOrEmpty(rpPath))
+                roots.Add(rpPath);
         }
 
         for (int q = 0; q < QualitySettings.count; q++)
@@ -217,7 +226,8 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
             if (qrp)
             {
                 string p = AssetDatabase.GetAssetPath(qrp);
-                if (!string.IsNullOrEmpty(p)) roots.Add(p);
+                if (!string.IsNullOrEmpty(p))
+                    roots.Add(p);
             }
         }
 
@@ -229,13 +239,17 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
             if (dep.EndsWith(".mat", StringComparison.OrdinalIgnoreCase))
             {
                 Material mat = AssetDatabase.LoadAssetAtPath<Material>(dep);
-                if (mat && mat.shader) result.Add(mat.shader.name);
+                if (mat && mat.shader)
+                    result.Add(mat.shader.name);
             }
-            else if (dep.EndsWith(".shader", StringComparison.OrdinalIgnoreCase) ||
-                     dep.EndsWith(".shadergraph", StringComparison.OrdinalIgnoreCase))
+            else if (
+                dep.EndsWith(".shader", StringComparison.OrdinalIgnoreCase)
+                || dep.EndsWith(".shadergraph", StringComparison.OrdinalIgnoreCase)
+            )
             {
                 Shader sh = AssetDatabase.LoadAssetAtPath<Shader>(dep);
-                if (sh) result.Add(sh.name);
+                if (sh)
+                    result.Add(sh.name);
             }
             else if (dep.EndsWith(".asset", StringComparison.OrdinalIgnoreCase))
             {
@@ -255,12 +269,14 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
 
     private static void CollectPrefabShaders(GameObject prefab, HashSet<string> result)
     {
-        if (!prefab) return;
+        if (!prefab)
+            return;
         foreach (Renderer r in prefab.GetComponentsInChildren<Renderer>(true))
         {
             foreach (Material m in r.sharedMaterials)
             {
-                if (m && m.shader) result.Add(m.shader.name);
+                if (m && m.shader)
+                    result.Add(m.shader.name);
             }
         }
         foreach (BillboardRenderer br in prefab.GetComponentsInChildren<BillboardRenderer>(true))
@@ -284,8 +300,13 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
                 unused.Add($"{sh.name} ({path})");
         }
 
-        Debug.Log($"[ShaderBuildStripper] Active build shaders ({active.Count}):\n  - " + string.Join("\n  - ", active));
-        Debug.Log($"[ShaderBuildStripper] Unused shaders in Assets/ that will be auto-stripped during builds ({unused.Count}):\n  - " + string.Join("\n  - ", unused));
+        Debug.Log(
+            $"[ShaderBuildStripper] Active build shaders ({active.Count}):\n  - " + string.Join("\n  - ", active)
+        );
+        Debug.Log(
+            $"[ShaderBuildStripper] Unused shaders in Assets/ that will be auto-stripped during builds ({unused.Count}):\n  - "
+                + string.Join("\n  - ", unused)
+        );
     }
 }
 #endif

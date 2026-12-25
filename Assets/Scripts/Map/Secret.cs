@@ -2,8 +2,11 @@ using UnityEngine;
 
 public class Secret : MonoBehaviour
 {
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private AudioClip sfx;
+    [SerializeField]
+    private AudioManager audioManager;
+
+    [SerializeField]
+    private AudioClip sfx;
     private bool played;
 
     public void RunSecret()
@@ -13,7 +16,7 @@ public class Secret : MonoBehaviour
             played = true;
             if (audioManager && sfx)
                 audioManager.PlaySFX(sfx);
-        }  
+        }
     }
 
     public void ResetSecret()

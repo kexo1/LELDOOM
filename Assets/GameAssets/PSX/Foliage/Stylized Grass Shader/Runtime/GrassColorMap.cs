@@ -1,9 +1,11 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace StylizedGrass
 {
+    [NoAutoStaticsCleanup]
     public class GrassColorMap : ScriptableObject
     {
         public int resolution = 1024;

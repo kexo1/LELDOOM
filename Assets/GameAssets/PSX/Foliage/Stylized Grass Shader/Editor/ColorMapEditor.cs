@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -11,6 +12,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace StylizedGrass
 {
+    [NoAutoStaticsCleanup]
     public class ColorMapEditor : Editor
     {
         private const float CLIP_PADDING = 3f;
@@ -177,7 +179,7 @@ namespace StylizedGrass
             if (colorMap.texture != null) colorMap.texture.name = EditorSceneManager.GetActiveScene().name + "_GrassColormap";
 #else
             colorMap.name = EditorSceneManager.GetActiveScene().name + "_GrassColormap";
-            if (colorMap.texture != null) colorMap.texture.name = "GrassColorMap_" + colorMap.GetInstanceID();
+            if (colorMap.texture != null) colorMap.texture.name = "GrassColorMap_" + colorMap.GetEntityId();
 #endif
         }
 

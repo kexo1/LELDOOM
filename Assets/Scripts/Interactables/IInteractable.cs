@@ -1,4 +1,5 @@
-public interface IInteractable {
+public interface IInteractable
+{
     void Interact();
     string GetDescription();
 }

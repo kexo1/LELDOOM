@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -6,13 +7,14 @@ using UnityEngine.SceneManagement;
 /// Global weapon upgrade progression shared across all owned and newly unlocked weapons.
 /// Scales proportionally by weapon class so multi-pellet shotguns and high-RPM guns stay balanced.
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class WeaponUpgrades
 {
-    public const float DamagePercentPerLevel = 0.12f;        // +12% per level on single-shot/auto guns
+    public const float DamagePercentPerLevel = 0.12f; // +12% per level on single-shot/auto guns
     public const float ShotgunDamagePercentPerLevel = 0.08f; // +8% per pellet on multi-pellet shotguns
-    public const float MagSizePercentPerLevel = 0.20f;       // +20% per level (min +1 shell)
-    public const float ReloadReductionPerLevel = 0.12f;      // -12% reload time per level
-    public const int MaxReloadLevels = 5;                    // Capped at -60% (0.40x base reload time)
+    public const float MagSizePercentPerLevel = 0.20f; // +20% per level (min +1 shell)
+    public const float ReloadReductionPerLevel = 0.12f; // -12% reload time per level
+    public const int MaxReloadLevels = 5; // Capped at -60% (0.40x base reload time)
 
     public static int DamageLevel { get; private set; }
     public static int MagSizeLevel { get; private set; }
@@ -59,7 +61,8 @@ public static class WeaponUpgrades
 
     public static bool AddReloadSpeedLevel()
     {
-        if (!CanUpgradeReload()) return false;
+        if (!CanUpgradeReload())
+            return false;
         ReloadSpeedLevel++;
         OnUpgradesChanged?.Invoke();
         return true;
@@ -75,7 +78,8 @@ public static class WeaponUpgrades
 
     public static int ComputeDamage(int baseDamage, bool isMultiPellet)
     {
-        if (DamageLevel <= 0) return baseDamage;
+        if (DamageLevel <= 0)
+            return baseDamage;
         float perLevel = isMultiPellet ? ShotgunDamagePercentPerLevel : DamagePercentPerLevel;
         int bonus = Mathf.Max(DamageLevel, Mathf.RoundToInt(baseDamage * (perLevel * DamageLevel)));
         return baseDamage + bonus;
@@ -83,14 +87,16 @@ public static class WeaponUpgrades
 
     public static int ComputeMagSize(int baseMagSize)
     {
-        if (MagSizeLevel <= 0) return baseMagSize;
+        if (MagSizeLevel <= 0)
+            return baseMagSize;
         int bonus = Mathf.Max(MagSizeLevel, Mathf.FloorToInt(baseMagSize * (MagSizePercentPerLevel * MagSizeLevel)));
         return baseMagSize + bonus;
     }
 
     public static float ComputeReloadSpeed(float baseReloadSpeed, float minReloadSpeed)
     {
-        if (ReloadSpeedLevel <= 0) return baseReloadSpeed;
+        if (ReloadSpeedLevel <= 0)
+            return baseReloadSpeed;
         float mult = Mathf.Clamp(1f - ReloadReductionPerLevel * ReloadSpeedLevel, 0.40f, 1f);
         float scaled = Mathf.Round(baseReloadSpeed * mult * 100f) / 100f;
         return Mathf.Max(minReloadSpeed, scaled);

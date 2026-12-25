@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -7,22 +8,39 @@ using UnityEngine.AI;
 /// Uses smooth velocity acceleration/braking, gentle turning, and non-oscillating separation
 /// inside the MenuMap room bounds.
 /// </summary>
+[NoAutoStaticsCleanup]
 public class ScenePatrol : MonoBehaviour
 {
     private static readonly List<ScenePatrol> ActivePatrollers = new();
 
     [Header("References")]
-    [SerializeField] private NavMeshAgent agent;
+    [SerializeField]
+    private NavMeshAgent agent;
 
     [Header("Patrolling")]
-    [SerializeField] private float moveSpeed = 2.5f;
-    [SerializeField] private float acceleration = 4.5f;
-    [SerializeField] private float turnSpeed = 5.5f;
-    [SerializeField] private float walkPointRange = 4.0f;
-    [SerializeField] private float wallMarginX = 1.4f;
-    [SerializeField] private float wallMarginZ = 1.7f;
-    [SerializeField] private float separationRadius = 1.65f;
-    [SerializeField] private float separationStrength = 1.1f;
+    [SerializeField]
+    private float moveSpeed = 2.5f;
+
+    [SerializeField]
+    private float acceleration = 4.5f;
+
+    [SerializeField]
+    private float turnSpeed = 5.5f;
+
+    [SerializeField]
+    private float walkPointRange = 4.0f;
+
+    [SerializeField]
+    private float wallMarginX = 1.4f;
+
+    [SerializeField]
+    private float wallMarginZ = 1.7f;
+
+    [SerializeField]
+    private float separationRadius = 1.65f;
+
+    [SerializeField]
+    private float separationStrength = 1.1f;
 
     private Vector3 walkPoint;
     private Vector3 currentVelocity;
@@ -55,12 +73,18 @@ public class ScenePatrol : MonoBehaviour
             agent.enabled = false;
 
         // Ensure safe non-zero tuning even if scene serialized old/zero fields
-        if (acceleration <= 0.1f) acceleration = 4.5f;
-        if (turnSpeed <= 0.1f) turnSpeed = 5.0f;
-        if (wallMarginX <= 0.1f) wallMarginX = 1.4f;
-        if (wallMarginZ <= 0.1f) wallMarginZ = 1.7f;
-        if (separationRadius <= 0.1f) separationRadius = 1.65f;
-        if (separationStrength <= 0.05f) separationStrength = 1.1f;
+        if (acceleration <= 0.1f)
+            acceleration = 4.5f;
+        if (turnSpeed <= 0.1f)
+            turnSpeed = 5.0f;
+        if (wallMarginX <= 0.1f)
+            wallMarginX = 1.4f;
+        if (wallMarginZ <= 0.1f)
+            wallMarginZ = 1.7f;
+        if (separationRadius <= 0.1f)
+            separationRadius = 1.65f;
+        if (separationStrength <= 0.05f)
+            separationStrength = 1.1f;
 
         // Calm, natural stroll speeds for the small 10x8m menu room (avoiding combat 6-8 m/s sprint speeds)
         string n = gameObject.name.ToLowerInvariant();
@@ -80,7 +104,8 @@ public class ScenePatrol : MonoBehaviour
     private void Update()
     {
         float dt = Time.deltaTime;
-        if (dt <= 0f) return;
+        if (dt <= 0f)
+            return;
 
         Vector3 pos = transform.position;
         Vector3 targetVelocity = Vector3.zero;
@@ -118,7 +143,8 @@ public class ScenePatrol : MonoBehaviour
         for (int i = 0; i < ActivePatrollers.Count; i++)
         {
             ScenePatrol other = ActivePatrollers[i];
-            if (!other || other == this) continue;
+            if (!other || other == this)
+                continue;
 
             Vector3 away = pos - other.transform.position;
             away.y = 0f;

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 [Serializable]
@@ -24,11 +25,12 @@ public class GameSettingsData
     public int fov = 90;
     public float sensitivity = 500f;
     public int qualityLevel = -1;
+
     // 0 = Off, 1 = FXAA, 2 = SMAA (default), 3 = MSAA 2x, 4 = MSAA 4x
     public int antiAliasing = 2;
 }
 
-
+[NoAutoStaticsCleanup]
 public static class SettingsManager
 {
     private const string FileName = "settings.json";
@@ -41,7 +43,8 @@ public static class SettingsManager
     {
         get
         {
-            if (!loaded) Load();
+            if (!loaded)
+                Load();
             return current;
         }
     }
@@ -88,7 +91,8 @@ public static class SettingsManager
 
     public static void Save()
     {
-        if (current == null) return;
+        if (current == null)
+            return;
         Sanitize(current);
 
         try

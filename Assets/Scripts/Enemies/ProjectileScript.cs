@@ -10,7 +10,7 @@ public class ProjectileScript : MonoBehaviour
     public enum WhichProjectile
     {
         mago,
-        rambo
+        rambo,
     }
 
     private void Start()
@@ -27,7 +27,8 @@ public class ProjectileScript : MonoBehaviour
 
     private void ResolveImpactPrefab()
     {
-        if (impactParticlePrefab) return;
+        if (impactParticlePrefab)
+            return;
 
         if (projectile == WhichProjectile.mago)
             impactParticlePrefab = SceneCache.MagoProjectileImpact;

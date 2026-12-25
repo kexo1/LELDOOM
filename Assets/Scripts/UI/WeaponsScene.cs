@@ -9,11 +9,20 @@ public class WeaponsScene : MonoBehaviour
     public float randomRotationRange = 22.0f;
 
     [Header("Shooting")]
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private WeaponData[] weaponDatabase;
-    [SerializeField] private float recoilKickMultiplier = 3.2f;
-    [SerializeField] private float recoilTorqueMultiplier = 3.5f;
-    [SerializeField] private float minShotHop = 0.9f;
+    [SerializeField]
+    private AudioManager audioManager;
+
+    [SerializeField]
+    private WeaponData[] weaponDatabase;
+
+    [SerializeField]
+    private float recoilKickMultiplier = 3.2f;
+
+    [SerializeField]
+    private float recoilTorqueMultiplier = 3.5f;
+
+    [SerializeField]
+    private float minShotHop = 0.9f;
 
     private Camera mainCamera;
     private int weaponLayer;
@@ -54,7 +63,7 @@ public class WeaponsScene : MonoBehaviour
             staticFriction = 0.06f,
             bounciness = 0.45f,
             frictionCombine = PhysicsMaterialCombine.Minimum,
-            bounceCombine = PhysicsMaterialCombine.Maximum
+            bounceCombine = PhysicsMaterialCombine.Maximum,
         };
 
         // Ensure all menu weapon Rigidbodies have buttery interpolated physics
@@ -62,8 +71,10 @@ public class WeaponsScene : MonoBehaviour
         for (int i = 0; i < allRbs.Length; i++)
         {
             Rigidbody rb = allRbs[i];
-            if (!rb || rb.isKinematic) continue;
-            if (weaponLayer >= 0 && !HasLayerInHierarchy(rb.transform, weaponLayer)) continue;
+            if (!rb || rb.isKinematic)
+                continue;
+            if (weaponLayer >= 0 && !HasLayerInHierarchy(rb.transform, weaponLayer))
+                continue;
 
             rb.interpolation = RigidbodyInterpolation.Interpolate;
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
@@ -101,22 +112,28 @@ public class WeaponsScene : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!hasInnerBounds || weaponBodies.Count == 0) return;
+        if (!hasInnerBounds || weaponBodies.Count == 0)
+            return;
 
         // Soft wall-cushion pushback so guns bounce smoothly into the room and never get pinned on walls/corners
         for (int i = 0; i < weaponBodies.Count; i++)
         {
             Rigidbody rb = weaponBodies[i];
-            if (!rb || rb.IsSleeping()) continue;
+            if (!rb || rb.IsSleeping())
+                continue;
 
             Vector3 p = rb.position;
             Vector3 push = Vector3.zero;
 
-            if (p.x < innerRoomBounds.min.x) push.x = innerRoomBounds.min.x - p.x;
-            else if (p.x > innerRoomBounds.max.x) push.x = innerRoomBounds.max.x - p.x;
+            if (p.x < innerRoomBounds.min.x)
+                push.x = innerRoomBounds.min.x - p.x;
+            else if (p.x > innerRoomBounds.max.x)
+                push.x = innerRoomBounds.max.x - p.x;
 
-            if (p.z < innerRoomBounds.min.z) push.z = innerRoomBounds.min.z - p.z;
-            else if (p.z > innerRoomBounds.max.z) push.z = innerRoomBounds.max.z - p.z;
+            if (p.z < innerRoomBounds.min.z)
+                push.z = innerRoomBounds.min.z - p.z;
+            else if (p.z > innerRoomBounds.max.z)
+                push.z = innerRoomBounds.max.z - p.z;
 
             if (push.sqrMagnitude > 0.0001f)
                 rb.AddForce(push * 18f, ForceMode.Acceleration);
@@ -163,7 +180,10 @@ public class WeaponsScene : MonoBehaviour
 
                 pickedRb.interpolation = RigidbodyInterpolation.Interpolate;
                 pickedRb.AddForce(hopDir, ForceMode.Impulse);
-                pickedRb.AddTorque(Random.insideUnitSphere * Mathf.Min(randomRotationRange * 0.16f, 4.5f), ForceMode.Impulse);
+                pickedRb.AddTorque(
+                    Random.insideUnitSphere * Mathf.Min(randomRotationRange * 0.16f, 4.5f),
+                    ForceMode.Impulse
+                );
 
                 // Fire immediately on click
                 fireCooldown = 0f;
@@ -198,7 +218,8 @@ public class WeaponsScene : MonoBehaviour
             innerRoomBounds = new Bounds();
             innerRoomBounds.SetMinMax(
                 new Vector3(b.min.x + margin, b.max.y, b.min.z + margin),
-                new Vector3(b.max.x - margin, b.max.y + 8f, b.max.z - margin));
+                new Vector3(b.max.x - margin, b.max.y + 8f, b.max.z - margin)
+            );
             hasInnerBounds = true;
         }
     }
@@ -206,8 +227,10 @@ public class WeaponsScene : MonoBehaviour
     private bool TryPickWeapon(out Rigidbody hitRb)
     {
         hitRb = null;
-        if (!mainCamera) mainCamera = Camera.main;
-        if (!mainCamera) return false;
+        if (!mainCamera)
+            mainCamera = Camera.main;
+        if (!mainCamera)
+            return false;
 
         Ray ray = mainCamera.ScreenPointToRay(GameInput.PointerPosition);
         if (Physics.Raycast(ray, out RaycastHit hit, 40f, weaponLayerMask))
@@ -220,7 +243,8 @@ public class WeaponsScene : MonoBehaviour
 
     private void FireActiveWeapon()
     {
-        if (!activeWeaponRb) return;
+        if (!activeWeaponRb)
+            return;
 
         float fireRate = activeWeaponData && activeWeaponData.fireRate > 0f ? activeWeaponData.fireRate : 6f;
         float interval = 1f / fireRate;
@@ -262,7 +286,10 @@ public class WeaponsScene : MonoBehaviour
 
         Vector3 kickVec = (kickDir * recoilImpulse) + Vector3.up * Mathf.Max(minShotHop, kick * 1.25f);
         activeWeaponRb.AddForce(kickVec, ForceMode.Impulse);
-        activeWeaponRb.AddTorque(Random.insideUnitSphere * Mathf.Clamp(kick * recoilTorqueMultiplier, 0.9f, 4.2f), ForceMode.Impulse);
+        activeWeaponRb.AddTorque(
+            Random.insideUnitSphere * Mathf.Clamp(kick * recoilTorqueMultiplier, 0.9f, 4.2f),
+            ForceMode.Impulse
+        );
 
         // 5. Real projectile raycast(s) along the tumbling barrel for impacts & decals
         int pellets = activeWeaponData ? Mathf.Max(1, activeWeaponData.pelletCount) : 1;
@@ -272,7 +299,16 @@ public class WeaponsScene : MonoBehaviour
         for (int i = 0; i < pellets; i++)
         {
             Vector3 shotDir = ApplySpread(barrelDir, spreadDeg);
-            if (!Physics.Raycast(muzzlePos, shotDir, out RaycastHit hit, 80f, impactLayerMask, QueryTriggerInteraction.Ignore))
+            if (
+                !Physics.Raycast(
+                    muzzlePos,
+                    shotDir,
+                    out RaycastHit hit,
+                    80f,
+                    impactLayerMask,
+                    QueryTriggerInteraction.Ignore
+                )
+            )
                 continue;
 
             if (hit.rigidbody == activeWeaponRb)
@@ -283,7 +319,8 @@ public class WeaponsScene : MonoBehaviour
 
             bool spawnFx = sparksSpawned < 3;
             BulletImpactFX.SpawnImpact(hit.point, hit.normal, hit.transform, spawnFx, spawnDecal: true);
-            if (spawnFx) sparksSpawned++;
+            if (spawnFx)
+                sparksSpawned++;
         }
     }
 
@@ -302,7 +339,8 @@ public class WeaponsScene : MonoBehaviour
                 b.Encapsulate(renderers[i].bounds);
 
             Vector3 ext = b.extents;
-            float reach = Mathf.Abs(barrelDir.x) * ext.x + Mathf.Abs(barrelDir.y) * ext.y + Mathf.Abs(barrelDir.z) * ext.z;
+            float reach =
+                Mathf.Abs(barrelDir.x) * ext.x + Mathf.Abs(barrelDir.y) * ext.y + Mathf.Abs(barrelDir.z) * ext.z;
             muzzlePos = b.center + barrelDir * (reach + 0.05f);
         }
         else
@@ -313,7 +351,8 @@ public class WeaponsScene : MonoBehaviour
 
     private static Vector3 ApplySpread(Vector3 dir, float spreadAngleDeg)
     {
-        if (spreadAngleDeg <= 0.01f) return dir;
+        if (spreadAngleDeg <= 0.01f)
+            return dir;
         float tan = Mathf.Tan(spreadAngleDeg * Mathf.Deg2Rad);
         Vector3 perpA = Vector3.Cross(dir, Mathf.Abs(dir.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
         Vector3 perpB = Vector3.Cross(dir, perpA);
@@ -330,22 +369,30 @@ public class WeaponsScene : MonoBehaviour
         for (int i = 0; i < weaponDatabase.Length; i++)
         {
             WeaponData wd = weaponDatabase[i];
-            if (!wd) continue;
+            if (!wd)
+                continue;
             string wn = (wd.weaponName + " " + wd.name).ToLowerInvariant();
 
-            if (lower.Contains("glock") && wn.Contains("glock")) return wd;
-            if (lower.Contains("tommy") && wn.Contains("tommy")) return wd;
-            if ((lower.Contains("ak74") || lower.Contains("ak47")) && (wn.Contains("ak47") || wn.Contains("ak74"))) return wd;
-            if (lower.Contains("shotgun") && wn.Contains("shotgun")) return wd;
-            if (lower.Contains("mg3") && wn.Contains("mg3")) return wd;
-            if (lower.Contains("malorian") && wn.Contains("malorian")) return wd;
+            if (lower.Contains("glock") && wn.Contains("glock"))
+                return wd;
+            if (lower.Contains("tommy") && wn.Contains("tommy"))
+                return wd;
+            if ((lower.Contains("ak74") || lower.Contains("ak47")) && (wn.Contains("ak47") || wn.Contains("ak74")))
+                return wd;
+            if (lower.Contains("shotgun") && wn.Contains("shotgun"))
+                return wd;
+            if (lower.Contains("mg3") && wn.Contains("mg3"))
+                return wd;
+            if (lower.Contains("malorian") && wn.Contains("malorian"))
+                return wd;
         }
         return weaponDatabase[0];
     }
 
     private static bool HasLayerInHierarchy(Transform root, int layer)
     {
-        if (root.gameObject.layer == layer) return true;
+        if (root.gameObject.layer == layer)
+            return true;
         for (int i = 0; i < root.childCount; i++)
         {
             if (HasLayerInHierarchy(root.GetChild(i), layer))

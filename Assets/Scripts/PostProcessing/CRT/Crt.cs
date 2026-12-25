@@ -19,7 +19,7 @@ public class Crt : VolumeComponent, IPostProcessComponent
     public FloatParameter scanlinesDensity = new FloatParameter(200.0f);
     public FloatParameter scanlinesSpeed = new FloatParameter(-10.0f);
     public FloatParameter noiseAmount = new FloatParameter(250.0f);
-    
+
     public Vector2Parameter chromaticRed = new Vector2Parameter(new Vector2());
     public Vector2Parameter chromaticGreen = new Vector2Parameter(new Vector2());
     public Vector2Parameter chromaticBlue = new Vector2Parameter(new Vector2());
@@ -35,8 +35,8 @@ public class Crt : VolumeComponent, IPostProcessComponent
     public FloatParameter grilleUvMidPoint = new FloatParameter(0.5f);
     public Vector3Parameter grilleShift = new Vector3Parameter(new Vector3(1.0f, 1.0f, 1.0f));
 
-
-    //INTERFACE REQUIREMENT 
+    //INTERFACE REQUIREMENT
     public bool IsActive() => true;
+
     public bool IsTileCompatible() => false;
 }

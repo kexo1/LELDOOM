@@ -1,17 +1,26 @@
 using UnityEngine;
 
-public class BunnyHopInteract: MonoBehaviour, IInteractable
+public class BunnyHopInteract : MonoBehaviour, IInteractable
 {
-    [SerializeField] private PlayerMovement playerMovement;
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private GameObject abilities;
-    [SerializeField] private GameObject capybara;
+    [SerializeField]
+    private PlayerMovement playerMovement;
 
-    public string GetDescription() {
+    [SerializeField]
+    private AudioManager audioManager;
+
+    [SerializeField]
+    private GameObject abilities;
+
+    [SerializeField]
+    private GameObject capybara;
+
+    public string GetDescription()
+    {
         return $"Add 1 to max BunnyHop speed. (Current: {playerMovement.maxJumpStrikes})";
     }
 
-    public void Interact() {
+    public void Interact()
+    {
         playerMovement.maxJumpStrikes += 1;
         audioManager.PlaySFX(audioManager.nextWave);
         abilities.SetActive(false);

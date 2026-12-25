@@ -2,11 +2,20 @@ using UnityEngine;
 
 public class SpeedPickUp : PickupBase
 {
-    [SerializeField] private float effectTime;
-    [SerializeField] private float speedEffectSpeed;
-    [SerializeField] private float speedEffectJumpForce;
-    [SerializeField] private Sprite piwoImage;
-    [SerializeField] private GameObject piwoIndicator;
+    [SerializeField]
+    private float effectTime;
+
+    [SerializeField]
+    private float speedEffectSpeed;
+
+    [SerializeField]
+    private float speedEffectJumpForce;
+
+    [SerializeField]
+    private Sprite piwoImage;
+
+    [SerializeField]
+    private GameObject piwoIndicator;
 
     private PlayerMovement playerMovement;
     private AudioManager audioManager;
@@ -21,7 +30,8 @@ public class SpeedPickUp : PickupBase
 
     protected override bool TryConsume(Collider playerCollider)
     {
-        if (!playerMovement) return false;
+        if (!playerMovement)
+            return false;
 
         PiwoBuffHUD hud = PiwoBuffHUD.EnsureInitialized(piwoIndicator);
         if (hud)

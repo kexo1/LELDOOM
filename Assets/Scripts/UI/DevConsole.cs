@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.EventSystems;
@@ -15,6 +16,7 @@ using UnityEngine.UI;
 /// (enabled via Options -> DEV CONSOLE (F1)).
 /// Auto-bootstraps at runtime with zero scene wiring required.
 /// </summary>
+[NoAutoStaticsCleanup]
 public class DevConsole : MonoBehaviour
 {
     private sealed class CommandEntry
@@ -76,7 +78,8 @@ public class DevConsole : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
-        if (instance) return;
+        if (instance)
+            return;
 
         var host = new GameObject("[DevConsole]");
         DontDestroyOnLoad(host);
@@ -105,7 +108,9 @@ public class DevConsole : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
 
-        Log("<color=#FF5544><b>LELDOOM DEV CONSOLE</b></color> ready. Type <color=#FFD166>help</color> for commands, <color=#7FD8FF>Tab</color> to autocomplete, <color=#7FD8FF>F1 / Esc</color> to close.");
+        Log(
+            "<color=#FF5544><b>LELDOOM DEV CONSOLE</b></color> ready. Type <color=#FFD166>help</color> for commands, <color=#7FD8FF>Tab</color> to autocomplete, <color=#7FD8FF>F1 / Esc</color> to close."
+        );
     }
 
     private void OnDestroy()
@@ -135,7 +140,8 @@ public class DevConsole : MonoBehaviour
     private void Update()
     {
         Keyboard kb = Keyboard.current;
-        if (kb == null) return;
+        if (kb == null)
+            return;
 
         if (GameInput.ToggleConsolePressed)
         {
@@ -152,7 +158,8 @@ public class DevConsole : MonoBehaviour
             return;
         }
 
-        if (!isOpen) return;
+        if (!isOpen)
+            return;
 
         if (kb.escapeKey.wasPressedThisFrame)
         {
@@ -186,7 +193,8 @@ public class DevConsole : MonoBehaviour
 
     private void SetOpen(bool open)
     {
-        if (isOpen == open) return;
+        if (isOpen == open)
+            return;
         isOpen = open;
         if (!isOpen)
             closedOnFrame = Time.frameCount;
@@ -216,7 +224,11 @@ public class DevConsole : MonoBehaviour
         }
         else
         {
-            if (EventSystem.current && inputField && EventSystem.current.currentSelectedGameObject == inputField.gameObject)
+            if (
+                EventSystem.current
+                && inputField
+                && EventSystem.current.currentSelectedGameObject == inputField.gameObject
+            )
                 EventSystem.current.SetSelectedGameObject(null);
 
             PlayerUI ui = SceneCache.PlayerUI;
@@ -248,7 +260,8 @@ public class DevConsole : MonoBehaviour
 
     private void SubmitCurrentInput()
     {
-        if (!inputField) return;
+        if (!inputField)
+            return;
 
         string raw = inputField.text.Trim();
         inputField.text = string.Empty;
@@ -276,7 +289,8 @@ public class DevConsole : MonoBehaviour
 
     private void NavigateHistory(int delta)
     {
-        if (!inputField || history.Count == 0) return;
+        if (!inputField || history.Count == 0)
+            return;
 
         if (historyIndex == -1)
             historyIndex = delta < 0 ? history.Count - 1 : 0;
@@ -291,7 +305,8 @@ public class DevConsole : MonoBehaviour
 
     private void HandleAutocomplete()
     {
-        if (!inputField) return;
+        if (!inputField)
+            return;
 
         string text = inputField.text.TrimStart();
         if (string.IsNullOrEmpty(text) || text.Contains(" "))
@@ -342,10 +357,12 @@ public class DevConsole : MonoBehaviour
         for (int s = 0; s < statements.Length; s++)
         {
             string stmt = statements[s].Trim();
-            if (string.IsNullOrEmpty(stmt)) continue;
+            if (string.IsNullOrEmpty(stmt))
+                continue;
 
             string[] tokens = stmt.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-            if (tokens.Length == 0) continue;
+            if (tokens.Length == 0)
+                continue;
 
             string cmdName = tokens[0];
             string[] args = new string[tokens.Length - 1];
@@ -387,57 +404,106 @@ public class DevConsole : MonoBehaviour
         for (int i = 0; i < allObjects.Length; i++)
         {
             GameObject go = allObjects[i];
-            if (!go) continue;
+            if (!go)
+                continue;
 
             string n = go.name;
-            if (n == "HealthPiwko") healthBeerTemplate = go;
-            else if (n == "RagePiwko") rageBeerTemplate = go;
-            else if (n == "SpeedPiwko") speedBeerTemplate = go;
-            else if (n == "Ammo1") ammoTemplate = go;
-            else if (n == "PiwoIndicator") piwoIndicatorObj = go;
-            else if (n == "PetoKutka") TryRegisterProp("petokutka", go);
-            else if (n == "Poo") TryRegisterProp("poop", go);
-            else if (n == "Soda") TryRegisterProp("cocacola", go);
-            else if (n == "Radio") TryRegisterProp("radio", go);
-            else if (n == "Capybara") TryRegisterProp("capybara", go);
-            else if (n == "Hot_dog") TryRegisterProp("hotdog", go);
-            else if (n == "Banana.001") TryRegisterProp("banana", go);
-            else if (n == "Fried_chicken") TryRegisterProp("chicken", go);
-            else if (n == "TV.001") TryRegisterProp("tv", go);
-            else if (n == "Microwave_01") TryRegisterProp("microwave", go);
-            else if (n == "Chair_09") TryRegisterProp("chair", go);
-            else if (n == "Toilet_paper") TryRegisterProp("toiletpaper", go);
-            else if (n == "Milk") TryRegisterProp("milk", go);
-            else if (n == "Toaster") TryRegisterProp("toaster", go);
-            else if (n == "Cabbage") TryRegisterProp("cabbage", go);
-            else if (n == "Garbage_bag.002") TryRegisterProp("garbage", go);
-            else if (n == "Cooking_pot") TryRegisterProp("pot", go);
-            else if (n == "Lantern") TryRegisterProp("lantern", go);
-            else if (n == "Books.001") TryRegisterProp("books", go);
-            else if (n == "Cutting_board.001") TryRegisterProp("cuttingboard", go);
-            else if (n == "Skillet.002") TryRegisterProp("skillet", go);
-            else if (n == "Mop_01") TryRegisterProp("mop", go);
-            else if (n == "Coffee_maker_01") TryRegisterProp("coffeemaker", go);
-            else if (n == "Blender_02") TryRegisterProp("blender", go);
-            else if (n == "Box_cookies_05") TryRegisterProp("cookies", go);
-            else if (n == "Eggs_01") TryRegisterProp("eggs", go);
-            else if (n == "Raw_meat_01") TryRegisterProp("rawmeat", go);
-            else if (n == "Roast_meat_01") TryRegisterProp("roastmeat", go);
-            else if (n == "Fork") TryRegisterProp("fork", go);
-            else if (n == "Dish") TryRegisterProp("dish", go);
-            else if (n == "Magazine_04") TryRegisterProp("magazine", go);
-            else if (n == "Plants.002") TryRegisterProp("plant", go);
-            else if (n == "Basket_01") TryRegisterProp("basket", go);
-            else if (n == "Spices.001") TryRegisterProp("spices", go);
-            else if (n == "Frying_10") TryRegisterProp("fryingpan", go);
-            else if (n == "trash_can.001") TryRegisterProp("trashcan", go);
-            else if (n == "Cereal_02.001") TryRegisterProp("cereal", go);
-            else if (n == "Sal.001") TryRegisterProp("salt", go);
-            else if (n == "Lamp.001") TryRegisterProp("lamp", go);
-            else if (n == "Farol_G") TryRegisterProp("farol", go);
-            else if (n == "knife _holder.002") TryRegisterProp("knifeholder", go);
-            else if (n == "stewpot.002") TryRegisterProp("stewpot", go);
-            else if (n == "Coffe_01.001") TryRegisterProp("coffee", go);
+            if (n == "HealthPiwko")
+                healthBeerTemplate = go;
+            else if (n == "RagePiwko")
+                rageBeerTemplate = go;
+            else if (n == "SpeedPiwko")
+                speedBeerTemplate = go;
+            else if (n == "Ammo1")
+                ammoTemplate = go;
+            else if (n == "PiwoIndicator")
+                piwoIndicatorObj = go;
+            else if (n == "PetoKutka")
+                TryRegisterProp("petokutka", go);
+            else if (n == "Poo")
+                TryRegisterProp("poop", go);
+            else if (n == "Soda")
+                TryRegisterProp("cocacola", go);
+            else if (n == "Radio")
+                TryRegisterProp("radio", go);
+            else if (n == "Capybara")
+                TryRegisterProp("capybara", go);
+            else if (n == "Hot_dog")
+                TryRegisterProp("hotdog", go);
+            else if (n == "Banana.001")
+                TryRegisterProp("banana", go);
+            else if (n == "Fried_chicken")
+                TryRegisterProp("chicken", go);
+            else if (n == "TV.001")
+                TryRegisterProp("tv", go);
+            else if (n == "Microwave_01")
+                TryRegisterProp("microwave", go);
+            else if (n == "Chair_09")
+                TryRegisterProp("chair", go);
+            else if (n == "Toilet_paper")
+                TryRegisterProp("toiletpaper", go);
+            else if (n == "Milk")
+                TryRegisterProp("milk", go);
+            else if (n == "Toaster")
+                TryRegisterProp("toaster", go);
+            else if (n == "Cabbage")
+                TryRegisterProp("cabbage", go);
+            else if (n == "Garbage_bag.002")
+                TryRegisterProp("garbage", go);
+            else if (n == "Cooking_pot")
+                TryRegisterProp("pot", go);
+            else if (n == "Lantern")
+                TryRegisterProp("lantern", go);
+            else if (n == "Books.001")
+                TryRegisterProp("books", go);
+            else if (n == "Cutting_board.001")
+                TryRegisterProp("cuttingboard", go);
+            else if (n == "Skillet.002")
+                TryRegisterProp("skillet", go);
+            else if (n == "Mop_01")
+                TryRegisterProp("mop", go);
+            else if (n == "Coffee_maker_01")
+                TryRegisterProp("coffeemaker", go);
+            else if (n == "Blender_02")
+                TryRegisterProp("blender", go);
+            else if (n == "Box_cookies_05")
+                TryRegisterProp("cookies", go);
+            else if (n == "Eggs_01")
+                TryRegisterProp("eggs", go);
+            else if (n == "Raw_meat_01")
+                TryRegisterProp("rawmeat", go);
+            else if (n == "Roast_meat_01")
+                TryRegisterProp("roastmeat", go);
+            else if (n == "Fork")
+                TryRegisterProp("fork", go);
+            else if (n == "Dish")
+                TryRegisterProp("dish", go);
+            else if (n == "Magazine_04")
+                TryRegisterProp("magazine", go);
+            else if (n == "Plants.002")
+                TryRegisterProp("plant", go);
+            else if (n == "Basket_01")
+                TryRegisterProp("basket", go);
+            else if (n == "Spices.001")
+                TryRegisterProp("spices", go);
+            else if (n == "Frying_10")
+                TryRegisterProp("fryingpan", go);
+            else if (n == "trash_can.001")
+                TryRegisterProp("trashcan", go);
+            else if (n == "Cereal_02.001")
+                TryRegisterProp("cereal", go);
+            else if (n == "Sal.001")
+                TryRegisterProp("salt", go);
+            else if (n == "Lamp.001")
+                TryRegisterProp("lamp", go);
+            else if (n == "Farol_G")
+                TryRegisterProp("farol", go);
+            else if (n == "knife _holder.002")
+                TryRegisterProp("knifeholder", go);
+            else if (n == "stewpot.002")
+                TryRegisterProp("stewpot", go);
+            else if (n == "Coffe_01.001")
+                TryRegisterProp("coffee", go);
         }
 
         // Auto-register any other dynamic Rigidbody props in the scene not covered above
@@ -445,20 +511,28 @@ public class DevConsole : MonoBehaviour
         for (int i = 0; i < rbs.Length; i++)
         {
             Rigidbody rb = rbs[i];
-            if (!rb || rb.isKinematic) continue;
+            if (!rb || rb.isKinematic)
+                continue;
             GameObject go = rb.gameObject;
-            if (go.CompareTag(CombatCollisionHelper.PlayerTag)
+            if (
+                go.CompareTag(CombatCollisionHelper.PlayerTag)
                 || go.CompareTag(CombatCollisionHelper.ProjectileTag)
                 || go.CompareTag("Enemy")
-                || go.name == CombatCollisionHelper.EnemyObjectName)
+                || go.name == CombatCollisionHelper.EnemyObjectName
+            )
                 continue;
 
             bool alreadyCached = false;
             foreach (var kvp in propTemplates)
             {
-                if (kvp.Value == go) { alreadyCached = true; break; }
+                if (kvp.Value == go)
+                {
+                    alreadyCached = true;
+                    break;
+                }
             }
-            if (alreadyCached) continue;
+            if (alreadyCached)
+                continue;
 
             string cleanKey = SanitizePropKey(go.name);
             if (!string.IsNullOrEmpty(cleanKey))
@@ -471,8 +545,12 @@ public class DevConsole : MonoBehaviour
             var r = rageBeerTemplate.GetComponentInChildren<RagePickUp>(true);
             if (r)
             {
-                var field = typeof(RagePickUp).GetField("piwoImage", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (field != null) rageBeerIcon = field.GetValue(r) as Sprite;
+                var field = typeof(RagePickUp).GetField(
+                    "piwoImage",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
+                );
+                if (field != null)
+                    rageBeerIcon = field.GetValue(r) as Sprite;
             }
         }
         if (speedBeerTemplate)
@@ -480,8 +558,12 @@ public class DevConsole : MonoBehaviour
             var s = speedBeerTemplate.GetComponentInChildren<SpeedPickUp>(true);
             if (s)
             {
-                var field = typeof(SpeedPickUp).GetField("piwoImage", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (field != null) speedBeerIcon = field.GetValue(s) as Sprite;
+                var field = typeof(SpeedPickUp).GetField(
+                    "piwoImage",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
+                );
+                if (field != null)
+                    speedBeerIcon = field.GetValue(s) as Sprite;
             }
         }
     }
@@ -489,7 +571,14 @@ public class DevConsole : MonoBehaviour
     // -------------------------------------------------------------------------
     // Command Registration
     // -------------------------------------------------------------------------
-    private void Register(string name, string usage, string description, string category, Action<string[]> handler, params string[] aliases)
+    private void Register(
+        string name,
+        string usage,
+        string description,
+        string category,
+        Action<string[]> handler,
+        params string[] aliases
+    )
     {
         var entry = new CommandEntry
         {
@@ -497,7 +586,7 @@ public class DevConsole : MonoBehaviour
             Usage = usage,
             Description = description,
             Category = category,
-            Handler = handler
+            Handler = handler,
         };
         orderedCommands.Add(entry);
         commands[name] = entry;
@@ -513,7 +602,18 @@ public class DevConsole : MonoBehaviour
     {
         // --- GENERAL ---
         Register("help", "help [filter]", "List commands or filter by keyword/category", "GENERAL", CmdHelp, "?");
-        Register("clear", "clear", "Clear console output", "GENERAL", _ => { logLines.Clear(); RefreshLogText(); }, "cls");
+        Register(
+            "clear",
+            "clear",
+            "Clear console output",
+            "GENERAL",
+            _ =>
+            {
+                logLines.Clear();
+                RefreshLogText();
+            },
+            "cls"
+        );
         Register("status", "status", "Show current player, wave, weapon, and world stats", "GENERAL", CmdStatus);
         Register("hud", "hud [on|off]", "Show/hide HUD (also bound to F2)", "GENERAL", CmdHud);
         Register("fps", "fps [on|off]", "Toggle top-left FPS counter", "GENERAL", CmdFps);
@@ -528,53 +628,206 @@ public class DevConsole : MonoBehaviour
         Register("killme", "killme", "Instantly die (ignores god mode)", "PLAYER", CmdKillMe, "suicide");
         Register("speed", "speed <value>", "Set walk speed (default 12)", "PLAYER", CmdSpeed);
         Register("slidespeed", "slidespeed <value>", "Set slide speed (default 15)", "PLAYER", CmdSlideSpeed);
-        Register("jump", "jump <value>", "Set jump strength/force (default 10)", "PLAYER", CmdJump, "jumpstrength", "jumpforce");
+        Register(
+            "jump",
+            "jump <value>",
+            "Set jump strength/force (default 10)",
+            "PLAYER",
+            CmdJump,
+            "jumpstrength",
+            "jumpforce"
+        );
         Register("gravity", "gravity <value>", "Set gravity Y (default -30, moon -8)", "PLAYER", CmdGravity, "grav");
         Register("moon", "moon [on|off]", "Toggle low-gravity moon mode", "PLAYER", CmdMoon);
         Register("bhop", "bhop <maxStacks>", "Set max bunny-hop speed stacks (default 4)", "PLAYER", CmdBhop);
-        Register("noclip", "noclip [on|off]", "Toggle fly/noclip mode (Space up, Ctrl down, Shift boost)", "PLAYER", CmdNoclip, "fly");
+        Register(
+            "noclip",
+            "noclip [on|off]",
+            "Toggle fly/noclip mode (Space up, Ctrl down, Shift boost)",
+            "PLAYER",
+            CmdNoclip,
+            "fly"
+        );
         Register("fov", "fov <50..140>", "Set camera FOV (even beyond menu cap)", "PLAYER", CmdFov);
         Register("pos", "pos", "Print player world coordinates", "PLAYER", CmdPos);
-        Register("tp", "tp <x y z | house1 | house2 | spawn | secret | capybara>", "Teleport to coords or Arena landmark", "PLAYER", CmdTeleport, "teleport");
+        Register(
+            "tp",
+            "tp <x y z | house1 | house2 | spawn | secret | capybara>",
+            "Teleport to coords or Arena landmark",
+            "PLAYER",
+            CmdTeleport,
+            "teleport"
+        );
 
         // --- WEAPONS & COMBAT ---
-        Register("give", "give <glock|tommy|ak47|shotgun|mg3|malorian|all>", "Unlock and equip any weapon (or all)", "WEAPONS", CmdGive);
+        Register(
+            "give",
+            "give <glock|tommy|ak47|shotgun|mg3|malorian|all>",
+            "Unlock and equip any weapon (or all)",
+            "WEAPONS",
+            CmdGive
+        );
         Register("ammo", "ammo [amount]", "Refill magazine and add reserve ammo (default +999)", "WEAPONS", CmdAmmo);
         Register("infammo", "infammo [on|off]", "Toggle infinite magazine ammo", "WEAPONS", CmdInfAmmo);
         Register("damage", "damage <value>", "Set held weapon damage directly", "WEAPONS", CmdDamage, "dmg");
-        Register("firerate", "firerate <shotsPerSec>", "Set held weapon fire rate (e.g. firerate 35)", "WEAPONS", CmdFireRate, "rpm");
-        Register("pellets", "pellets <count> [spreadDeg]", "Turn held weapon into a multi-pellet shotgun", "WEAPONS", CmdPellets);
+        Register(
+            "firerate",
+            "firerate <shotsPerSec>",
+            "Set held weapon fire rate (e.g. firerate 35)",
+            "WEAPONS",
+            CmdFireRate,
+            "rpm"
+        );
+        Register(
+            "pellets",
+            "pellets <count> [spreadDeg]",
+            "Turn held weapon into a multi-pellet shotgun",
+            "WEAPONS",
+            CmdPellets
+        );
         Register("norecoil", "norecoil [on|off]", "Toggle zero weapon recoil & kickback", "WEAPONS", CmdNoRecoil);
-        Register("upgrade", "upgrade <dmg|mag|reload|max|reset> [lvl]", "Modify global weapon upgrade levels", "WEAPONS", CmdUpgrade);
+        Register(
+            "upgrade",
+            "upgrade <dmg|mag|reload|max|reset> [lvl]",
+            "Modify global weapon upgrade levels",
+            "WEAPONS",
+            CmdUpgrade
+        );
 
         // --- WAVES & ENEMIES ---
         Register("wave", "wave <number>", "Set next wave number (1-based)", "WAVES", CmdWave);
-        Register("startwave", "startwave <number>", "Clear enemies and immediately start wave N", "WAVES", CmdStartWave);
+        Register(
+            "startwave",
+            "startwave <number>",
+            "Clear enemies and immediately start wave N",
+            "WAVES",
+            CmdStartWave
+        );
         Register("skipwave", "skipwave", "Kill all alive enemies to complete current wave", "WAVES", CmdSkipWave);
-        Register("difficulty", "difficulty <1..15|easy|normal|hard|veryhard|insane|nightmare|reset>", "Set enemy stats & wave abilities for all enemies", "WAVES", CmdDifficulty, "diff", "enemydiff");
-        Register("killall", "killall", "Kill all alive enemies with blood explosions", "WAVES", CmdKillAll, "butcher", "nuke");
+        Register(
+            "difficulty",
+            "difficulty <1..15|easy|normal|hard|veryhard|insane|nightmare|reset>",
+            "Set enemy stats & wave abilities for all enemies",
+            "WAVES",
+            CmdDifficulty,
+            "diff",
+            "enemydiff"
+        );
+        Register(
+            "killall",
+            "killall",
+            "Kill all alive enemies with blood explosions",
+            "WAVES",
+            CmdKillAll,
+            "butcher",
+            "nuke"
+        );
         Register("freezeai", "freezeai [on|off]", "Freeze or unfreeze all enemies", "WAVES", CmdFreezeAI, "freeze");
-        Register("enemyscale", "enemyscale <multiplier>", "Scale all alive enemies (0.3..4.0)", "WAVES", CmdEnemyScale, "giant", "tiny");
-        Register("horde", "horde [count]", "Spawn a mixed squad of Magos, Runners, and Rambos (up to 1000)", "WAVES", CmdHorde);
+        Register(
+            "enemyscale",
+            "enemyscale <multiplier>",
+            "Scale all alive enemies (0.3..4.0)",
+            "WAVES",
+            CmdEnemyScale,
+            "giant",
+            "tiny"
+        );
+        Register(
+            "horde",
+            "horde [count]",
+            "Spawn a mixed squad of Magos, Runners, and Rambos (up to 1000)",
+            "WAVES",
+            CmdHorde
+        );
         Register("win", "win", "Trigger victory screen immediately", "WAVES", CmdWin);
         Register("restart", "restart", "Reload the Arena scene", "WAVES", CmdRestart);
 
         // --- SPAWNING & MEME CHAOS ---
-        Register("props", "props [filter]", "List all possible spawnable props, pickups, and enemies", "SPAWN", CmdProps, "listprops", "spawnlist");
-        Register("spawn", "spawn <entity> [count]", "Spawn enemies (up to 1000) or props/pickups (up to 10000)", "SPAWN", CmdSpawn);
-        Register("clearprops", "clearprops", "Delete all props/items spawned via the console", "SPAWN", CmdClearProps, "clean", "cleanup", "delprops", "rmprops");
-        Register("beer", "beer [health|rage|speed|all] [count]", "Spawn Piwo beer pickup(s) (up to 10000)", "SPAWN", CmdBeer, "piwo");
+        Register(
+            "props",
+            "props [filter]",
+            "List all possible spawnable props, pickups, and enemies",
+            "SPAWN",
+            CmdProps,
+            "listprops",
+            "spawnlist"
+        );
+        Register(
+            "spawn",
+            "spawn <entity> [count]",
+            "Spawn enemies (up to 1000) or props/pickups (up to 10000)",
+            "SPAWN",
+            CmdSpawn
+        );
+        Register(
+            "clearprops",
+            "clearprops",
+            "Delete all props/items spawned via the console",
+            "SPAWN",
+            CmdClearProps,
+            "clean",
+            "cleanup",
+            "delprops",
+            "rmprops"
+        );
+        Register(
+            "beer",
+            "beer [health|rage|speed|all] [count]",
+            "Spawn Piwo beer pickup(s) (up to 10000)",
+            "SPAWN",
+            CmdBeer,
+            "piwo"
+        );
         Register("danika", "danika [count]", "Spawn Radio(s) blasting Danika House!", "SPAWN", CmdDanika);
-        Register("launch", "launch <prop> [force] [count]", "Fire physics prop(s) like a cannon from your camera!", "SPAWN", CmdLaunch, "cannon");
-        Register("buff", "buff <rage|speed|both> [seconds]", "Grant Rage and/or Speed Piwo buff directly", "SPAWN", CmdBuff);
+        Register(
+            "launch",
+            "launch <prop> [force] [count]",
+            "Fire physics prop(s) like a cannon from your camera!",
+            "SPAWN",
+            CmdLaunch,
+            "cannon"
+        );
+        Register(
+            "buff",
+            "buff <rage|speed|both> [seconds]",
+            "Grant Rage and/or Speed Piwo buff directly",
+            "SPAWN",
+            CmdBuff
+        );
         Register("party", "party", "Spawn Danika House radio + all 3 beers + PetoKutka + Capybara!", "SPAWN", CmdParty);
-        Register("explode", "explode [radius] [force]", "Blast nearby props & enemies outward from crosshair", "SPAWN", CmdExplode, "boom");
+        Register(
+            "explode",
+            "explode [radius] [force]",
+            "Blast nearby props & enemies outward from crosshair",
+            "SPAWN",
+            CmdExplode,
+            "boom"
+        );
 
         // --- WORLD & AUDIO ---
         Register("rain", "rain [on|off]", "Toggle rain weather effect (also boosts wind!)", "WORLD", CmdRain);
-        Register("wind", "wind [0-4|calm|light|breeze|strong|storm|random]", "Switch or inspect the 5 tree wind profiles", "WORLD", CmdWind);
-        Register("timescale", "timescale <0.1..5>", "Set game speed (e.g. 0.3 slow-mo, 2.0 turbo)", "WORLD", CmdTimeScale, "slomo");
-        Register("secret", "secret [open|close]", "Open or close the secret Malorian stash door", "WORLD", CmdSecretDoor);
+        Register(
+            "wind",
+            "wind [0-4|calm|light|breeze|strong|storm|random]",
+            "Switch or inspect the 5 tree wind profiles",
+            "WORLD",
+            CmdWind
+        );
+        Register(
+            "timescale",
+            "timescale <0.1..5>",
+            "Set game speed (e.g. 0.3 slow-mo, 2.0 turbo)",
+            "WORLD",
+            CmdTimeScale,
+            "slomo"
+        );
+        Register(
+            "secret",
+            "secret [open|close]",
+            "Open or close the secret Malorian stash door",
+            "WORLD",
+            CmdSecretDoor
+        );
         Register("abilities", "abilities [on|off]", "Show or hide the wave upgrade pedestals", "WORLD", CmdAbilities);
         Register("music", "music <arena|start|win|death|stop>", "Switch or stop background music", "WORLD", CmdMusic);
     }
@@ -591,10 +844,12 @@ public class DevConsole : MonoBehaviour
         for (int i = 0; i < orderedCommands.Count; i++)
         {
             CommandEntry c = orderedCommands[i];
-            if (!string.IsNullOrEmpty(filter)
+            if (
+                !string.IsNullOrEmpty(filter)
                 && c.Name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0
                 && c.Category.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0
-                && c.Description.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0)
+                && c.Description.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0
+            )
                 continue;
 
             if (c.Category != lastCat)
@@ -623,11 +878,23 @@ public class DevConsole : MonoBehaviour
         RainChance rc = FindAnyObjectByType<RainChance>(FindObjectsInactive.Include);
 
         Log("<color=#7FD8FF>--- LELDOOM STATUS ---</color>");
-        if (hp && ps) Log($"HP: {hp.health}/{ps.maxHealth} | God: {(hp.invincibility ? "ON" : "OFF")}");
-        if (pm) Log($"Speed: {pm.walkSpeed} | Slide: {pm.slideSpeed} | Jump: {pm.jumpForce} | Noclip: {(pm.noclip ? "ON" : "OFF")}");
-        if (w) Log($"Weapon: {w.DisplayName} | Dmg: {w.damage} | FireRate: {w.FireRate:0.##} | Ammo: {w.ammo}/{w.allAmmo} | InfAmmo: {(Weapon.InfiniteAmmoCheat ? "ON" : "OFF")}");
-        if (ws) Log($"Wave: {ws.nextWave + 1}/{ws.WaveCount} | Difficulty: {ws.DifficultyLabel} | Alive Enemies: {SceneCache.AliveEnemyCount} | FreezeAI: {(EnemyStateManager.FreezeAllAI ? "ON" : "OFF")}");
-        Log($"Spawned Props: {CountAliveSpawnedProps()} | Gravity Y: {Physics.gravity.y:0.##} | TimeScale: {activeTimeScale:0.##} | Rain: {(rc && rc.IsRaining ? "ON" : "OFF")}");
+        if (hp && ps)
+            Log($"HP: {hp.health}/{ps.maxHealth} | God: {(hp.invincibility ? "ON" : "OFF")}");
+        if (pm)
+            Log(
+                $"Speed: {pm.walkSpeed} | Slide: {pm.slideSpeed} | Jump: {pm.jumpForce} | Noclip: {(pm.noclip ? "ON" : "OFF")}"
+            );
+        if (w)
+            Log(
+                $"Weapon: {w.DisplayName} | Dmg: {w.damage} | FireRate: {w.FireRate:0.##} | Ammo: {w.ammo}/{w.allAmmo} | InfAmmo: {(Weapon.InfiniteAmmoCheat ? "ON" : "OFF")}"
+            );
+        if (ws)
+            Log(
+                $"Wave: {ws.nextWave + 1}/{ws.WaveCount} | Difficulty: {ws.DifficultyLabel} | Alive Enemies: {SceneCache.AliveEnemyCount} | FreezeAI: {(EnemyStateManager.FreezeAllAI ? "ON" : "OFF")}"
+            );
+        Log(
+            $"Spawned Props: {CountAliveSpawnedProps()} | Gravity Y: {Physics.gravity.y:0.##} | TimeScale: {activeTimeScale:0.##} | Rain: {(rc && rc.IsRaining ? "ON" : "OFF")}"
+        );
     }
 
     private void TryRegisterProp(string key, GameObject go)
@@ -638,7 +905,8 @@ public class DevConsole : MonoBehaviour
 
     private static string SanitizePropKey(string rawName)
     {
-        if (string.IsNullOrEmpty(rawName)) return null;
+        if (string.IsNullOrEmpty(rawName))
+            return null;
         var sb = new StringBuilder(rawName.Length);
         for (int i = 0; i < rawName.Length; i++)
         {
@@ -654,7 +922,8 @@ public class DevConsole : MonoBehaviour
         int alive = 0;
         for (int i = 0; i < spawnedProps.Count; i++)
         {
-            if (spawnedProps[i]) alive++;
+            if (spawnedProps[i])
+                alive++;
         }
         return alive;
     }
@@ -662,7 +931,11 @@ public class DevConsole : MonoBehaviour
     private void CmdHud(string[] args)
     {
         PlayerUI ui = SceneCache.PlayerUI;
-        if (!ui) { LogError("No PlayerUI in current scene."); return; }
+        if (!ui)
+        {
+            LogError("No PlayerUI in current scene.");
+            return;
+        }
 
         bool show = args.Length > 0 ? ParseToggle(args[0], ui.IsHudHidden) : ui.IsHudHidden;
         ui.SetHudHidden(!show);
@@ -671,7 +944,10 @@ public class DevConsole : MonoBehaviour
 
     private void CmdFps(string[] args)
     {
-        bool enable = args.Length > 0 ? ParseToggle(args[0], !SettingsManager.Current.showFpsCounter) : !SettingsManager.Current.showFpsCounter;
+        bool enable =
+            args.Length > 0
+                ? ParseToggle(args[0], !SettingsManager.Current.showFpsCounter)
+                : !SettingsManager.Current.showFpsCounter;
         SettingsManager.Current.showFpsCounter = enable;
         FpsCounterHUD.SetVisible(enable, consoleFont);
         SettingsManager.Save();
@@ -681,9 +957,13 @@ public class DevConsole : MonoBehaviour
     private void CmdSpeedHud(string[] args)
     {
         Settings settings = FindAnyObjectByType<Settings>(FindObjectsInactive.Include);
-        bool enable = args.Length > 0 ? ParseToggle(args[0], !SettingsManager.Current.showPlayerSpeed) : !SettingsManager.Current.showPlayerSpeed;
+        bool enable =
+            args.Length > 0
+                ? ParseToggle(args[0], !SettingsManager.Current.showPlayerSpeed)
+                : !SettingsManager.Current.showPlayerSpeed;
         SettingsManager.Current.showPlayerSpeed = enable;
-        if (settings && settings.playerSpeed) settings.playerSpeed.SetActive(enable);
+        if (settings && settings.playerSpeed)
+            settings.playerSpeed.SetActive(enable);
         SettingsManager.Save();
         LogOk($"Speedometer {(enable ? "ON" : "OFF")}.");
     }
@@ -691,7 +971,11 @@ public class DevConsole : MonoBehaviour
     private void CmdGod(string[] args)
     {
         AttributesManager atm = SceneCache.PlayerAttributes;
-        if (!atm) { LogError("Player not found in scene."); return; }
+        if (!atm)
+        {
+            LogError("Player not found in scene.");
+            return;
+        }
 
         bool enable = args.Length > 0 ? ParseToggle(args[0], !atm.invincibility) : !atm.invincibility;
         atm.invincibility = enable;
@@ -702,7 +986,11 @@ public class DevConsole : MonoBehaviour
     {
         AttributesManager atm = SceneCache.PlayerAttributes;
         PlayerScript ps = SceneCache.PlayerRoot ? SceneCache.PlayerRoot.GetComponent<PlayerScript>() : null;
-        if (!atm) { LogError("Player not found."); return; }
+        if (!atm)
+        {
+            LogError("Player not found.");
+            return;
+        }
 
         int maxHp = ps ? ps.maxHealth : 100;
         int amount = args.Length > 0 && TryParseInt(args[0], out int v) ? v : maxHp;
@@ -714,8 +1002,16 @@ public class DevConsole : MonoBehaviour
     private void CmdSetHp(string[] args)
     {
         AttributesManager atm = SceneCache.PlayerAttributes;
-        if (!atm) { LogError("Player not found."); return; }
-        if (args.Length == 0 || !TryParseInt(args[0], out int hp)) { LogError("Usage: hp <amount>"); return; }
+        if (!atm)
+        {
+            LogError("Player not found.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseInt(args[0], out int hp))
+        {
+            LogError("Usage: hp <amount>");
+            return;
+        }
 
         atm.AddHP(Mathf.Max(1, hp));
         LogOk($"Player HP set to {atm.health}.");
@@ -725,8 +1021,16 @@ public class DevConsole : MonoBehaviour
     {
         AttributesManager atm = SceneCache.PlayerAttributes;
         PlayerScript ps = SceneCache.PlayerRoot ? SceneCache.PlayerRoot.GetComponent<PlayerScript>() : null;
-        if (!atm || !ps) { LogError("Player not found."); return; }
-        if (args.Length == 0 || !TryParseInt(args[0], out int maxHp)) { LogError("Usage: maxhp <amount>"); return; }
+        if (!atm || !ps)
+        {
+            LogError("Player not found.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseInt(args[0], out int maxHp))
+        {
+            LogError("Usage: maxhp <amount>");
+            return;
+        }
 
         ps.maxHealth = Mathf.Max(1, maxHp);
         atm.AddHP(ps.maxHealth);
@@ -736,8 +1040,16 @@ public class DevConsole : MonoBehaviour
     private void CmdHurt(string[] args)
     {
         AttributesManager atm = SceneCache.PlayerAttributes;
-        if (!atm) { LogError("Player not found."); return; }
-        if (args.Length == 0 || !TryParseInt(args[0], out int dmg)) { LogError("Usage: hurt <amount>"); return; }
+        if (!atm)
+        {
+            LogError("Player not found.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseInt(args[0], out int dmg))
+        {
+            LogError("Usage: hurt <amount>");
+            return;
+        }
 
         atm.DealDamage(atm.gameObject, Mathf.Max(1, dmg));
         LogOk($"Dealt {dmg} damage (HP: {atm.health}).");
@@ -746,7 +1058,11 @@ public class DevConsole : MonoBehaviour
     private void CmdKillMe(string[] args)
     {
         AttributesManager atm = SceneCache.PlayerAttributes;
-        if (!atm) { LogError("Player not found."); return; }
+        if (!atm)
+        {
+            LogError("Player not found.");
+            return;
+        }
 
         atm.invincibility = false;
         atm.AddHP(0);
@@ -757,8 +1073,16 @@ public class DevConsole : MonoBehaviour
     private void CmdSpeed(string[] args)
     {
         PlayerMovement pm = SceneCache.PlayerMovement;
-        if (!pm) { LogError("PlayerMovement not found."); return; }
-        if (args.Length == 0 || !TryParseFloat(args[0], out float spd)) { LogError("Usage: speed <value> (default 12)"); return; }
+        if (!pm)
+        {
+            LogError("PlayerMovement not found.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseFloat(args[0], out float spd))
+        {
+            LogError("Usage: speed <value> (default 12)");
+            return;
+        }
 
         pm.walkSpeed = Mathf.Clamp(spd, 1f, 200f);
         pm.desiredMoveSpeed = pm.walkSpeed;
@@ -769,8 +1093,16 @@ public class DevConsole : MonoBehaviour
     private void CmdSlideSpeed(string[] args)
     {
         PlayerMovement pm = SceneCache.PlayerMovement;
-        if (!pm) { LogError("PlayerMovement not found."); return; }
-        if (args.Length == 0 || !TryParseFloat(args[0], out float spd)) { LogError("Usage: slidespeed <value> (default 15)"); return; }
+        if (!pm)
+        {
+            LogError("PlayerMovement not found.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseFloat(args[0], out float spd))
+        {
+            LogError("Usage: slidespeed <value> (default 15)");
+            return;
+        }
 
         pm.slideSpeed = Mathf.Clamp(spd, 1f, 200f);
         LogOk($"Slide speed set to {pm.slideSpeed}.");
@@ -779,8 +1111,16 @@ public class DevConsole : MonoBehaviour
     private void CmdJump(string[] args)
     {
         PlayerMovement pm = SceneCache.PlayerMovement;
-        if (!pm) { LogError("PlayerMovement not found."); return; }
-        if (args.Length == 0 || !TryParseFloat(args[0], out float j)) { LogError("Usage: jump <value> (default 10)"); return; }
+        if (!pm)
+        {
+            LogError("PlayerMovement not found.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseFloat(args[0], out float j))
+        {
+            LogError("Usage: jump <value> (default 10)");
+            return;
+        }
 
         pm.jumpForce = Mathf.Clamp(j, 1f, 150f);
         LogOk($"Jump force set to {pm.jumpForce}.");
@@ -811,8 +1151,16 @@ public class DevConsole : MonoBehaviour
     private void CmdBhop(string[] args)
     {
         PlayerMovement pm = SceneCache.PlayerMovement;
-        if (!pm) { LogError("PlayerMovement not found."); return; }
-        if (args.Length == 0 || !TryParseInt(args[0], out int stacks)) { LogError("Usage: bhop <maxStacks> (default 4)"); return; }
+        if (!pm)
+        {
+            LogError("PlayerMovement not found.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseInt(args[0], out int stacks))
+        {
+            LogError("Usage: bhop <maxStacks> (default 4)");
+            return;
+        }
 
         pm.maxJumpStrikes = Mathf.Clamp(stacks, 0, 100);
         LogOk($"Max bunny-hop stacks set to {pm.maxJumpStrikes}.");
@@ -821,7 +1169,11 @@ public class DevConsole : MonoBehaviour
     private void CmdNoclip(string[] args)
     {
         PlayerMovement pm = SceneCache.PlayerMovement;
-        if (!pm) { LogError("PlayerMovement not found."); return; }
+        if (!pm)
+        {
+            LogError("PlayerMovement not found.");
+            return;
+        }
 
         bool enable = args.Length > 0 ? ParseToggle(args[0], !pm.noclip) : !pm.noclip;
         pm.SetNoclip(enable);
@@ -830,7 +1182,11 @@ public class DevConsole : MonoBehaviour
 
     private void CmdFov(string[] args)
     {
-        if (args.Length == 0 || !TryParseInt(args[0], out int fov)) { LogError("Usage: fov <50..140>"); return; }
+        if (args.Length == 0 || !TryParseInt(args[0], out int fov))
+        {
+            LogError("Usage: fov <50..140>");
+            return;
+        }
 
         fov = Mathf.Clamp(fov, 50, 140);
         CameraEffects.SetCachedFov(fov);
@@ -842,7 +1198,11 @@ public class DevConsole : MonoBehaviour
     private void CmdPos(string[] args)
     {
         GameObject playerRoot = SceneCache.PlayerRoot;
-        if (!playerRoot) { LogError("Player not found."); return; }
+        if (!playerRoot)
+        {
+            LogError("Player not found.");
+            return;
+        }
 
         Vector3 p = playerRoot.transform.position;
         LogInfo($"Player position: {p.x:0.00} {p.y:0.00} {p.z:0.00}");
@@ -851,16 +1211,24 @@ public class DevConsole : MonoBehaviour
     private void CmdTeleport(string[] args)
     {
         GameObject playerRoot = SceneCache.PlayerRoot;
-        if (!playerRoot) { LogError("Player not found."); return; }
+        if (!playerRoot)
+        {
+            LogError("Player not found.");
+            return;
+        }
 
         Vector3 dest;
         if (args.Length == 1)
         {
             string key = args[0].ToLowerInvariant();
-            if (key == "house1") dest = new Vector3(-31.3f, 10.6f, 31.4f);
-            else if (key == "house2") dest = new Vector3(28.5f, 3.4f, 20.5f);
-            else if (key == "spawn" || key == "start") dest = new Vector3(9.38f, 1.5f, -25.5f);
-            else if (key == "secret") dest = new Vector3(39.0f, 9.2f, 40.0f);
+            if (key == "house1")
+                dest = new Vector3(-31.3f, 10.6f, 31.4f);
+            else if (key == "house2")
+                dest = new Vector3(28.5f, 3.4f, 20.5f);
+            else if (key == "spawn" || key == "start")
+                dest = new Vector3(9.38f, 1.5f, -25.5f);
+            else if (key == "secret")
+                dest = new Vector3(39.0f, 9.2f, 40.0f);
             else if (key == "capybara" && propTemplates.TryGetValue("capybara", out GameObject capy) && capy)
                 dest = capy.transform.position + Vector3.up * 1.2f + capy.transform.forward * 2f;
             else
@@ -869,7 +1237,12 @@ public class DevConsole : MonoBehaviour
                 return;
             }
         }
-        else if (args.Length >= 3 && TryParseFloat(args[0], out float x) && TryParseFloat(args[1], out float y) && TryParseFloat(args[2], out float z))
+        else if (
+            args.Length >= 3
+            && TryParseFloat(args[0], out float x)
+            && TryParseFloat(args[1], out float y)
+            && TryParseFloat(args[2], out float z)
+        )
         {
             dest = new Vector3(x, y, z);
         }
@@ -900,7 +1273,11 @@ public class DevConsole : MonoBehaviour
         WaveSpawner ws = FindAnyObjectByType<WaveSpawner>();
         WeaponSwitching switcher = ws ? ws.WeaponSwitchingRef : FindAnyObjectByType<WeaponSwitching>();
         Transform holder = ws && ws.WeaponHolder ? ws.WeaponHolder.transform : (switcher ? switcher.transform : null);
-        if (!switcher || !holder) { LogError("WeaponHolder / WeaponSwitching not found in scene."); return; }
+        if (!switcher || !holder)
+        {
+            LogError("WeaponHolder / WeaponSwitching not found in scene.");
+            return;
+        }
 
         string key = args[0].ToLowerInvariant();
         if (key == "all")
@@ -922,23 +1299,32 @@ public class DevConsole : MonoBehaviour
             LogError($"Weapon '{key}' not found. Options: glock, tommy, ak47, shotgun, mg3, malorian, all.");
     }
 
-    private bool GrantSingleWeapon(string key, WaveSpawner ws, WeaponSwitching switcher, Transform holder, bool selectNow)
+    private bool GrantSingleWeapon(
+        string key,
+        WaveSpawner ws,
+        WeaponSwitching switcher,
+        Transform holder,
+        bool selectNow
+    )
     {
         GameObject weaponObj = null;
 
         if (key == "glock" || key == "pistol")
         {
             Transform existing = holder.Find("Glock");
-            if (existing) weaponObj = existing.gameObject;
+            if (existing)
+                weaponObj = existing.gameObject;
         }
         else if (key == "malorian" || key == "silverhand")
         {
             Transform existing = holder.Find("Malorian");
-            if (existing) weaponObj = existing.gameObject;
+            if (existing)
+                weaponObj = existing.gameObject;
             else
             {
                 WeaponPickUp wp = FindAnyObjectByType<WeaponPickUp>(FindObjectsInactive.Include);
-                if (wp && wp.MalorianObject) weaponObj = wp.MalorianObject;
+                if (wp && wp.MalorianObject)
+                    weaponObj = wp.MalorianObject;
             }
         }
         else if (ws)
@@ -946,7 +1332,8 @@ public class DevConsole : MonoBehaviour
             weaponObj = ws.GetMilestoneWeaponObject(key);
         }
 
-        if (!weaponObj) return false;
+        if (!weaponObj)
+            return false;
 
         if (weaponObj.transform.parent != holder)
             weaponObj.transform.SetParent(holder, false);
@@ -968,7 +1355,11 @@ public class DevConsole : MonoBehaviour
     private void CmdAmmo(string[] args)
     {
         Weapon w = SceneCache.WeaponManager ? SceneCache.WeaponManager.heldWeapon : null;
-        if (!w) { LogError("No active weapon."); return; }
+        if (!w)
+        {
+            LogError("No active weapon.");
+            return;
+        }
 
         int amount = args.Length > 0 && TryParseInt(args[0], out int v) ? v : 999;
         w.RefillAmmo(amount);
@@ -985,8 +1376,16 @@ public class DevConsole : MonoBehaviour
     private void CmdDamage(string[] args)
     {
         Weapon w = SceneCache.WeaponManager ? SceneCache.WeaponManager.heldWeapon : null;
-        if (!w) { LogError("No active weapon."); return; }
-        if (args.Length == 0 || !TryParseInt(args[0], out int dmg)) { LogError("Usage: damage <value>"); return; }
+        if (!w)
+        {
+            LogError("No active weapon.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseInt(args[0], out int dmg))
+        {
+            LogError("Usage: damage <value>");
+            return;
+        }
 
         w.SetConsoleDamage(dmg);
         LogOk($"{w.DisplayName} damage set to {w.damage}.");
@@ -995,8 +1394,16 @@ public class DevConsole : MonoBehaviour
     private void CmdFireRate(string[] args)
     {
         Weapon w = SceneCache.WeaponManager ? SceneCache.WeaponManager.heldWeapon : null;
-        if (!w) { LogError("No active weapon."); return; }
-        if (args.Length == 0 || !TryParseFloat(args[0], out float rate)) { LogError("Usage: firerate <shotsPerSecond>"); return; }
+        if (!w)
+        {
+            LogError("No active weapon.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseFloat(args[0], out float rate))
+        {
+            LogError("Usage: firerate <shotsPerSecond>");
+            return;
+        }
 
         w.SetConsoleFireRate(rate);
         LogOk($"{w.DisplayName} fire rate set to {w.FireRate:0.##} shots/sec.");
@@ -1005,8 +1412,16 @@ public class DevConsole : MonoBehaviour
     private void CmdPellets(string[] args)
     {
         Weapon w = SceneCache.WeaponManager ? SceneCache.WeaponManager.heldWeapon : null;
-        if (!w) { LogError("No active weapon."); return; }
-        if (args.Length == 0 || !TryParseInt(args[0], out int count)) { LogError("Usage: pellets <count> [spreadDeg]"); return; }
+        if (!w)
+        {
+            LogError("No active weapon.");
+            return;
+        }
+        if (args.Length == 0 || !TryParseInt(args[0], out int count))
+        {
+            LogError("Usage: pellets <count> [spreadDeg]");
+            return;
+        }
 
         w.pelletCount = Mathf.Clamp(count, 1, 64);
         if (args.Length >= 2 && TryParseFloat(args[1], out float spread))
@@ -1028,7 +1443,9 @@ public class DevConsole : MonoBehaviour
     {
         if (args.Length == 0)
         {
-            LogInfo($"Upgrades -> Damage: {WeaponUpgrades.DamageLevel}, Mag: {WeaponUpgrades.MagSizeLevel}, Reload: {WeaponUpgrades.ReloadSpeedLevel}/{WeaponUpgrades.MaxReloadLevels}");
+            LogInfo(
+                $"Upgrades -> Damage: {WeaponUpgrades.DamageLevel}, Mag: {WeaponUpgrades.MagSizeLevel}, Reload: {WeaponUpgrades.ReloadSpeedLevel}/{WeaponUpgrades.MaxReloadLevels}"
+            );
             return;
         }
 
@@ -1043,27 +1460,35 @@ public class DevConsole : MonoBehaviour
         {
             int lvl = args.Length >= 2 && TryParseInt(args[1], out int m) ? m : 10;
             WeaponUpgrades.SetLevels(lvl, lvl, WeaponUpgrades.MaxReloadLevels);
-            LogOk($"Maxed upgrades -> Damage: {WeaponUpgrades.DamageLevel}, Mag: {WeaponUpgrades.MagSizeLevel}, Reload: {WeaponUpgrades.ReloadSpeedLevel}.");
+            LogOk(
+                $"Maxed upgrades -> Damage: {WeaponUpgrades.DamageLevel}, Mag: {WeaponUpgrades.MagSizeLevel}, Reload: {WeaponUpgrades.ReloadSpeedLevel}."
+            );
             return;
         }
 
         int targetLvl = args.Length >= 2 && TryParseInt(args[1], out int v) ? v : -1;
         if (kind == "dmg" || kind == "damage")
         {
-            if (targetLvl >= 0) WeaponUpgrades.SetLevels(targetLvl, WeaponUpgrades.MagSizeLevel, WeaponUpgrades.ReloadSpeedLevel);
-            else WeaponUpgrades.AddDamageLevel();
+            if (targetLvl >= 0)
+                WeaponUpgrades.SetLevels(targetLvl, WeaponUpgrades.MagSizeLevel, WeaponUpgrades.ReloadSpeedLevel);
+            else
+                WeaponUpgrades.AddDamageLevel();
             LogOk($"Damage upgrade level: {WeaponUpgrades.DamageLevel}.");
         }
         else if (kind == "mag" || kind == "magsize")
         {
-            if (targetLvl >= 0) WeaponUpgrades.SetLevels(WeaponUpgrades.DamageLevel, targetLvl, WeaponUpgrades.ReloadSpeedLevel);
-            else WeaponUpgrades.AddMagSizeLevel();
+            if (targetLvl >= 0)
+                WeaponUpgrades.SetLevels(WeaponUpgrades.DamageLevel, targetLvl, WeaponUpgrades.ReloadSpeedLevel);
+            else
+                WeaponUpgrades.AddMagSizeLevel();
             LogOk($"Mag size upgrade level: {WeaponUpgrades.MagSizeLevel}.");
         }
         else if (kind == "reload")
         {
-            if (targetLvl >= 0) WeaponUpgrades.SetLevels(WeaponUpgrades.DamageLevel, WeaponUpgrades.MagSizeLevel, targetLvl);
-            else WeaponUpgrades.AddReloadSpeedLevel();
+            if (targetLvl >= 0)
+                WeaponUpgrades.SetLevels(WeaponUpgrades.DamageLevel, WeaponUpgrades.MagSizeLevel, targetLvl);
+            else
+                WeaponUpgrades.AddReloadSpeedLevel();
             LogOk($"Reload upgrade level: {WeaponUpgrades.ReloadSpeedLevel}/{WeaponUpgrades.MaxReloadLevels}.");
         }
         else
@@ -1075,7 +1500,11 @@ public class DevConsole : MonoBehaviour
     private void CmdWave(string[] args)
     {
         WaveSpawner ws = FindAnyObjectByType<WaveSpawner>();
-        if (!ws) { LogError("WaveSpawner not found in scene."); return; }
+        if (!ws)
+        {
+            LogError("WaveSpawner not found in scene.");
+            return;
+        }
         if (args.Length == 0 || !TryParseInt(args[0], out int waveNum))
         {
             LogInfo($"Current/Next wave: {ws.nextWave + 1} of {ws.WaveCount}. Usage: wave <1..{ws.WaveCount}>");
@@ -1089,7 +1518,11 @@ public class DevConsole : MonoBehaviour
     private void CmdStartWave(string[] args)
     {
         WaveSpawner ws = FindAnyObjectByType<WaveSpawner>();
-        if (!ws) { LogError("WaveSpawner not found in scene."); return; }
+        if (!ws)
+        {
+            LogError("WaveSpawner not found in scene.");
+            return;
+        }
         if (args.Length == 0 || !TryParseInt(args[0], out int waveNum))
         {
             LogError($"Usage: startwave <1..{ws.WaveCount}>");
@@ -1109,7 +1542,11 @@ public class DevConsole : MonoBehaviour
     private void CmdDifficulty(string[] args)
     {
         WaveSpawner ws = FindAnyObjectByType<WaveSpawner>();
-        if (!ws) { LogError("WaveSpawner not found in scene."); return; }
+        if (!ws)
+        {
+            LogError("WaveSpawner not found in scene.");
+            return;
+        }
 
         if (args.Length == 0)
         {
@@ -1117,9 +1554,15 @@ public class DevConsole : MonoBehaviour
             LogInfo($"Current Difficulty: {ws.DifficultyLabel}");
             if (cur != null)
             {
-                Log($"  Mago: spd {cur.magoSpeed}, dmg {cur.magoDamage}, cd {cur.magoAttackSpeed:0.##}s, fan={(cur.magoAbility ? $"{cur.magoProjectileCount}x/{cur.magoProjectileDegree}deg" : "OFF")}");
-                Log($"  Runner: spd {cur.runnerSpeed}, dmg {cur.runnerDamage}, cd {cur.runnerAttackSpeed:0.##}s, dash={(cur.runnerAbility ? $"{cur.runnerDashSpeedMultiplier}x" : "OFF")}");
-                Log($"  Rambo: spd {cur.ramboSpeed}, dmg {cur.ramboDamage}, cd {cur.ramboAttackSpeed:0.##}s, mag {cur.ramboMaxAmmo}, lead={(cur.ramboAbility ? "ON" : "OFF")}");
+                Log(
+                    $"  Mago: spd {cur.magoSpeed}, dmg {cur.magoDamage}, cd {cur.magoAttackSpeed:0.##}s, fan={(cur.magoAbility ? $"{cur.magoProjectileCount}x/{cur.magoProjectileDegree}deg" : "OFF")}"
+                );
+                Log(
+                    $"  Runner: spd {cur.runnerSpeed}, dmg {cur.runnerDamage}, cd {cur.runnerAttackSpeed:0.##}s, dash={(cur.runnerAbility ? $"{cur.runnerDashSpeedMultiplier}x" : "OFF")}"
+                );
+                Log(
+                    $"  Rambo: spd {cur.ramboSpeed}, dmg {cur.ramboDamage}, cd {cur.ramboAttackSpeed:0.##}s, mag {cur.ramboMaxAmmo}, lead={(cur.ramboAbility ? "ON" : "OFF")}"
+                );
             }
             LogInfo("Usage: difficulty <1..15 | easy | normal | hard | veryhard | insane | nightmare | reset>");
             return;
@@ -1188,19 +1631,23 @@ public class DevConsole : MonoBehaviour
                 ramboReloadTime = 1,
                 ramboMaxAmmo = 40,
                 ramboAbility = true,
-                spawnRate = 0.75f
+                spawnRate = 0.75f,
             };
             label = "NIGHTMARE (Beyond Wave 15 - 7-orb Mago, 12x Dash Runner, Minigun Lead Rambo!)";
         }
 
         if (chosen == null)
         {
-            LogError($"Unknown difficulty '{arg}'. Use: 1..{ws.WaveCount}, easy, normal, hard, veryhard, insane, nightmare, or reset.");
+            LogError(
+                $"Unknown difficulty '{arg}'. Use: 1..{ws.WaveCount}, easy, normal, hard, veryhard, insane, nightmare, or reset."
+            );
             return;
         }
 
         ws.SetDifficultyOverride(chosen, label);
-        LogOk($"Difficulty set to {label}! Applied to all {SceneCache.AliveEnemyCount} alive enemy/enemies & future spawns.");
+        LogOk(
+            $"Difficulty set to {label}! Applied to all {SceneCache.AliveEnemyCount} alive enemy/enemies & future spawns."
+        );
     }
 
     private void CmdProps(string[] args)
@@ -1264,14 +1711,16 @@ public class DevConsole : MonoBehaviour
         int count = list.Count;
         for (int i = list.Count - 1; i >= 0; i--)
         {
-            if (list[i]) list[i].KillEnemy(false);
+            if (list[i])
+                list[i].KillEnemy(false);
         }
         return count;
     }
 
     private void CmdFreezeAI(string[] args)
     {
-        bool enable = args.Length > 0 ? ParseToggle(args[0], !EnemyStateManager.FreezeAllAI) : !EnemyStateManager.FreezeAllAI;
+        bool enable =
+            args.Length > 0 ? ParseToggle(args[0], !EnemyStateManager.FreezeAllAI) : !EnemyStateManager.FreezeAllAI;
         EnemyStateManager.FreezeAllAI = enable;
         LogOk($"Enemy AI {(enable ? "FROZEN" : "UNFROZEN")}.");
     }
@@ -1295,7 +1744,14 @@ public class DevConsole : MonoBehaviour
         string[] types = { "mago", "runner", "rambo" };
         for (int i = 0; i < count; i++)
         {
-            if (SpawnEnemyType(types[i % types.Length], 1, silent: true, extraSpread: Mathf.Clamp(Mathf.Sqrt(count) * 1.1f, 2.5f, 25f)) > 0)
+            if (
+                SpawnEnemyType(
+                    types[i % types.Length],
+                    1,
+                    silent: true,
+                    extraSpread: Mathf.Clamp(Mathf.Sqrt(count) * 1.1f, 2.5f, 25f)
+                ) > 0
+            )
                 spawned++;
         }
         LogOk($"Spawned mixed horde of {spawned} enemies!");
@@ -1304,7 +1760,11 @@ public class DevConsole : MonoBehaviour
     private void CmdWin(string[] args)
     {
         WaveSpawner ws = FindAnyObjectByType<WaveSpawner>();
-        if (!ws) { LogError("WaveSpawner not found."); return; }
+        if (!ws)
+        {
+            LogError("WaveSpawner not found.");
+            return;
+        }
         SetOpen(false);
         ws.TriggerWinFromConsole();
     }
@@ -1346,14 +1806,30 @@ public class DevConsole : MonoBehaviour
             CmdBeer(beerArgs);
             return;
         }
-        if (entity == "healthbeer" || entity == "healthpiwo") { SpawnBeerKind("health", count); return; }
-        if (entity == "ragebeer" || entity == "ragepiwo") { SpawnBeerKind("rage", count); return; }
-        if (entity == "speedbeer" || entity == "speedpiwo") { SpawnBeerKind("speed", count); return; }
+        if (entity == "healthbeer" || entity == "healthpiwo")
+        {
+            SpawnBeerKind("health", count);
+            return;
+        }
+        if (entity == "ragebeer" || entity == "ragepiwo")
+        {
+            SpawnBeerKind("rage", count);
+            return;
+        }
+        if (entity == "speedbeer" || entity == "speedpiwo")
+        {
+            SpawnBeerKind("speed", count);
+            return;
+        }
 
         // Ammo
         if (entity == "ammo" || entity == "ammopack")
         {
-            if (!ammoTemplate) { LogError("Ammo template not found in scene."); return; }
+            if (!ammoTemplate)
+            {
+                LogError("Ammo template not found in scene.");
+                return;
+            }
             SpawnClonedProp(ammoTemplate, "AmmoPack", count, 0f);
             return;
         }
@@ -1414,12 +1890,29 @@ public class DevConsole : MonoBehaviour
             float spread = count > 3 ? Mathf.Clamp(Mathf.Sqrt(count) * 0.65f, 1.5f, 18f) : 0f;
             for (int c = 0; c < count; c++)
             {
-                Vector3 rowOffset = count <= 3
-                    ? fwd * (c * 1.1f)
-                    : new Vector3(UnityEngine.Random.Range(-spread, spread), Mathf.Min(c * 0.03f, 8f), UnityEngine.Random.Range(-spread, spread));
-                if (healthBeerTemplate) { InstantiateTrackedProp(healthBeerTemplate, basePos - right * 1.1f + rowOffset, Quaternion.identity); spawned++; }
-                if (rageBeerTemplate) { InstantiateTrackedProp(rageBeerTemplate, basePos + rowOffset, Quaternion.identity); spawned++; }
-                if (speedBeerTemplate) { InstantiateTrackedProp(speedBeerTemplate, basePos + right * 1.1f + rowOffset, Quaternion.identity); spawned++; }
+                Vector3 rowOffset =
+                    count <= 3
+                        ? fwd * (c * 1.1f)
+                        : new Vector3(
+                            UnityEngine.Random.Range(-spread, spread),
+                            Mathf.Min(c * 0.03f, 8f),
+                            UnityEngine.Random.Range(-spread, spread)
+                        );
+                if (healthBeerTemplate)
+                {
+                    InstantiateTrackedProp(healthBeerTemplate, basePos - right * 1.1f + rowOffset, Quaternion.identity);
+                    spawned++;
+                }
+                if (rageBeerTemplate)
+                {
+                    InstantiateTrackedProp(rageBeerTemplate, basePos + rowOffset, Quaternion.identity);
+                    spawned++;
+                }
+                if (speedBeerTemplate)
+                {
+                    InstantiateTrackedProp(speedBeerTemplate, basePos + right * 1.1f + rowOffset, Quaternion.identity);
+                    spawned++;
+                }
             }
             LogOk($"Spawned {spawned} Piwo beer pickup(s) (Health, Rage, Speed)!");
             return;
@@ -1430,7 +1923,7 @@ public class DevConsole : MonoBehaviour
             "health" or "hp" or "heal" => healthBeerTemplate,
             "rage" or "dmg" or "damage" => rageBeerTemplate,
             "speed" or "fast" => speedBeerTemplate,
-            _ => null
+            _ => null,
         };
 
         if (!tpl)
@@ -1461,20 +1954,25 @@ public class DevConsole : MonoBehaviour
         Quaternion rot = Quaternion.LookRotation(-GetPlayerFlatForward(), Vector3.up);
         for (int i = 0; i < count; i++)
         {
-            Vector3 offset = count > 1
-                ? new Vector3(UnityEngine.Random.Range(-spread, spread), Mathf.Min(i * 0.06f, 12f), UnityEngine.Random.Range(-spread, spread))
-                : Vector3.zero;
+            Vector3 offset =
+                count > 1
+                    ? new Vector3(
+                        UnityEngine.Random.Range(-spread, spread),
+                        Mathf.Min(i * 0.06f, 12f),
+                        UnityEngine.Random.Range(-spread, spread)
+                    )
+                    : Vector3.zero;
             GameObject clone = InstantiateTrackedProp(radioTpl, basePos + offset, rot);
             if (clone && clone.TryGetComponent<RadioSound>(out var rs))
             {
-                if (danikaHouse) rs.PlayDanikaHouse();
-                else rs.PlayStatic();
+                if (danikaHouse)
+                    rs.PlayDanikaHouse();
+                else
+                    rs.PlayStatic();
             }
         }
 
-        LogOk(danikaHouse
-            ? $"Spawned {count} Radio(s) blasting DANIKA HOUSE!"
-            : $"Spawned {count} static Radio(s).");
+        LogOk(danikaHouse ? $"Spawned {count} Radio(s) blasting DANIKA HOUSE!" : $"Spawned {count} static Radio(s).");
     }
 
     private void CmdLaunch(string[] args)
@@ -1503,12 +2001,20 @@ public class DevConsole : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            Vector3 jitter = count > 1
-                ? right * UnityEngine.Random.Range(-0.8f, 0.8f) + up * UnityEngine.Random.Range(-0.5f, 0.5f) + dir * UnityEngine.Random.Range(0f, Mathf.Min(count * 0.05f, 6f))
-                : Vector3.zero;
-            Vector3 shotDir = count > 1
-                ? (dir + right * UnityEngine.Random.Range(-0.18f, 0.18f) + up * UnityEngine.Random.Range(-0.12f, 0.15f)).normalized
-                : dir;
+            Vector3 jitter =
+                count > 1
+                    ? right * UnityEngine.Random.Range(-0.8f, 0.8f)
+                        + up * UnityEngine.Random.Range(-0.5f, 0.5f)
+                        + dir * UnityEngine.Random.Range(0f, Mathf.Min(count * 0.05f, 6f))
+                    : Vector3.zero;
+            Vector3 shotDir =
+                count > 1
+                    ? (
+                        dir
+                        + right * UnityEngine.Random.Range(-0.18f, 0.18f)
+                        + up * UnityEngine.Random.Range(-0.12f, 0.15f)
+                    ).normalized
+                    : dir;
 
             GameObject clone = InstantiateTrackedProp(tpl, origin + jitter, Quaternion.LookRotation(shotDir));
             if (key == "radio" && clone.TryGetComponent<RadioSound>(out var rs))
@@ -1538,7 +2044,11 @@ public class DevConsole : MonoBehaviour
         float duration = args.Length >= 2 && TryParseFloat(args[1], out float d) ? Mathf.Clamp(d, 1f, 600f) : 30f;
 
         PiwoBuffHUD hud = PiwoBuffHUD.EnsureInitialized(piwoIndicatorObj);
-        if (!hud) { LogError("PiwoBuffHUD could not initialize in this scene."); return; }
+        if (!hud)
+        {
+            LogError("PiwoBuffHUD could not initialize in this scene.");
+            return;
+        }
 
         bool didAny = false;
         if (kind == "rage" || kind == "both" || kind == "all")
@@ -1551,12 +2061,14 @@ public class DevConsole : MonoBehaviour
             else
             {
                 int bonus = w ? w.damage : 0;
-                if (w) w.damage += bonus;
+                if (w)
+                    w.damage += bonus;
                 Weapon capW = w;
                 int capBonus = bonus;
                 hud.ActivateOrRefreshBuff(PiwoBuffType.Rage, rageBeerIcon, duration, () =>
                 {
-                    if (capW) capW.damage -= capBonus;
+                    if (capW)
+                        capW.damage -= capBonus;
                 });
             }
             didAny = true;
@@ -1623,7 +2135,8 @@ public class DevConsole : MonoBehaviour
         for (int i = 0; i < hits.Length; i++)
         {
             Collider c = hits[i];
-            if (!c) continue;
+            if (!c)
+                continue;
 
             EnemyStateManager enemy = c.GetComponentInParent<EnemyStateManager>();
             if (enemy && seenEnemies.Add(enemy))
@@ -1644,28 +2157,42 @@ public class DevConsole : MonoBehaviour
         if (SceneCache.BloodExplosion)
             ObjectPoolManager.SpawnParticle(SceneCache.BloodExplosion, center, Quaternion.identity, 1f);
 
-        LogOk($"BOOM! Blasted {blastedProps} prop(s) and obliterated {blastedEnemies} enemy/enemies (radius {radius:0.#}m).");
+        LogOk(
+            $"BOOM! Blasted {blastedProps} prop(s) and obliterated {blastedEnemies} enemy/enemies (radius {radius:0.#}m)."
+        );
     }
 
     private void CmdRain(string[] args)
     {
         RainChance rc = FindAnyObjectByType<RainChance>(FindObjectsInactive.Include);
-        if (!rc) { LogError("Rain object not found in this scene."); return; }
+        if (!rc)
+        {
+            LogError("Rain object not found in this scene.");
+            return;
+        }
 
         bool enable = args.Length > 0 ? ParseToggle(args[0], !rc.IsRaining) : !rc.IsRaining;
         rc.SetRain(enable);
-        LogOk($"Rain {(enable ? "ENABLED (wind shifted to storm profile)" : "DISABLED (wind shifted to clear profile)")}.");
+        LogOk(
+            $"Rain {(enable ? "ENABLED (wind shifted to storm profile)" : "DISABLED (wind shifted to clear profile)")}."
+        );
     }
 
     private void CmdWind(string[] args)
     {
         PsxPineWindController wind = FindAnyObjectByType<PsxPineWindController>(FindObjectsInactive.Include);
-        if (!wind) { LogError("PSXTreeWind controller not found in this scene."); return; }
+        if (!wind)
+        {
+            LogError("PSXTreeWind controller not found in this scene.");
+            return;
+        }
 
         wind.EnsureDefaultProfiles();
         if (args.Length == 0)
         {
-            LogInfo($"Active Wind: [{(int)wind.activeProfile}] {wind.activeProfile} | LiveStrength={wind.CurrentLiveWind:0.00} | Yaw={wind.transform.eulerAngles.y:0}°");
+            LogInfo(
+                $"Active Wind: [{(int)wind.activeProfile}] {wind.activeProfile} | LiveStrength={wind.CurrentLiveWind:0.00} | Yaw={wind.transform.eulerAngles.y:0}°"
+            );
             LogInfo("Profiles: 0=calm, 1=light, 2=breeze, 3=strong, 4=storm, or 'wind random'");
             return;
         }
@@ -1676,17 +2203,25 @@ public class DevConsole : MonoBehaviour
             RainChance rc = FindAnyObjectByType<RainChance>(FindObjectsInactive.Include);
             wind.RandomizeDirection();
             wind.RollWeatherProfile(rc && rc.IsRaining, instant: false);
-            LogOk($"Randomized wind -> [{(int)wind.activeProfile}] {wind.activeProfile}, Yaw={wind.transform.eulerAngles.y:0}°.");
+            LogOk(
+                $"Randomized wind -> [{(int)wind.activeProfile}] {wind.activeProfile}, Yaw={wind.transform.eulerAngles.y:0}°."
+            );
             return;
         }
 
         int idx = -1;
-        if (int.TryParse(key, out int parsed) && parsed >= 0 && parsed <= 4) idx = parsed;
-        else if (key.Contains("calm")) idx = 0;
-        else if (key.Contains("light")) idx = 1;
-        else if (key.Contains("mod") || key.Contains("breeze")) idx = 2;
-        else if (key.Contains("strong") || key.Contains("gust")) idx = 3;
-        else if (key.Contains("storm") || key.Contains("rain") || key.Contains("heavy")) idx = 4;
+        if (int.TryParse(key, out int parsed) && parsed >= 0 && parsed <= 4)
+            idx = parsed;
+        else if (key.Contains("calm"))
+            idx = 0;
+        else if (key.Contains("light"))
+            idx = 1;
+        else if (key.Contains("mod") || key.Contains("breeze"))
+            idx = 2;
+        else if (key.Contains("strong") || key.Contains("gust"))
+            idx = 3;
+        else if (key.Contains("storm") || key.Contains("rain") || key.Contains("heavy"))
+            idx = 4;
 
         if (idx < 0)
         {
@@ -1717,11 +2252,16 @@ public class DevConsole : MonoBehaviour
     {
         WaveSpawner ws = FindAnyObjectByType<WaveSpawner>();
         GameObject door = ws ? ws.SecretDoor : GameObject.Find("SecretDoor");
-        if (!door) { LogError("SecretDoor not found in scene."); return; }
+        if (!door)
+        {
+            LogError("SecretDoor not found in scene.");
+            return;
+        }
 
-        bool open = args.Length > 0
-            ? (args[0].Equals("open", StringComparison.OrdinalIgnoreCase) || ParseToggle(args[0], door.activeSelf))
-            : door.activeSelf;
+        bool open =
+            args.Length > 0
+                ? (args[0].Equals("open", StringComparison.OrdinalIgnoreCase) || ParseToggle(args[0], door.activeSelf))
+                : door.activeSelf;
 
         door.SetActive(!open);
         LogOk($"Secret Malorian door {(open ? "OPENED" : "CLOSED")}.");
@@ -1731,7 +2271,11 @@ public class DevConsole : MonoBehaviour
     {
         WaveSpawner ws = FindAnyObjectByType<WaveSpawner>();
         GameObject ab = ws ? ws.AbilitiesObject : null;
-        if (!ab) { LogError("Abilities object not found in scene."); return; }
+        if (!ab)
+        {
+            LogError("Abilities object not found in scene.");
+            return;
+        }
 
         bool enable = args.Length > 0 ? ParseToggle(args[0], !ab.activeSelf) : !ab.activeSelf;
         ab.SetActive(enable);
@@ -1741,17 +2285,44 @@ public class DevConsole : MonoBehaviour
     private void CmdMusic(string[] args)
     {
         AudioManager am = SceneCache.AudioManager;
-        if (!am) { LogError("AudioManager not found."); return; }
-        if (args.Length == 0) { LogError("Usage: music <arena|start|win|death|stop>"); return; }
+        if (!am)
+        {
+            LogError("AudioManager not found.");
+            return;
+        }
+        if (args.Length == 0)
+        {
+            LogError("Usage: music <arena|start|win|death|stop>");
+            return;
+        }
 
         switch (args[0].ToLowerInvariant())
         {
-            case "arena": am.PlayArenaMusic(); LogOk("Playing Arena soundtrack."); break;
-            case "start": am.PlayStartMusic(); LogOk("Playing Start soundtrack."); break;
-            case "win": am.StopMusic(); am.PlayWinMusic(); LogOk("Playing Win music."); break;
-            case "death": am.StopMusic(); am.PlayDeathMusic(); LogOk("Playing Death music."); break;
-            case "stop": am.StopMusic(); LogOk("Stopped music."); break;
-            default: LogError("Usage: music <arena|start|win|death|stop>"); break;
+            case "arena":
+                am.PlayArenaMusic();
+                LogOk("Playing Arena soundtrack.");
+                break;
+            case "start":
+                am.PlayStartMusic();
+                LogOk("Playing Start soundtrack.");
+                break;
+            case "win":
+                am.StopMusic();
+                am.PlayWinMusic();
+                LogOk("Playing Win music.");
+                break;
+            case "death":
+                am.StopMusic();
+                am.PlayDeathMusic();
+                LogOk("Playing Death music.");
+                break;
+            case "stop":
+                am.StopMusic();
+                LogOk("Stopped music.");
+                break;
+            default:
+                LogError("Usage: music <arena|start|win|death|stop>");
+                break;
         }
     }
 
@@ -1763,7 +2334,8 @@ public class DevConsole : MonoBehaviour
         WaveSpawner ws = FindAnyObjectByType<WaveSpawner>();
         if (!ws)
         {
-            if (!silent) LogError("WaveSpawner not found in scene.");
+            if (!silent)
+                LogError("WaveSpawner not found in scene.");
             return 0;
         }
 
@@ -1772,12 +2344,13 @@ public class DevConsole : MonoBehaviour
             "mago" => ws.MagoPrefab,
             "runner" => ws.RunnerPrefab,
             "rambo" => ws.RamboPrefab,
-            _ => null
+            _ => null,
         };
 
         if (!prefab)
         {
-            if (!silent) LogError($"Enemy prefab '{type}' missing on WaveSpawner.");
+            if (!silent)
+                LogError($"Enemy prefab '{type}' missing on WaveSpawner.");
             return 0;
         }
 
@@ -1787,9 +2360,14 @@ public class DevConsole : MonoBehaviour
 
         for (int i = 0; i < count; i++)
         {
-            Vector3 spread = (count > 1 || extraSpread > 0f)
-                ? new Vector3(UnityEngine.Random.Range(-spreadRange, spreadRange), 0f, UnityEngine.Random.Range(-spreadRange, spreadRange))
-                : Vector3.zero;
+            Vector3 spread =
+                (count > 1 || extraSpread > 0f)
+                    ? new Vector3(
+                        UnityEngine.Random.Range(-spreadRange, spreadRange),
+                        0f,
+                        UnityEngine.Random.Range(-spreadRange, spreadRange)
+                    )
+                    : Vector3.zero;
             Vector3 desired = basePos + spread;
 
             Vector3 spawnPos = desired;
@@ -1811,9 +2389,14 @@ public class DevConsole : MonoBehaviour
         float spread = Mathf.Clamp(Mathf.Sqrt(count) * 0.55f, 1.2f, 22f);
         for (int i = 0; i < count; i++)
         {
-            Vector3 jitter = count > 1
-                ? new Vector3(UnityEngine.Random.Range(-spread, spread), Mathf.Min(i * 0.045f, 14f), UnityEngine.Random.Range(-spread, spread))
-                : Vector3.zero;
+            Vector3 jitter =
+                count > 1
+                    ? new Vector3(
+                        UnityEngine.Random.Range(-spread, spread),
+                        Mathf.Min(i * 0.045f, 14f),
+                        UnityEngine.Random.Range(-spread, spread)
+                    )
+                    : Vector3.zero;
 
             GameObject clone = InstantiateTrackedProp(template, basePos + jitter, template.transform.rotation);
             if (forwardImpulse > 0f && clone && clone.TryGetComponent<Rigidbody>(out var rb))
@@ -1835,7 +2418,8 @@ public class DevConsole : MonoBehaviour
     {
         GameObject clone = Instantiate(template, position, rotation);
         clone.transform.localScale = template.transform.lossyScale;
-        if (!clone.activeSelf) clone.SetActive(true);
+        if (!clone.activeSelf)
+            clone.SetActive(true);
 
         if (clone.TryGetComponent<Rigidbody>(out var rb) && !rb.isKinematic)
         {
@@ -1859,7 +2443,7 @@ public class DevConsole : MonoBehaviour
             "capy" => "capybara",
             "tp" or "paper" => "toiletpaper",
             "trash" or "bag" => "garbage",
-            _ => key
+            _ => key,
         };
     }
 
@@ -1902,8 +2486,10 @@ public class DevConsole : MonoBehaviour
     private static bool ParseToggle(string token, bool fallback)
     {
         string t = token.ToLowerInvariant();
-        if (t == "1" || t == "on" || t == "true" || t == "yes" || t == "enable") return true;
-        if (t == "0" || t == "off" || t == "false" || t == "no" || t == "disable") return false;
+        if (t == "1" || t == "on" || t == "true" || t == "yes" || t == "enable")
+            return true;
+        if (t == "0" || t == "off" || t == "false" || t == "no" || t == "disable")
+            return false;
         return fallback;
     }
 
@@ -1924,17 +2510,22 @@ public class DevConsole : MonoBehaviour
     }
 
     private void LogOk(string msg) => Log($"<color=#7CFC8A>{EscapeRichText(msg)}</color>");
+
     private void LogInfo(string msg) => Log($"<color=#7FD8FF>{EscapeRichText(msg)}</color>");
+
     private void LogWarn(string msg) => Log($"<color=#FFB84D>{EscapeRichText(msg)}</color>");
+
     private void LogError(string msg) => Log($"<color=#FF5C5C>{EscapeRichText(msg)}</color>");
 
     private void RefreshLogText()
     {
-        if (!logText) return;
+        if (!logText)
+            return;
         var sb = new StringBuilder(logLines.Count * 48);
         for (int i = 0; i < logLines.Count; i++)
         {
-            if (i > 0) sb.Append('\n');
+            if (i > 0)
+                sb.Append('\n');
             sb.Append(logLines[i]);
         }
         logText.text = sb.ToString();
@@ -1943,7 +2534,8 @@ public class DevConsole : MonoBehaviour
 
     private void ScrollToBottom()
     {
-        if (!logScrollRect) return;
+        if (!logScrollRect)
+            return;
         Canvas.ForceUpdateCanvases();
         logScrollRect.verticalNormalizedPosition = 0f;
     }
@@ -1998,7 +2590,12 @@ public class DevConsole : MonoBehaviour
         headerRt.sizeDelta = new Vector2(0f, 46f);
         headerObj.GetComponent<Image>().color = new Color(0.14f, 0.03f, 0.02f, 0.96f);
 
-        var headerTxtObj = new GameObject("HeaderText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        var headerTxtObj = new GameObject(
+            "HeaderText",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(TextMeshProUGUI)
+        );
         headerTxtObj.transform.SetParent(headerObj.transform, false);
         RectTransform hTxtRt = headerTxtObj.GetComponent<RectTransform>();
         hTxtRt.anchorMin = Vector2.zero;
@@ -2006,12 +2603,14 @@ public class DevConsole : MonoBehaviour
         hTxtRt.offsetMin = new Vector2(24f, 0f);
         hTxtRt.offsetMax = new Vector2(-24f, 0f);
         TextMeshProUGUI hTmp = headerTxtObj.GetComponent<TextMeshProUGUI>();
-        if (consoleFont) hTmp.font = consoleFont;
+        if (consoleFont)
+            hTmp.font = consoleFont;
         hTmp.fontSize = 22f;
         hTmp.fontStyle = FontStyles.Bold;
         hTmp.color = new Color(0.95f, 0.85f, 0.78f, 0.95f);
         hTmp.alignment = TextAlignmentOptions.MidlineLeft;
-        hTmp.text = "LELDOOM DEVELOPER CONSOLE   |   'help' = COMMANDS   |   TAB = AUTOCOMPLETE   |   UP/DOWN = HISTORY   |   F1 / ESC = CLOSE";
+        hTmp.text =
+            "LELDOOM DEVELOPER CONSOLE   |   'help' = COMMANDS   |   TAB = AUTOCOMPLETE   |   UP/DOWN = HISTORY   |   F1 / ESC = CLOSE";
 
         // Scrollable output area
         var scrollObj = new GameObject("LogScroll", typeof(RectTransform), typeof(ScrollRect));
@@ -2031,7 +2630,12 @@ public class DevConsole : MonoBehaviour
         vpRt.offsetMax = Vector2.zero;
         viewportObj.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.01f);
 
-        var contentObj = new GameObject("Content", typeof(RectTransform), typeof(ContentSizeFitter), typeof(VerticalLayoutGroup));
+        var contentObj = new GameObject(
+            "Content",
+            typeof(RectTransform),
+            typeof(ContentSizeFitter),
+            typeof(VerticalLayoutGroup)
+        );
         contentObj.transform.SetParent(viewportObj.transform, false);
         RectTransform contentRt = contentObj.GetComponent<RectTransform>();
         contentRt.anchorMin = new Vector2(0f, 1f);
@@ -2051,10 +2655,16 @@ public class DevConsole : MonoBehaviour
         vlg.childForceExpandHeight = false;
         vlg.padding = new RectOffset(8, 8, 6, 8);
 
-        var logTxtObj = new GameObject("LogText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        var logTxtObj = new GameObject(
+            "LogText",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(TextMeshProUGUI)
+        );
         logTxtObj.transform.SetParent(contentObj.transform, false);
         TextMeshProUGUI lTmp = logTxtObj.GetComponent<TextMeshProUGUI>();
-        if (consoleFont) lTmp.font = consoleFont;
+        if (consoleFont)
+            lTmp.font = consoleFont;
         lTmp.fontSize = 24f;
         lTmp.color = new Color(0.94f, 0.92f, 0.88f, 1f);
         lTmp.alignment = TextAlignmentOptions.TopLeft;
@@ -2072,7 +2682,13 @@ public class DevConsole : MonoBehaviour
         logScrollRect.scrollSensitivity = 35f;
 
         // Input bar at bottom of console panel
-        var inputBar = new GameObject("InputBar", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(TMP_InputField));
+        var inputBar = new GameObject(
+            "InputBar",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(Image),
+            typeof(TMP_InputField)
+        );
         inputBar.transform.SetParent(panelRoot.transform, false);
         RectTransform barRt = inputBar.GetComponent<RectTransform>();
         barRt.anchorMin = new Vector2(0f, 0f);
@@ -2083,7 +2699,12 @@ public class DevConsole : MonoBehaviour
         inputBar.GetComponent<Image>().color = new Color(0.11f, 0.04f, 0.04f, 0.98f);
 
         // Prompt ">"
-        var promptObj = new GameObject("Prompt", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        var promptObj = new GameObject(
+            "Prompt",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(TextMeshProUGUI)
+        );
         promptObj.transform.SetParent(inputBar.transform, false);
         RectTransform pRt = promptObj.GetComponent<RectTransform>();
         pRt.anchorMin = new Vector2(0f, 0f);
@@ -2092,7 +2713,8 @@ public class DevConsole : MonoBehaviour
         pRt.sizeDelta = new Vector2(42f, 0f);
         pRt.anchoredPosition = new Vector2(10f, 0f);
         TextMeshProUGUI pTmp = promptObj.GetComponent<TextMeshProUGUI>();
-        if (consoleFont) pTmp.font = consoleFont;
+        if (consoleFont)
+            pTmp.font = consoleFont;
         pTmp.fontSize = 30f;
         pTmp.fontStyle = FontStyles.Bold;
         pTmp.color = new Color(0.95f, 0.25f, 0.18f, 1f);
@@ -2109,7 +2731,12 @@ public class DevConsole : MonoBehaviour
         taRt.offsetMin = new Vector2(54f, 6f);
         taRt.offsetMax = new Vector2(-18f, -6f);
 
-        var placeholderObj = new GameObject("Placeholder", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        var placeholderObj = new GameObject(
+            "Placeholder",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(TextMeshProUGUI)
+        );
         placeholderObj.transform.SetParent(textArea.transform, false);
         RectTransform phRt = placeholderObj.GetComponent<RectTransform>();
         phRt.anchorMin = Vector2.zero;
@@ -2117,14 +2744,20 @@ public class DevConsole : MonoBehaviour
         phRt.offsetMin = Vector2.zero;
         phRt.offsetMax = Vector2.zero;
         TextMeshProUGUI phTmp = placeholderObj.GetComponent<TextMeshProUGUI>();
-        if (consoleFont) phTmp.font = consoleFont;
+        if (consoleFont)
+            phTmp.font = consoleFont;
         phTmp.fontSize = 26f;
         phTmp.fontStyle = FontStyles.Italic;
         phTmp.color = new Color(0.75f, 0.68f, 0.65f, 0.45f);
         phTmp.alignment = TextAlignmentOptions.MidlineLeft;
         phTmp.text = "Enter command... (e.g. help, god, give all, spawn radio, spawn petokutka, party)";
 
-        var inputTextObj = new GameObject("Text", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        var inputTextObj = new GameObject(
+            "Text",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(TextMeshProUGUI)
+        );
         inputTextObj.transform.SetParent(textArea.transform, false);
         RectTransform itRt = inputTextObj.GetComponent<RectTransform>();
         itRt.anchorMin = Vector2.zero;
@@ -2132,7 +2765,8 @@ public class DevConsole : MonoBehaviour
         itRt.offsetMin = Vector2.zero;
         itRt.offsetMax = Vector2.zero;
         TextMeshProUGUI itTmp = inputTextObj.GetComponent<TextMeshProUGUI>();
-        if (consoleFont) itTmp.font = consoleFont;
+        if (consoleFont)
+            itTmp.font = consoleFont;
         itTmp.fontSize = 26f;
         itTmp.color = new Color(0.98f, 0.96f, 0.92f, 1f);
         itTmp.alignment = TextAlignmentOptions.MidlineLeft;
@@ -2141,7 +2775,8 @@ public class DevConsole : MonoBehaviour
         inputField.textViewport = taRt;
         inputField.textComponent = itTmp;
         inputField.placeholder = phTmp;
-        if (consoleFont) inputField.fontAsset = consoleFont;
+        if (consoleFont)
+            inputField.fontAsset = consoleFont;
         inputField.pointSize = 26f;
         inputField.lineType = TMP_InputField.LineType.SingleLine;
         inputField.caretColor = new Color(1f, 0.35f, 0.25f, 1f);

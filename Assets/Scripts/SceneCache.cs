@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -6,6 +7,7 @@ using UnityEngine.Audio;
 /// to avoid repeated GameObject.Find and temporary AudioSource GameObject allocations.
 /// Automatically refreshes cached references if objects are destroyed on scene change.
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class SceneCache
 {
     private static GameObject playerRoot;
@@ -68,7 +70,8 @@ public static class SceneCache
     {
         get
         {
-            if (playerRoot == null) playerRoot = GameObject.Find("Player");
+            if (playerRoot == null)
+                playerRoot = GameObject.Find("Player");
             return playerRoot;
         }
     }
@@ -100,7 +103,8 @@ public static class SceneCache
             if (playerObject == null)
             {
                 var go = GameObject.Find("PlayerObject");
-                if (go != null) playerObject = go.transform;
+                if (go != null)
+                    playerObject = go.transform;
             }
             return playerObject;
         }
@@ -123,7 +127,8 @@ public static class SceneCache
             if (playerCamera == null)
             {
                 var go = GameObject.Find("Camera");
-                if (go != null) playerCamera = go.GetComponent<Camera>();
+                if (go != null)
+                    playerCamera = go.GetComponent<Camera>();
             }
             return playerCamera;
         }
@@ -133,7 +138,8 @@ public static class SceneCache
     {
         get
         {
-            if (canvasObject == null) canvasObject = GameObject.Find("Canvas");
+            if (canvasObject == null)
+                canvasObject = GameObject.Find("Canvas");
             return canvasObject;
         }
     }
@@ -155,7 +161,8 @@ public static class SceneCache
             if (audioManager == null)
             {
                 var go = GameObject.Find("AudioManager");
-                if (go != null) audioManager = go.GetComponent<AudioManager>();
+                if (go != null)
+                    audioManager = go.GetComponent<AudioManager>();
             }
             return audioManager;
         }
@@ -168,18 +175,31 @@ public static class SceneCache
             if (weaponManager == null)
             {
                 var go = GameObject.Find("WeaponManager");
-                if (go != null) weaponManager = go.GetComponent<WeaponManager>();
+                if (go != null)
+                    weaponManager = go.GetComponent<WeaponManager>();
             }
             return weaponManager;
         }
     }
 
-    public static GameObject MagoProjectile => magoProjectile != null ? magoProjectile : (magoProjectile = GameObject.Find("MagoProjectile"));
-    public static GameObject RamboProjectile => ramboProjectile != null ? ramboProjectile : (ramboProjectile = GameObject.Find("RamboProjectile"));
-    public static GameObject RamboLeadProjectile => ramboLeadProjectile != null ? ramboLeadProjectile : (ramboLeadProjectile = GameObject.Find("RamboLeadProjectile"));
-    public static GameObject MagoProjectileImpact => magoProjectileImpact != null ? magoProjectileImpact : (magoProjectileImpact = GameObject.Find("MagoProjectileImpact"));
-    public static GameObject RamboProjectileImpact => ramboProjectileImpact != null ? ramboProjectileImpact : (ramboProjectileImpact = GameObject.Find("RamboProjectileImpact"));
-    public static GameObject BloodExplosion => bloodExplosion != null ? bloodExplosion : (bloodExplosion = GameObject.Find("BloodExplosion"));
+    public static GameObject MagoProjectile =>
+        magoProjectile != null ? magoProjectile : (magoProjectile = GameObject.Find("MagoProjectile"));
+    public static GameObject RamboProjectile =>
+        ramboProjectile != null ? ramboProjectile : (ramboProjectile = GameObject.Find("RamboProjectile"));
+    public static GameObject RamboLeadProjectile =>
+        ramboLeadProjectile != null
+            ? ramboLeadProjectile
+            : (ramboLeadProjectile = GameObject.Find("RamboLeadProjectile"));
+    public static GameObject MagoProjectileImpact =>
+        magoProjectileImpact != null
+            ? magoProjectileImpact
+            : (magoProjectileImpact = GameObject.Find("MagoProjectileImpact"));
+    public static GameObject RamboProjectileImpact =>
+        ramboProjectileImpact != null
+            ? ramboProjectileImpact
+            : (ramboProjectileImpact = GameObject.Find("RamboProjectileImpact"));
+    public static GameObject BloodExplosion =>
+        bloodExplosion != null ? bloodExplosion : (bloodExplosion = GameObject.Find("BloodExplosion"));
     public static GameObject AmmoPack => ammoPack != null ? ammoPack : (ammoPack = GameObject.Find("Ammo1"));
 
     /// <summary>
@@ -187,7 +207,8 @@ public static class SceneCache
     /// </summary>
     public static void PlayPooledSFX(AudioClip clip, AudioMixer mixer)
     {
-        if (clip == null) return;
+        if (clip == null)
+            return;
 
         if (pooledSfxSource == null)
         {

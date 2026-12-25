@@ -15,8 +15,6 @@ Material:
   - _SPECULARHIGHLIGHTS_OFF
   - _ENVIRONMENTREFLECTIONS_OFF
   - _FADING
-  - _NORMALMAP
-  - _SCALEMAP
   - _SIMPLE_LIGHTING
   m_InvalidKeywords: []
   m_LightmapFlags: 6

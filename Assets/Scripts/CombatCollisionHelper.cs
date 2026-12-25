@@ -20,15 +20,18 @@ public static class CombatCollisionHelper
 
     public static bool ShouldIgnoreProjectileHit(Collider other)
     {
-        if (!other || other.isTrigger) return true;
+        if (!other || other.isTrigger)
+            return true;
         GameObject go = other.gameObject;
         return go.name == EnemyObjectName || go.CompareTag(PickablesTag) || go.CompareTag(ProjectileTag);
     }
 
     public static bool TryDamagePlayerFromCollider(Collider other, int damage)
     {
-        if (!other || other.gameObject.name != PlayerObjectName) return false;
-        if (!other.TryGetComponent<AttributesManager>(out var atm)) return false;
+        if (!other || other.gameObject.name != PlayerObjectName)
+            return false;
+        if (!other.TryGetComponent<AttributesManager>(out var atm))
+            return false;
 
         atm.DealDamage(atm.gameObject, damage);
         return true;
@@ -41,11 +44,15 @@ public static class CombatCollisionHelper
         float minImpactSpeed,
         AudioManager audioManager,
         AttributesManager playerHealth,
-        PlayerScript playerScript)
+        PlayerScript playerScript
+    )
     {
-        if (!isSliding || currentMoveSpeed <= minImpactSpeed) return false;
-        if (collision.gameObject.name != EnemyObjectName) return false;
-        if (!collision.transform.TryGetComponent<AttributesManager>(out var enemyAtm)) return false;
+        if (!isSliding || currentMoveSpeed <= minImpactSpeed)
+            return false;
+        if (collision.gameObject.name != EnemyObjectName)
+            return false;
+        if (!collision.transform.TryGetComponent<AttributesManager>(out var enemyAtm))
+            return false;
 
         enemyAtm.DealDamage(enemyAtm.gameObject, 50, guaranteeAmmoDrop: true);
 

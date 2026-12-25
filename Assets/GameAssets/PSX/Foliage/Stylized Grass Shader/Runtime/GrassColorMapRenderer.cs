@@ -6,6 +6,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 #if URP
@@ -20,6 +21,7 @@ namespace StylizedGrass
     [AddComponentMenu("Stylized Grass/Colormap Renderer")]
     [ExecuteInEditMode]
     [HelpURL(("http://staggart.xyz/unity/stylized-grass-shader/sgs-docs/?section=blending-with-terrain-colors"))]
+    [NoAutoStaticsCleanup]
     public class GrassColorMapRenderer : MonoBehaviour
     {
         public static GrassColorMapRenderer Instance;
@@ -103,7 +105,7 @@ namespace StylizedGrass
         public void AssignVegetationStudioMeshTerrains()
         {
             #if VEGETATION_STUDIO_PRO
-            AwesomeTechnologies.MeshTerrains.MeshTerrain[] terrains = GameObject.FindObjectsOfType<AwesomeTechnologies.MeshTerrains.MeshTerrain>();
+            AwesomeTechnologies.MeshTerrains.MeshTerrain[] terrains = FindObjectsByType<AwesomeTechnologies.MeshTerrains.MeshTerrain>(FindObjectsInactive.Exclude);
 
             for (int i = 0; i < terrains.Length; i++)
             {

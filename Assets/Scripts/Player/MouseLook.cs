@@ -1,9 +1,12 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+[NoAutoStaticsCleanup]
 public class MouseLook : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Transform orientation;
+    [SerializeField]
+    private Transform orientation;
 
     private float xRotation;
     private float yRotation;
@@ -39,7 +42,8 @@ public class MouseLook : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f) return;
+        if (Time.timeScale == 0f)
+            return;
 
         // GameInput.LookDelta is already scaled 1:1 with legacy Mouse X/Y sensitivity
         Vector2 look = GameInput.LookDelta;

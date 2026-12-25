@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -5,6 +6,7 @@ using UnityEngine.Rendering;
 /// Scene-scoped, zero-allocation pool for crisp bullet impact sparks/debris and bullet hole decals.
 /// Replaces flat pixelated dust puffs with directional surface sparks + pooled surface-aligned bullet holes.
 /// </summary>
+[NoAutoStaticsCleanup]
 public class BulletImpactFX : MonoBehaviour
 {
     private const int SparkPoolSize = 14;
@@ -27,12 +29,20 @@ public class BulletImpactFX : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => instance = null;
 
-    public static void SpawnImpact(Vector3 point, Vector3 normal, Transform hitSurface, bool spawnParticles = true, bool spawnDecal = true)
+    public static void SpawnImpact(
+        Vector3 point,
+        Vector3 normal,
+        Transform hitSurface,
+        bool spawnParticles = true,
+        bool spawnDecal = true
+    )
     {
-        if (!spawnParticles && !spawnDecal) return;
+        if (!spawnParticles && !spawnDecal)
+            return;
 
         BulletImpactFX fx = EnsureInstance();
-        if (!fx) return;
+        if (!fx)
+            return;
 
         Vector3 n = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
 
@@ -45,7 +55,8 @@ public class BulletImpactFX : MonoBehaviour
 
     private static BulletImpactFX EnsureInstance()
     {
-        if (instance) return instance;
+        if (instance)
+            return instance;
 
         var go = new GameObject("[BulletImpactFX]");
         instance = go.AddComponent<BulletImpactFX>();
@@ -55,10 +66,14 @@ public class BulletImpactFX : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (sharedQuadMesh) Destroy(sharedQuadMesh);
-        if (softCircleTex) Destroy(softCircleTex);
-        if (sparkMaterial) Destroy(sparkMaterial);
-        if (smokeMaterial) Destroy(smokeMaterial);
+        if (sharedQuadMesh)
+            Destroy(sharedQuadMesh);
+        if (softCircleTex)
+            Destroy(softCircleTex);
+        if (sparkMaterial)
+            Destroy(sparkMaterial);
+        if (smokeMaterial)
+            Destroy(smokeMaterial);
 
         if (instance == this)
             instance = null;
@@ -74,7 +89,8 @@ public class BulletImpactFX : MonoBehaviour
 
         // Lightweight URP Particle Unlit materials for hot sparks & tight impact puff
         Shader particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-        if (!particleShader) particleShader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (!particleShader)
+            particleShader = Shader.Find("Universal Render Pipeline/Unlit");
 
         sparkMaterial = new Material(particleShader) { name = "BulletSparkMat" };
         ConfigureAdditiveParticleMaterial(sparkMaterial, new Color(1f, 0.82f, 0.35f, 1f));
@@ -95,7 +111,8 @@ public class BulletImpactFX : MonoBehaviour
     {
         ParticleSystem ps = sparkPool[nextSparkIndex];
         nextSparkIndex = (nextSparkIndex + 1) % SparkPoolSize;
-        if (!ps) return;
+        if (!ps)
+            return;
 
         Transform tr = ps.transform;
         tr.SetPositionAndRotation(point + normal * 0.02f, Quaternion.LookRotation(normal));
@@ -106,7 +123,14 @@ public class BulletImpactFX : MonoBehaviour
 
     private void SpawnBulletHole(Vector3 point, Vector3 normal, Transform hitSurface)
     {
-        if (hitSurface && (hitSurface.gameObject.layer == 3 || hitSurface.CompareTag("Player") || hitSurface.GetComponentInParent<PlayerMovement>() != null))
+        if (
+            hitSurface
+            && (
+                hitSurface.gameObject.layer == 3
+                || hitSurface.CompareTag("Player")
+                || hitSurface.GetComponentInParent<PlayerMovement>() != null
+            )
+        )
             return;
 
         Transform decal = decalPool[nextDecalIndex];
@@ -132,7 +156,8 @@ public class BulletImpactFX : MonoBehaviour
             ? new Vector3(
                 size / Mathf.Max(0.01f, Mathf.Abs(hitSurface.lossyScale.x)),
                 size / Mathf.Max(0.01f, Mathf.Abs(hitSurface.lossyScale.y)),
-                size / Mathf.Max(0.01f, Mathf.Abs(hitSurface.lossyScale.z)))
+                size / Mathf.Max(0.01f, Mathf.Abs(hitSurface.lossyScale.z))
+            )
             : new Vector3(size, size, size);
 
         decal.gameObject.SetActive(true);
@@ -159,7 +184,8 @@ public class BulletImpactFX : MonoBehaviour
         main.maxParticles = 18;
         main.startColor = new ParticleSystem.MinMaxGradient(
             new Color(1f, 0.92f, 0.55f, 1f),
-            new Color(1f, 0.50f, 0.14f, 1f));
+            new Color(1f, 0.50f, 0.14f, 1f)
+        );
 
         var emission = sparks.emission;
         emission.rateOverTime = 0f;
@@ -214,7 +240,8 @@ public class BulletImpactFX : MonoBehaviour
         Gradient g = new();
         g.SetKeys(
             new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.gray, 1f) },
-            new[] { new GradientAlphaKey(0.65f, 0f), new GradientAlphaKey(0f, 1f) });
+            new[] { new GradientAlphaKey(0.65f, 0f), new GradientAlphaKey(0f, 1f) }
+        );
         dCol.color = g;
 
         var dustRenderer = dustObj.GetComponent<ParticleSystemRenderer>();
@@ -255,13 +282,7 @@ public class BulletImpactFX : MonoBehaviour
             new Vector3(-0.5f, 0.5f, 0f),
             new Vector3(0.5f, 0.5f, 0f),
         };
-        mesh.uv = new[]
-        {
-            new Vector2(0f, 0f),
-            new Vector2(1f, 0f),
-            new Vector2(0f, 1f),
-            new Vector2(1f, 1f),
-        };
+        mesh.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
         mesh.normals = new[] { -Vector3.forward, -Vector3.forward, -Vector3.forward, -Vector3.forward };
         mesh.triangles = new[] { 0, 2, 1, 2, 3, 1 };
         mesh.RecalculateBounds();
@@ -275,7 +296,7 @@ public class BulletImpactFX : MonoBehaviour
         {
             name = "SoftImpactDot",
             wrapMode = TextureWrapMode.Clamp,
-            filterMode = FilterMode.Bilinear
+            filterMode = FilterMode.Bilinear,
         };
         float half = (sz - 1) * 0.5f;
         Color[] pixels = new Color[sz * sz];

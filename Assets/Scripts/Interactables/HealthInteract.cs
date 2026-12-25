@@ -1,18 +1,29 @@
 using UnityEngine;
 
-public class HealthInteract: MonoBehaviour, IInteractable
+public class HealthInteract : MonoBehaviour, IInteractable
 {
-    [SerializeField] private PlayerScript playerScript;
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private AttributesManager player;
-    [SerializeField] private GameObject abilities;
-    [SerializeField] private GameObject capybara;
+    [SerializeField]
+    private PlayerScript playerScript;
 
-    public string GetDescription() {
+    [SerializeField]
+    private AudioManager audioManager;
+
+    [SerializeField]
+    private AttributesManager player;
+
+    [SerializeField]
+    private GameObject abilities;
+
+    [SerializeField]
+    private GameObject capybara;
+
+    public string GetDescription()
+    {
         return $"Add 10 to max Health. Current: ({playerScript.maxHealth})";
     }
 
-    public void Interact() {
+    public void Interact()
+    {
         playerScript.maxHealth += 10;
         player.AddHP(playerScript.maxHealth);
         audioManager.PlaySFX(audioManager.nextWave);

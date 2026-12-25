@@ -91,7 +91,8 @@ public class Rambo : EnemyStateManager
 
     private void ZigZag()
     {
-        if (!agent || !agent.isOnNavMesh || agent.isOnOffMeshLink) return;
+        if (!agent || !agent.isOnNavMesh || agent.isOnOffMeshLink)
+            return;
 
         if (strafeSwitchTimer <= 0f)
         {
@@ -120,9 +121,17 @@ public class Rambo : EnemyStateManager
     {
         FacePlayer();
 
-        if (alreadyAttacked) return;
+        if (alreadyAttacked)
+            return;
 
-        if (!TryGetClearProjectileShot(projectileRadius, attackRange + 1f, out Vector3 spawnPos, out Vector3 aimDirection))
+        if (
+            !TryGetClearProjectileShot(
+                projectileRadius,
+                attackRange + 1f,
+                out Vector3 spawnPos,
+                out Vector3 aimDirection
+            )
+        )
         {
             playerIsVisible = false;
             CurrentState = EnemyState.Chasing;
@@ -134,7 +143,9 @@ public class Rambo : EnemyStateManager
 
         if (player && player.playerPrediction && ability && playerRb)
         {
-            Vector3 predictedPos = playerTarget.position + playerRb.linearVelocity * (Vector3.Distance(spawnPos, playerTarget.position) / 32f);
+            Vector3 predictedPos =
+                playerTarget.position
+                + playerRb.linearVelocity * (Vector3.Distance(spawnPos, playerTarget.position) / 32f);
             Vector3 toPredicted = predictedPos - spawnPos;
             float predictedDist = toPredicted.magnitude;
             Vector3 leadDir = predictedDist > 0.001f ? toPredicted / predictedDist : aimDirection;
@@ -157,7 +168,8 @@ public class Rambo : EnemyStateManager
         if (bulletRig)
             bulletRig.AddForce(aimDirection * 32f, ForceMode.Impulse);
 
-        if (audioSource && shootSound) audioSource.PlayOneShot(shootSound);
+        if (audioSource && shootSound)
+            audioSource.PlayOneShot(shootSound);
 
         ammo -= 1f;
         float delay;

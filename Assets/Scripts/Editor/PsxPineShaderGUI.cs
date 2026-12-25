@@ -15,7 +15,8 @@ public class PsxPineShaderGUI : ShaderGUI
         EditorGUILayout.Space(8f);
         EditorGUILayout.HelpBox(
             "All wind direction, 5 wind profiles, trunk sway, branch physics, and grass/flower/shrub wind are controlled in ONE place via 'PSXTreeWind' in your scene.",
-            MessageType.Info);
+            MessageType.Info
+        );
 
         if (GUILayout.Button("Select / Create 'PSXTreeWind' Fan in Scene", GUILayout.Height(28f)))
         {
@@ -37,7 +38,7 @@ public class PsxPineWindControllerEditor : Editor
         "1: Light Wind",
         "2: Moderate",
         "3: Strong Gusty",
-        "4: Rainstorm"
+        "4: Rainstorm",
     };
 
     public static PsxPineWindController SelectOrCreateWindFan()
@@ -74,17 +75,23 @@ public class PsxPineWindControllerEditor : Editor
 
     private static bool NeedsSceneHierarchyCleanup(PsxPineWindController fan)
     {
-        if (Application.isPlaying) return false;
+        if (Application.isPlaying)
+            return false;
         GameObject lightingGroup = GameObject.Find("--- LIGHTING & FX ---");
-        if (!lightingGroup) return false;
+        if (!lightingGroup)
+            return false;
 
-        if (fan.transform.parent != lightingGroup.transform) return true;
-        if (GameObject.Find("TreeWind") != null) return true;
+        if (fan.transform.parent != lightingGroup.transform)
+            return true;
+        if (GameObject.Find("TreeWind") != null)
+            return true;
 
         GameObject canvas = GameObject.Find("Canvas");
-        if (canvas && canvas.transform.parent == null) return true;
+        if (canvas && canvas.transform.parent == null)
+            return true;
 
-        if (GameObject.Find("RainExclusionZones") == null) return true;
+        if (GameObject.Find("RainExclusionZones") == null)
+            return true;
 
         return false;
     }
@@ -168,7 +175,9 @@ public class PsxPineWindControllerEditor : Editor
             EditorUtility.SetDirty(zonesContainer);
 
         EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
-        Debug.Log("[LELDOOM] Optimized & organized Arena scene: fitted 3D RainExclusionZone boxes (House1, House2, Metal_Tower_Cabin, Tunnel, Trailer/Home_01), disabled redundant Terrain tree probe CPU work, and organized hierarchy. Press Ctrl+S to save!");
+        Debug.Log(
+            "[LELDOOM] Optimized & organized Arena scene: fitted 3D RainExclusionZone boxes (House1, House2, Metal_Tower_Cabin, Tunnel, Trailer/Home_01), disabled redundant Terrain tree probe CPU work, and organized hierarchy. Press Ctrl+S to save!"
+        );
     }
 
     private void OnEnable()
@@ -186,7 +195,8 @@ public class PsxPineWindControllerEditor : Editor
 
     private void OnEditorTick()
     {
-        if (Application.isPlaying) return;
+        if (Application.isPlaying)
+            return;
 
         if (target is PsxPineWindController fan && fan.isActiveAndEnabled)
         {
@@ -204,7 +214,8 @@ public class PsxPineWindControllerEditor : Editor
         {
             EditorGUILayout.HelpBox(
                 "Arena Scene Optimization & Rain Zones available: auto-fit 3D invisible RainExclusionZone boxes (Houses, Tower, Tunnel, Trailer) and clean hierarchy.",
-                MessageType.Warning);
+                MessageType.Warning
+            );
             GUI.backgroundColor = new Color(1f, 0.85f, 0.35f);
             if (GUILayout.Button("Optimize Scene & Spawn Rain Exclusion Boxes (1-Click)", GUILayout.Height(28f)))
             {
@@ -215,10 +226,11 @@ public class PsxPineWindControllerEditor : Editor
         }
 
         EditorGUILayout.HelpBox(
-            "Rotate 'PSXTreeWind' in the Scene View (E key) to aim wind direction!\n" +
-            "Click any of the 5 Wind Profiles below to drive Trees, Ground Foliage (Grass/Flowers/Shrubs), Rain slant/speed, and Sky Clouds together.\n" +
-            "Atmospheric Fog is now handled separately by 'ArenaFog' (ArenaFogController).",
-            MessageType.Info);
+            "Rotate 'PSXTreeWind' in the Scene View (E key) to aim wind direction!\n"
+                + "Click any of the 5 Wind Profiles below to drive Trees, Ground Foliage (Grass/Flowers/Shrubs), Rain slant/speed, and Sky Clouds together.\n"
+                + "Atmospheric Fog is now handled separately by 'ArenaFog' (ArenaFogController).",
+            MessageType.Info
+        );
 
         EditorGUILayout.Space(4f);
         EditorGUILayout.LabelField("Quick Preview — 5 Wind Profiles", EditorStyles.boldLabel);
@@ -259,7 +271,10 @@ public class PsxPineWindControllerEditor : Editor
         EditorGUILayout.EndHorizontal();
 
         GUI.backgroundColor = Color.white;
-        EditorGUILayout.LabelField($"Live Wind Output: {fan.CurrentLiveWind:0.00}  |  Gust Surge: {fan.CurrentGustBurst * 100f:0}%", EditorStyles.miniLabel);
+        EditorGUILayout.LabelField(
+            $"Live Wind Output: {fan.CurrentLiveWind:0.00}  |  Gust Surge: {fan.CurrentGustBurst * 100f:0}%",
+            EditorStyles.miniLabel
+        );
         EditorGUILayout.Space(4f);
 
         DrawDefaultInspector();
@@ -278,10 +293,11 @@ public class RainChanceEditor : Editor
 
         EditorGUILayout.Space(8f);
         EditorGUILayout.HelpBox(
-            $"Zero-Physics 3D Rain Exclusion Boxes (Active in Scene: {RainExclusionZone.ActiveZoneCount})\n" +
-            "Rain particles inside any 'RainExclusionZone' box are masked out on the GPU (0 PhysX collisions, rain still visible outside windows!).\n" +
-            "Note: Zones are also auto-created at runtime if you haven't saved them into the scene yet.",
-            MessageType.Info);
+            $"Zero-Physics 3D Rain Exclusion Boxes (Active in Scene: {RainExclusionZone.ActiveZoneCount})\n"
+                + "Rain particles inside any 'RainExclusionZone' box are masked out on the GPU (0 PhysX collisions, rain still visible outside windows!).\n"
+                + "Note: Zones are also auto-created at runtime if you haven't saved them into the scene yet.",
+            MessageType.Info
+        );
 
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("Auto-Fit Building Rain Boxes", GUILayout.Height(26f)))
@@ -317,7 +333,6 @@ public class RainChanceEditor : Editor
 [CustomEditor(typeof(ArenaFogController))]
 public class ArenaFogControllerEditor : Editor
 {
-    [MenuItem("LELDOOM/Select or Create 'ArenaFog' Controller")]
     public static ArenaFogController SelectOrCreateFogController()
     {
         ArenaFogController existing = Object.FindAnyObjectByType<ArenaFogController>(FindObjectsInactive.Include);
@@ -350,9 +365,10 @@ public class ArenaFogControllerEditor : Editor
         var fog = (ArenaFogController)target;
 
         EditorGUILayout.HelpBox(
-            "Standalone zero-cost Atmospheric Lighting Fog controller (separate from PSXTreeWind).\n" +
-            "RainChance automatically notifies this object when rain starts/stops.",
-            MessageType.Info);
+            "Standalone zero-cost Atmospheric Lighting Fog controller (separate from PSXTreeWind).\n"
+                + "RainChance automatically notifies this object when rain starts/stops.",
+            MessageType.Info
+        );
 
         EditorGUILayout.BeginHorizontal();
         GUI.backgroundColor = !fog.IsRainingState ? new Color(0.55f, 0.85f, 1f) : Color.white;

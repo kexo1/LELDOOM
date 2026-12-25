@@ -1,37 +1,63 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.VFX;
 
+[NoAutoStaticsCleanup]
 public class Weapon : MonoBehaviour
 {
     [Header("Weapon Data (ScriptableObject)")]
-    [SerializeField] private WeaponData weaponData;
+    [SerializeField]
+    private WeaponData weaponData;
 
     [Header("References")]
-    [SerializeField] private Recoil recoilScript;
-    [SerializeField] private WeaponManager weaponManager;
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private VisualEffect muzzleFlash;
+    [SerializeField]
+    private Recoil recoilScript;
+
+    [SerializeField]
+    private WeaponManager weaponManager;
+
+    [SerializeField]
+    private AudioManager audioManager;
+
+    [SerializeField]
+    private VisualEffect muzzleFlash;
+
     [FormerlySerializedAs("backround")]
-    [SerializeField] private GameObject background;
-    [SerializeField] private GameObject slide;
-    [SerializeField] private GameObject magazine;
-    [SerializeField] private GameObject hitParticle;
+    [SerializeField]
+    private GameObject background;
+
+    [SerializeField]
+    private GameObject slide;
+
+    [SerializeField]
+    private GameObject magazine;
+
+    [SerializeField]
+    private GameObject hitParticle;
 
     [Header("Weapon Settings (Defaults if no WeaponData assigned)")]
     public int damage;
-    [SerializeField] private float fireRate;
-    [SerializeField] private float hitForce;
+
+    [SerializeField]
+    private float fireRate;
+
+    [SerializeField]
+    private float hitForce;
     public float reloadSpeed;
     public int magSize;
     public int allAmmo;
     public int ammo;
     public bool scoping;
-    [SerializeField] private bool shootAnimation;
-    [SerializeField] private Vector3 scopePos;
+
+    [SerializeField]
+    private bool shootAnimation;
+
+    [SerializeField]
+    private Vector3 scopePos;
 
     [Header("Shotgun / Spread")]
     public int pelletCount = 1;
@@ -50,14 +76,24 @@ public class Weapon : MonoBehaviour
     public float returnSpeed;
 
     [Header("Kickbacks")]
-    [SerializeField] private float kickbackForce;
-    [SerializeField] private float resetSmooth;
+    [SerializeField]
+    private float kickbackForce;
+
+    [SerializeField]
+    private float resetSmooth;
 
     [Header("Animations")]
-    [SerializeField] private Animator weaponAnimator;
-    [SerializeField] private Vector3 slideEndPosition;
-    [SerializeField] private Vector3 magazineReloadPosition;
-    [SerializeField] private float slideMoveTime;
+    [SerializeField]
+    private Animator weaponAnimator;
+
+    [SerializeField]
+    private Vector3 slideEndPosition;
+
+    [SerializeField]
+    private Vector3 magazineReloadPosition;
+
+    [SerializeField]
+    private float slideMoveTime;
 
     private static readonly int AnimShootHash = Animator.StringToHash("Shoot");
     private static readonly int AnimReloadHash = Animator.StringToHash("Reload");
@@ -65,17 +101,35 @@ public class Weapon : MonoBehaviour
     private bool HasUnityAnimator => weaponAnimator && weaponAnimator.runtimeAnimatorController;
 
     [Header("Audio")]
-    [SerializeField] private AudioClip loopEndSound;
-    [SerializeField] private AudioClip emptyMagSound;
-    [SerializeField] private AudioClip[] shootSound;
-    [SerializeField] private AudioClip[] reloadOutSound;
-    [SerializeField] private AudioClip[] reloadInSound;
-    [SerializeField] private AudioClip[] chokeSound;
+    [SerializeField]
+    private AudioClip loopEndSound;
+
+    [SerializeField]
+    private AudioClip emptyMagSound;
+
+    [SerializeField]
+    private AudioClip[] shootSound;
+
+    [SerializeField]
+    private AudioClip[] reloadOutSound;
+
+    [SerializeField]
+    private AudioClip[] reloadInSound;
+
+    [SerializeField]
+    private AudioClip[] chokeSound;
 
     private bool initializedFromData;
     private bool holdingButton;
     private bool reloading;
     private bool switchedWeapon;
+    private bool slideLockedBack;
+    private float slideLockWaitTimer;
+    private float slideReleaseTimer;
+    private const float SlideReleaseDuration = 0.05f;
+
+    private bool ShouldLockSlideBackWhenEmpty =>
+        shootAnimation && slide && slideEndPosition.sqrMagnitude > 0.0001f && reloadState != WeaponReloadType.PutDown;
 
     public bool IsReloading => reloading;
     public float FireRate => fireRate;
@@ -104,12 +158,18 @@ public class Weapon : MonoBehaviour
     {
         ammo = magSize;
         allAmmo = Mathf.Max(0, allAmmo + addReserve);
+        if (slideLockedBack)
+        {
+            slideLockedBack = false;
+            slideLockWaitTimer = 0f;
+            slideReleaseTimer = SlideReleaseDuration;
+        }
         if (_ammoText && gameObject.activeInHierarchy && !reloading)
             _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
     }
-    public string DisplayName => weaponData && !string.IsNullOrEmpty(weaponData.weaponName)
-        ? weaponData.weaponName
-        : gameObject.name;
+
+    public string DisplayName =>
+        weaponData && !string.IsNullOrEmpty(weaponData.weaponName) ? weaponData.weaponName : gameObject.name;
     private float fireCooldown;
     private Coroutine shootAnimCoroutine;
     private WeaponReloadType reloadState;
@@ -125,21 +185,25 @@ public class Weapon : MonoBehaviour
     private float ammoToReload;
     private Transform _playerCamera;
     public TMP_Text _ammoText;
+
     // Exclude Ignore Raycast (2), WhatIsPlayer (3), CameraOverlay (7), Weapon (8), ExcludedProjectile (9)
     private readonly int excludedLayerMask = ~((1 << 2) | (1 << 3) | (1 << 7) | (1 << 8) | (1 << 9));
 
-    private static int EnemyLayer => _enemyLayer != -1 ? _enemyLayer : (_enemyLayer = LayerMask.NameToLayer("WhatIsEnemy"));
+    private static int EnemyLayer =>
+        _enemyLayer != -1 ? _enemyLayer : (_enemyLayer = LayerMask.NameToLayer("WhatIsEnemy"));
     private static int _enemyLayer = -1;
 
     private void Awake()
     {
-        if (!weaponAnimator) weaponAnimator = GetComponent<Animator>();
+        if (!weaponAnimator)
+            weaponAnimator = GetComponent<Animator>();
         ApplyWeaponDataIfAssigned();
     }
 
     private void ApplyWeaponDataIfAssigned()
     {
-        if (initializedFromData) return;
+        if (initializedFromData)
+            return;
         initializedFromData = true;
 
         if (!weaponData)
@@ -202,7 +266,8 @@ public class Weapon : MonoBehaviour
 
     public void ApplyGlobalUpgrades(bool grantExtraMagAmmo)
     {
-        if (!initializedFromData) return;
+        if (!initializedFromData)
+            return;
 
         bool isMultiPellet = pelletCount > 1 || useShotgunFalloff;
         damage = WeaponUpgrades.ComputeDamage(baseDamage, isMultiPellet);
@@ -210,7 +275,15 @@ public class Weapon : MonoBehaviour
         int previousMag = magSize;
         magSize = WeaponUpgrades.ComputeMagSize(baseMagSize);
         if (grantExtraMagAmmo && magSize > previousMag)
+        {
             ammo = Mathf.Min(magSize, ammo + (magSize - previousMag));
+            if (ammo > 0 && slideLockedBack)
+            {
+                slideLockedBack = false;
+                slideLockWaitTimer = 0f;
+                slideReleaseTimer = SlideReleaseDuration;
+            }
+        }
 
         float minReload = reloadState == WeaponReloadType.PutDown ? 0.14f : 0.35f;
         reloadSpeed = WeaponUpgrades.ComputeReloadSpeed(baseReloadSpeed, minReload);
@@ -250,11 +323,27 @@ public class Weapon : MonoBehaviour
         WeaponUpgrades.OnUpgradesChanged -= HandleGlobalUpgradesChanged;
         WeaponUpgrades.OnUpgradesChanged += HandleGlobalUpgradesChanged;
 
-        if (recoilScript) recoilScript.heldWeapon = this;
-        if (weaponManager) weaponManager.heldWeapon = this;
+        if (recoilScript)
+            recoilScript.heldWeapon = this;
+        if (weaponManager)
+            weaponManager.heldWeapon = this;
 
         reloading = false;
         fireCooldown = 0f;
+        slideReleaseTimer = 0f;
+
+        // Keep slide realistically locked back when switching back to an empty pistol
+        if (ShouldLockSlideBackWhenEmpty && ammo == 0 && !InfiniteAmmoCheat)
+        {
+            slideLockedBack = true;
+            slideLockWaitTimer = 0f;
+            slide.transform.localPosition = slideEndPosition;
+        }
+        else
+        {
+            slideLockedBack = false;
+            slideLockWaitTimer = 0f;
+        }
     }
 
     private void OnDisable()
@@ -265,6 +354,9 @@ public class Weapon : MonoBehaviour
         holdingButton = false;
         fireCooldown = 0f;
         shootAnimCoroutine = null;
+        slideLockedBack = false;
+        slideLockWaitTimer = 0f;
+        slideReleaseTimer = 0f;
 
         if (magazine)
             magazine.transform.localPosition = Vector3.zero;
@@ -277,7 +369,8 @@ public class Weapon : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f || (background && background.activeInHierarchy)) return;
+        if (Time.timeScale == 0f || (background && background.activeInHierarchy))
+            return;
 
         float dt = Time.deltaTime;
         float fireInterval = fireRate > 0f ? 1f / fireRate : 0.1f;
@@ -293,6 +386,40 @@ public class Weapon : MonoBehaviour
         MyInput(fireInterval);
     }
 
+    private void LateUpdate()
+    {
+        if (!slide)
+            return;
+
+        // Release slide if infinite ammo cheat or refill made magazine non-empty
+        if (slideLockedBack && (ammo > 0 || InfiniteAmmoCheat))
+        {
+            slideLockedBack = false;
+            slideLockWaitTimer = 0f;
+            slideReleaseTimer = SlideReleaseDuration;
+        }
+
+        // Run in LateUpdate (after Unity's Animator evaluates) so Glock's slide stays realistically
+        // locked back on the last round instead of snapping closed when Glock_Shoot -> Glock_Idle plays.
+        if (slideLockedBack && ShouldLockSlideBackWhenEmpty)
+        {
+            if (slideLockWaitTimer > 0f)
+            {
+                slideLockWaitTimer -= Time.deltaTime;
+            }
+            else
+            {
+                slide.transform.localPosition = slideEndPosition;
+            }
+        }
+        else if (slideReleaseTimer > 0f)
+        {
+            slideReleaseTimer = Mathf.Max(0f, slideReleaseTimer - Time.deltaTime);
+            float t = slideReleaseTimer / SlideReleaseDuration;
+            slide.transform.localPosition = Vector3.Lerp(Vector3.zero, slideEndPosition, t);
+        }
+    }
+
     private void MyInput(float fireInterval)
     {
         scoping = GameInput.ScopeHeld && !reloading;
@@ -305,7 +432,8 @@ public class Weapon : MonoBehaviour
         if (GameInput.FirePressed)
         {
             switchedWeapon = false;
-            if (fireCooldown < 0f) fireCooldown = 0f;
+            if (fireCooldown < 0f)
+                fireCooldown = 0f;
         }
 
         bool fireHeld = GameInput.FireHeld;
@@ -315,8 +443,10 @@ public class Weapon : MonoBehaviour
             {
                 Shoot();
                 holdingButton = true;
-                if (!InfiniteAmmoCheat) ammo = Mathf.Max(0, ammo - 1);
-                if (_ammoText) _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
+                if (!InfiniteAmmoCheat)
+                    ammo = Mathf.Max(0, ammo - 1);
+                if (_ammoText)
+                    _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
 
                 if (shootSound is { Length: > 0 } && audioManager)
                     audioManager.PlaySFX(shootSound[Random.Range(0, shootSound.Length)]);
@@ -327,10 +457,19 @@ public class Weapon : MonoBehaviour
                         audioManager.PlaySFX(chokeSound[Random.Range(0, chokeSound.Length)]);
                     weaponAnimator.ResetTrigger(AnimShootHash);
                     weaponAnimator.SetTrigger(AnimShootHash);
+
+                    if (ShouldLockSlideBackWhenEmpty && ammo == 0 && !InfiniteAmmoCheat)
+                    {
+                        slideLockedBack = true;
+                        slideReleaseTimer = 0f;
+                        // Wait until Glock_Shoot reaches peak rearward slide travel (~38% of clip) then lock it back
+                        slideLockWaitTimer = Mathf.Max(0.01f, (slideMoveTime > 0f ? slideMoveTime : 0.1f) * 0.38f);
+                    }
                 }
                 else if (shootAnimation && slide)
                 {
-                    if (shootAnimCoroutine != null) StopCoroutine(shootAnimCoroutine);
+                    if (shootAnimCoroutine != null)
+                        StopCoroutine(shootAnimCoroutine);
                     shootAnimCoroutine = StartCoroutine(ShootAnimation());
                 }
             }
@@ -344,7 +483,8 @@ public class Weapon : MonoBehaviour
         }
         else if (!fireHeld)
         {
-            if (fireCooldown < 0f) fireCooldown = 0f;
+            if (fireCooldown < 0f)
+                fireCooldown = 0f;
 
             if (!reloading && holdingButton && loopEndSound && audioManager)
             {
@@ -364,11 +504,14 @@ public class Weapon : MonoBehaviour
         if (!NoRecoilCheat)
         {
             transform.localPosition += new Vector3(kickbackForce, 0f, 0f);
-            if (recoilScript) recoilScript.RecoilFire();
+            if (recoilScript)
+                recoilScript.RecoilFire();
         }
-        if (muzzleFlash) muzzleFlash.Play();
+        if (muzzleFlash)
+            muzzleFlash.Play();
 
-        if (!_playerCamera) return;
+        if (!_playerCamera)
+            return;
 
         int pellets = Mathf.Max(1, pelletCount);
         float spreadDeg = scoping ? pelletSpreadAngle * 0.68f : pelletSpreadAngle;
@@ -381,7 +524,16 @@ public class Weapon : MonoBehaviour
         for (int i = 0; i < pellets; i++)
         {
             Vector3 shotDir = GetPelletDirection(_playerCamera, i, pellets, spreadDeg);
-            if (!Physics.Raycast(_playerCamera.position, shotDir, out var hitInfo, 500f, excludedLayerMask, QueryTriggerInteraction.Ignore))
+            if (
+                !Physics.Raycast(
+                    _playerCamera.position,
+                    shotDir,
+                    out var hitInfo,
+                    500f,
+                    excludedLayerMask,
+                    QueryTriggerInteraction.Ignore
+                )
+            )
                 continue;
 
             Rigidbody hitRb = hitInfo.rigidbody;
@@ -400,19 +552,22 @@ public class Weapon : MonoBehaviour
                 secret.RunSecret();
 
             bool hasAttributes = hitInfo.transform.TryGetComponent<AttributesManager>(out var atm);
-            bool isEnemyHit = hasAttributes
+            bool isEnemyHit =
+                hasAttributes
                 || hitInfo.transform.gameObject.layer == EnemyLayer
                 || hitInfo.transform.CompareTag("Enemy");
 
             if (!isEnemyHit && !hitInfo.collider.isTrigger && !hitInfo.transform.CompareTag("Pickables"))
             {
-                bool disallowDecal = hitInfo.transform.GetComponentInParent<IInteractable>() != null
+                bool disallowDecal =
+                    hitInfo.transform.GetComponentInParent<IInteractable>() != null
                     || hitInfo.transform.GetComponentInParent<IInformable>() != null
                     || hitInfo.transform.GetComponentInParent<PickupBase>() != null;
 
                 bool spawnFx = groundPuffsSpawned < 4;
                 BulletImpactFX.SpawnImpact(hitInfo.point, hitInfo.normal, hitInfo.transform, spawnFx, !disallowDecal);
-                if (spawnFx) groundPuffsSpawned++;
+                if (spawnFx)
+                    groundPuffsSpawned++;
             }
 
             if (!hasAttributes)
@@ -427,7 +582,9 @@ public class Weapon : MonoBehaviour
                 }
                 else if (hitInfo.distance > falloffStartDistance)
                 {
-                    float t = (hitInfo.distance - falloffStartDistance) / Mathf.Max(0.1f, falloffEndDistance - falloffStartDistance);
+                    float t =
+                        (hitInfo.distance - falloffStartDistance)
+                        / Mathf.Max(0.1f, falloffEndDistance - falloffStartDistance);
                     pelletDamage = Mathf.Max(1, Mathf.RoundToInt(Mathf.Lerp(damage, 1f, t)));
                 }
             }
@@ -447,7 +604,8 @@ public class Weapon : MonoBehaviour
         {
             AttributesManager atm = kvp.Key;
             int totalDamage = kvp.Value;
-            if (!atm) continue;
+            if (!atm)
+                continue;
 
             if (atm.gameObject.layer == EnemyLayer && pelletHitPointByTarget.TryGetValue(atm, out Vector3 pt))
                 ObjectPoolManager.SpawnParticle(hitParticle, pt, Quaternion.identity, -1f, totalDamage);
@@ -482,9 +640,7 @@ public class Weapon : MonoBehaviour
             radius = Mathf.Sqrt(Random.Range(0.28f, 1f)) * maxTan;
         }
 
-        Vector3 dir = cam.forward
-            + cam.right * (Mathf.Cos(theta) * radius)
-            + cam.up * (Mathf.Sin(theta) * radius);
+        Vector3 dir = cam.forward + cam.right * (Mathf.Cos(theta) * radius) + cam.up * (Mathf.Sin(theta) * radius);
         return dir.normalized;
     }
 
@@ -504,7 +660,8 @@ public class Weapon : MonoBehaviour
         }
 
         slide.transform.localPosition = slideEndPosition;
-        if (ammo == 0) yield break;
+        if (ammo == 0)
+            yield break;
 
         elapsed = 0f;
         while (elapsed < halfSlideTime)
@@ -520,7 +677,8 @@ public class Weapon : MonoBehaviour
     private IEnumerator ReloadCooldown()
     {
         reloading = true;
-        if (_ammoText) _ammoText.text = "Reloading";
+        if (_ammoText)
+            _ammoText.text = "Reloading";
 
         if (reloadOutSound is { Length: > 0 } && audioManager)
             audioManager.PlaySFX(reloadOutSound[Random.Range(0, reloadOutSound.Length)]);
@@ -580,7 +738,13 @@ public class Weapon : MonoBehaviour
             yield return CoroutineWait.Seconds(reloadSpeed);
         }
 
-        if (shootAnimation && slide) slide.transform.localPosition = Vector3.zero;
+        bool wasSlideLocked = slideLockedBack;
+        slideLockedBack = false;
+        slideLockWaitTimer = 0f;
+        if (wasSlideLocked && slide)
+            slideReleaseTimer = SlideReleaseDuration;
+        else if (shootAnimation && slide)
+            slide.transform.localPosition = Vector3.zero;
 
         if (allAmmo - (magSize - ammo) < 0)
         {
@@ -593,7 +757,8 @@ public class Weapon : MonoBehaviour
             ammo = magSize;
         }
 
-        if (_ammoText) _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
+        if (_ammoText)
+            _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
         reloading = false;
 
         if (reloadState != WeaponReloadType.PutDown && reloadInSound is { Length: > 0 } && audioManager)
@@ -638,7 +803,8 @@ public class Weapon : MonoBehaviour
             float t = elapsed / moveUpDown;
             transform.SetLocalPositionAndRotation(
                 Vector3.Lerp(Vector3.zero, new Vector3(0f, -0.2f, 0f), t),
-                Quaternion.Lerp(Quaternion.identity, Quaternion.Euler(0f, 0f, 30f), t));
+                Quaternion.Lerp(Quaternion.identity, Quaternion.Euler(0f, 0f, 30f), t)
+            );
             elapsed += Time.deltaTime;
             yield return null;
         }
@@ -664,7 +830,8 @@ public class Weapon : MonoBehaviour
             float t = elapsed / moveUpDown;
             transform.SetLocalPositionAndRotation(
                 Vector3.Lerp(new Vector3(0f, -0.2f, 0f), Vector3.zero, t),
-                Quaternion.Lerp(Quaternion.Euler(0f, 0f, 30f), Quaternion.identity, t));
+                Quaternion.Lerp(Quaternion.Euler(0f, 0f, 30f), Quaternion.identity, t)
+            );
             elapsed += Time.deltaTime;
             yield return null;
         }
@@ -692,7 +859,8 @@ public class Weapon : MonoBehaviour
 
         _playerCamera = playerCamera;
         _ammoText = ammoText;
-        if (_ammoText) _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
+        if (_ammoText)
+            _ammoText.SetText("{0} / {1}", (float)ammo, (float)allAmmo);
 
         scoping = false;
         reloading = false;

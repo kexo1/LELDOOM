@@ -1,23 +1,39 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+[NoAutoStaticsCleanup]
 public class CameraEffects : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Transform cameraHolder;
-    [SerializeField] private Rigidbody rigidBody;
-    [SerializeField] private Camera playerCamera;
-    [SerializeField] private ParticleSystem speedEffect;
+    [SerializeField]
+    private Transform cameraHolder;
+
+    [SerializeField]
+    private Rigidbody rigidBody;
+
+    [SerializeField]
+    private Camera playerCamera;
+
+    [SerializeField]
+    private ParticleSystem speedEffect;
 
     [Header("Fov Settings")]
-    [SerializeField] private float fovMultiplier;
+    [SerializeField]
+    private float fovMultiplier;
 
     [Header("Camera Settings")]
-    [SerializeField] private float cameraRotationSize;
-    [SerializeField] private float cameraHeightTarget;
+    [SerializeField]
+    private float cameraRotationSize;
+
+    [SerializeField]
+    private float cameraHeightTarget;
 
     [Header("Speed Effect")]
-    [SerializeField] private float EmissionMultiplier;
-    [SerializeField] private float EmissionBase;
+    [SerializeField]
+    private float EmissionMultiplier;
+
+    [SerializeField]
+    private float EmissionBase;
 
     private PlayerMovement playerMovement;
     private float horizontalInput;
@@ -53,7 +69,8 @@ public class CameraEffects : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f) return;
+        if (Time.timeScale == 0f)
+            return;
 
         float dt = Time.deltaTime;
         horizontalInput = GameInput.Move.x;
@@ -68,7 +85,8 @@ public class CameraEffects : MonoBehaviour
         float rbSpeed = rigidBody.linearVelocity.magnitude;
         speedEffect.transform.SetPositionAndRotation(
             playerCamera.transform.position + playerCamera.transform.forward * 1.3f,
-            playerCamera.transform.rotation);
+            playerCamera.transform.rotation
+        );
 
         var emission = speedEffect.emission;
         float damp = 1f - Mathf.Exp(-10f * dt);
@@ -80,7 +98,11 @@ public class CameraEffects : MonoBehaviour
             emission.rateOverTime = Mathf.Lerp(currentRate, EmissionBase + speedDelta * EmissionMultiplier, damp);
 
             if (!WeaponManager.IsScoping)
-                playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, cachedFovBase + speedDelta * fovMultiplier, damp);
+                playerCamera.fieldOfView = Mathf.Lerp(
+                    playerCamera.fieldOfView,
+                    cachedFovBase + speedDelta * fovMultiplier,
+                    damp
+                );
         }
         else
         {
@@ -107,6 +129,10 @@ public class CameraEffects : MonoBehaviour
 
         cameraHeightTarget = rigidBody.linearVelocity.y < -0.1f ? 0.6f : 0.3f;
         float damp = 1f - Mathf.Exp(-4f * dt);
-        cameraHolder.localPosition = Vector3.Lerp(cameraHolder.localPosition, new Vector3(0f, cameraHeightTarget, 0f), damp);
+        cameraHolder.localPosition = Vector3.Lerp(
+            cameraHolder.localPosition,
+            new Vector3(0f, cameraHeightTarget, 0f),
+            damp
+        );
     }
 }

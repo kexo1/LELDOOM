@@ -8,23 +8,32 @@ using UnityEngine;
 /// </summary>
 public class RainChance : MonoBehaviour
 {
-    [SerializeField] private GameObject rain;
+    [SerializeField]
+    private GameObject rain;
 
     [Header("World-Grid Localized Rain")]
-    [Tooltip("Keeps rain localized around the player on a coarse world grid instead of rendering across the entire 100x100m map.")]
-    [SerializeField] private bool localizeAroundPlayer = true;
+    [Tooltip(
+        "Keeps rain localized around the player on a coarse world grid instead of rendering across the entire 100x100m map."
+    )]
+    [SerializeField]
+    private bool localizeAroundPlayer = true;
 
     [Tooltip("Height above the player where raindrops spawn.")]
     [Range(14f, 35f)]
-    [SerializeField] private float spawnHeightAbovePlayer = 22f;
+    [SerializeField]
+    private float spawnHeightAbovePlayer = 22f;
 
-    [Tooltip("World-space grid cell size (meters). Snapping to discrete cells prevents the emitter from sliding smoothly with you.")]
+    [Tooltip(
+        "World-space grid cell size (meters). Snapping to discrete cells prevents the emitter from sliding smoothly with you."
+    )]
     [Range(4f, 16f)]
-    [SerializeField] private float worldGridStep = 8f;
+    [SerializeField]
+    private float worldGridStep = 8f;
 
     [Tooltip("Shifts the spawn volume upwind so wind-slanted rain lands directly over your current grid cell.")]
     [Range(0f, 1.2f)]
-    [SerializeField] private float upwindCompensation = 0.50f;
+    [SerializeField]
+    private float upwindCompensation = 0.50f;
 
     private bool initialized;
     private Transform rainTransform;
@@ -62,24 +71,28 @@ public class RainChance : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!localizeAroundPlayer) return;
+        if (!localizeAroundPlayer)
+            return;
 
         GameObject target = rain ? rain : gameObject;
-        if (!target || !target.activeInHierarchy) return;
+        if (!target || !target.activeInHierarchy)
+            return;
 
         UpdateEmitterGridPosition(forceSnap: !hasSnappedToPlayer);
     }
 
     public void EnsureInitialized()
     {
-        if (initialized) return;
+        if (initialized)
+            return;
         initialized = true;
 
         GameObject target = rain ? rain : gameObject;
         if (target)
             rainTransform = target.transform;
 
-        if (!rain) return;
+        if (!rain)
+            return;
         int randomNumber = Random.Range(1, 4);
         if (randomNumber < 3)
         {
@@ -95,7 +108,8 @@ public class RainChance : MonoBehaviour
     {
         initialized = true;
         GameObject target = rain ? rain : gameObject;
-        if (!target) return;
+        if (!target)
+            return;
 
         rainTransform = target.transform;
         RainExclusionZone.EnsureArenaZonesExist(forceRebuild: false);
@@ -166,15 +180,19 @@ public class RainChance : MonoBehaviour
         if (!rainTransform)
         {
             GameObject target = rain ? rain : gameObject;
-            if (!target) return;
+            if (!target)
+                return;
             rainTransform = target.transform;
         }
 
         if (!playerTarget)
         {
-            if (SceneCache.PlayerObject) playerTarget = SceneCache.PlayerObject;
-            else if (SceneCache.PlayerCamera) playerTarget = SceneCache.PlayerCamera.transform;
-            else return;
+            if (SceneCache.PlayerObject)
+                playerTarget = SceneCache.PlayerObject;
+            else if (SceneCache.PlayerCamera)
+                playerTarget = SceneCache.PlayerCamera.transform;
+            else
+                return;
         }
 
         Vector3 p = playerTarget.position;
@@ -208,10 +226,7 @@ public class RainChance : MonoBehaviour
 
         hasSnappedToPlayer = true;
         lastGridCell = cell;
-        rainTransform.position = new Vector3(
-            cellX * step,
-            cellY * yStep + spawnHeightAbovePlayer,
-            cellZ * step);
+        rainTransform.position = new Vector3(cellX * step, cellY * yStep + spawnHeightAbovePlayer, cellZ * step);
     }
 
     private static void ApplyArenaTerrainOptimizations()
@@ -222,14 +237,19 @@ public class RainChance : MonoBehaviour
         for (int i = 0; i < psRenderers.Length; i++)
         {
             ParticleSystemRenderer psr = psRenderers[i];
-            if (!psr) continue;
+            if (!psr)
+                continue;
 
             psr.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
 
             if (psr.TryGetComponent(out ParticleSystem ps))
             {
                 var main = ps.main;
-                if (main.loop && main.cullingMode == ParticleSystemCullingMode.AlwaysSimulate && !psr.gameObject.name.Contains("Rain"))
+                if (
+                    main.loop
+                    && main.cullingMode == ParticleSystemCullingMode.AlwaysSimulate
+                    && !psr.gameObject.name.Contains("Rain")
+                )
                     main.cullingMode = ParticleSystemCullingMode.PauseAndCatchup;
             }
         }

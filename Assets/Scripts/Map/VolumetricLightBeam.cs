@@ -8,18 +8,36 @@ using UnityEngine;
 public class VolumetricLightBeam : MonoBehaviour
 {
     [Header("Beam Shape")]
-    [SerializeField] private float beamLength = 10f;
-    [SerializeField] private float nearRadius = 0.14f;
-    [SerializeField] private float farRadius = 2.6f;
-    [SerializeField, Range(12, 48)] private int segments = 28;
+    [SerializeField]
+    private float beamLength = 10f;
+
+    [SerializeField]
+    private float nearRadius = 0.14f;
+
+    [SerializeField]
+    private float farRadius = 2.6f;
+
+    [SerializeField, Range(12, 48)]
+    private int segments = 28;
 
     [Header("Appearance")]
-    [SerializeField] private Material beamMaterialTemplate;
-    [SerializeField] private Color beamColor = new(1f, 0.93f, 0.58f, 0.28f);
-    [SerializeField, Range(0f, 3f)] private float intensity = 0.9f;
-    [SerializeField, Range(0.5f, 6f)] private float edgeSoftness = 2.3f;
-    [SerializeField, Range(0.5f, 4f)] private float distanceFalloff = 1.6f;
-    [SerializeField, Range(0f, 0.8f)] private float fogWispStrength = 0.35f;
+    [SerializeField]
+    private Material beamMaterialTemplate;
+
+    [SerializeField]
+    private Color beamColor = new(1f, 0.93f, 0.58f, 0.28f);
+
+    [SerializeField, Range(0f, 3f)]
+    private float intensity = 0.9f;
+
+    [SerializeField, Range(0.5f, 6f)]
+    private float edgeSoftness = 2.3f;
+
+    [SerializeField, Range(0.5f, 4f)]
+    private float distanceFalloff = 1.6f;
+
+    [SerializeField, Range(0f, 0.8f)]
+    private float fogWispStrength = 0.35f;
 
     private static readonly int BeamColorId = Shader.PropertyToID("_BeamColor");
     private static readonly int IntensityId = Shader.PropertyToID("_Intensity");
@@ -57,14 +75,18 @@ public class VolumetricLightBeam : MonoBehaviour
     {
         if (coneMesh)
         {
-            if (Application.isPlaying) Destroy(coneMesh);
-            else DestroyImmediate(coneMesh);
+            if (Application.isPlaying)
+                Destroy(coneMesh);
+            else
+                DestroyImmediate(coneMesh);
         }
 
         if (beamMaterial)
         {
-            if (Application.isPlaying) Destroy(beamMaterial);
-            else DestroyImmediate(beamMaterial);
+            if (Application.isPlaying)
+                Destroy(beamMaterial);
+            else
+                DestroyImmediate(beamMaterial);
         }
     }
 
@@ -89,7 +111,8 @@ public class VolumetricLightBeam : MonoBehaviour
         beamObj.transform.localScale = new Vector3(
             Mathf.Abs(parentScale.x) > 0.0001f ? 1f / parentScale.x : 1f,
             Mathf.Abs(parentScale.y) > 0.0001f ? 1f / parentScale.y : 1f,
-            Mathf.Abs(parentScale.z) > 0.0001f ? 1f / parentScale.z : 1f);
+            Mathf.Abs(parentScale.z) > 0.0001f ? 1f / parentScale.z : 1f
+        );
 
         if (!beamObj.TryGetComponent(out meshFilter))
             meshFilter = beamObj.AddComponent<MeshFilter>();
@@ -122,7 +145,8 @@ public class VolumetricLightBeam : MonoBehaviour
 
     private void RebuildMesh()
     {
-        if (!meshFilter) return;
+        if (!meshFilter)
+            return;
 
         if (!coneMesh)
         {
@@ -189,7 +213,8 @@ public class VolumetricLightBeam : MonoBehaviour
 
     private void ApplyMaterialProperties()
     {
-        if (!beamMaterial) return;
+        if (!beamMaterial)
+            return;
         beamMaterial.SetColor(BeamColorId, beamColor);
         beamMaterial.SetFloat(IntensityId, intensity);
         beamMaterial.SetFloat(FresnelPowerId, edgeSoftness);

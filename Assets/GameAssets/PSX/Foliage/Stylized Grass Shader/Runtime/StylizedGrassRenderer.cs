@@ -3,6 +3,7 @@
 //Copyright protected under Unity Asset Store EULA
 
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -12,6 +13,7 @@ namespace StylizedGrass
 {
     [ExecuteInEditMode]
     [AddComponentMenu("Stylized Grass/Stylized Grass Renderer")]
+    [NoAutoStaticsCleanup]
     public class StylizedGrassRenderer : MonoBehaviour
     {
         public static StylizedGrassRenderer Instance;

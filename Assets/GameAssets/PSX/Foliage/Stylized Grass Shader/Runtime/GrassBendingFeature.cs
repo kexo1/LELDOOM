@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 #if URP
@@ -14,6 +15,7 @@ namespace StylizedGrass
 {
     public class GrassBendingFeature : ScriptableRendererFeature
     {
+        [NoAutoStaticsCleanup]
         public class RenderBendVectors : ScriptableRenderPass
         {
             private const string profilerTag = "Render Grass Bending Vectors";

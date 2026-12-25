@@ -9,7 +9,8 @@ using UnityEngine.Video;
 public class MainMenu : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Settings settings;
+    [SerializeField]
+    private Settings settings;
 
     [Header("TextMesh")]
     public TMP_Text _musicText;
@@ -36,10 +37,12 @@ public class MainMenu : MonoBehaviour
 #if UNITY_EDITOR && USE_NEW_LOGO
     private static void ApplyEditorNewLogoOverride()
     {
-        if (SceneManager.GetActiveScene().name != "Main Menu") return;
+        if (SceneManager.GetActiveScene().name != "Main Menu")
+            return;
 
         VideoClip newClip = AssetDatabase.LoadAssetAtPath<VideoClip>("Assets/GameAssets/Menu/LELDOOM_Fire_Proto.webm");
-        if (!newClip) return;
+        if (!newClip)
+            return;
 
         VideoPlayer[] players = FindObjectsByType<VideoPlayer>(FindObjectsInactive.Include);
         for (int i = 0; i < players.Length; i++)

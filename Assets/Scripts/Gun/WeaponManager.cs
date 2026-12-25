@@ -1,30 +1,55 @@
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Image = UnityEngine.UI.Image;
 
+[NoAutoStaticsCleanup]
 public class WeaponManager : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Transform swayHolder;
-    [SerializeField] private Camera playerCamera;
-    [SerializeField] private Camera overlayCamera;
-    [SerializeField] private Image crosshairImage;
-    [SerializeField] private PlayerMovement pm;
+    [SerializeField]
+    private Transform swayHolder;
+
+    [SerializeField]
+    private Camera playerCamera;
+
+    [SerializeField]
+    private Camera overlayCamera;
+
+    [SerializeField]
+    private Image crosshairImage;
+
+    [SerializeField]
+    private PlayerMovement pm;
+
     [FormerlySerializedAs("backround")]
-    [SerializeField] private GameObject background;
-    [SerializeField] private GameObject interactionUI;
-    [SerializeField] private GameObject informableUI;
+    [SerializeField]
+    private GameObject background;
+
+    [SerializeField]
+    private GameObject interactionUI;
+
+    [SerializeField]
+    private GameObject informableUI;
     public Weapon heldWeapon;
 
     [Header("Sway")]
-    [SerializeField] private float swaySize;
-    [SerializeField] private float swayRotationSize;
-    [SerializeField] private float swayMovementRotationSize;
-    [SerializeField] private float swaySmooth;
+    [SerializeField]
+    private float swaySize;
+
+    [SerializeField]
+    private float swayRotationSize;
+
+    [SerializeField]
+    private float swayMovementRotationSize;
+
+    [SerializeField]
+    private float swaySmooth;
 
     [Header("ViewBobbing")]
-    [SerializeField] private float bobEffectIntensity;
+    [SerializeField]
+    private float bobEffectIntensity;
     private float sinTime;
     private float currentBobX;
     private float currentBobY;
@@ -32,7 +57,9 @@ public class WeaponManager : MonoBehaviour
     [Header("Fov")]
     public float scopedFov;
     public float fovSmooth;
-    [SerializeField] private float viewmodelMaxFov = 86f;
+
+    [SerializeField]
+    private float viewmodelMaxFov = 86f;
 
     public TMP_Text ammoText;
     public static bool IsScoping { get; private set; }
@@ -67,7 +94,8 @@ public class WeaponManager : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f || !heldWeapon) return;
+        if (Time.timeScale == 0f || !heldWeapon)
+            return;
 
         Vector2 move = GameInput.Move;
         horizontalInput = move.x;
@@ -87,7 +115,8 @@ public class WeaponManager : MonoBehaviour
     {
         IsScoping = heldWeapon.scoping;
 
-        bool showCrosshair = !heldWeapon.scoping
+        bool showCrosshair =
+            !heldWeapon.scoping
             && (!interactionUI || !interactionUI.activeSelf)
             && (!informableUI || !informableUI.activeSelf);
 
@@ -98,7 +127,11 @@ public class WeaponManager : MonoBehaviour
         if (heldWeapon.scoping)
         {
             playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, scopedFov, fovDamp);
-            overlayCamera.fieldOfView = Mathf.Lerp(overlayCamera.fieldOfView, Mathf.Min(scopedFov, viewmodelMaxFov), fovDamp);
+            overlayCamera.fieldOfView = Mathf.Lerp(
+                overlayCamera.fieldOfView,
+                Mathf.Min(scopedFov, viewmodelMaxFov),
+                fovDamp
+            );
         }
         else
         {

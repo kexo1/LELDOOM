@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Audio;
@@ -8,39 +9,68 @@ public enum EnemyState
     Patrolling,
     Chasing,
     Attacking,
-    Ambushed
+    Ambushed,
 }
 
+[NoAutoStaticsCleanup]
 public abstract class EnemyStateManager : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] protected NavMeshAgent agent;
-    [SerializeField] protected AudioSource audioSource;
-    [SerializeField] protected AudioMixer sfxMixer;
-    [SerializeField] protected AudioClip enemyAmbushSound;
-    [SerializeField] protected AudioClip deathSound;
-    [SerializeField] protected AudioClip spottedSound;
-    [SerializeField] protected AudioClip shootSound;
-    [SerializeField] protected LayerMask whatIsGround, whatIsPlayer;
+    [SerializeField]
+    protected NavMeshAgent agent;
+
+    [SerializeField]
+    protected AudioSource audioSource;
+
+    [SerializeField]
+    protected AudioMixer sfxMixer;
+
+    [SerializeField]
+    protected AudioClip enemyAmbushSound;
+
+    [SerializeField]
+    protected AudioClip deathSound;
+
+    [SerializeField]
+    protected AudioClip spottedSound;
+
+    [SerializeField]
+    protected AudioClip shootSound;
+
+    [SerializeField]
+    protected LayerMask whatIsGround,
+        whatIsPlayer;
 
     [Header("Patrolling")]
-    [SerializeField] protected Vector3 walkPoint;
-    [SerializeField] protected bool walkPointSet;
-    [SerializeField] protected float walkPointRange;
+    [SerializeField]
+    protected Vector3 walkPoint;
+
+    [SerializeField]
+    protected bool walkPointSet;
+
+    [SerializeField]
+    protected float walkPointRange;
 
     [Header("Attacking")]
     public float timeBetweenAttacks;
     public bool ability;
 
     [Header("Ranges")]
-    [SerializeField] protected float sightRange;
-    [SerializeField] protected float attackRange;
+    [SerializeField]
+    protected float sightRange;
+
+    [SerializeField]
+    protected float attackRange;
 
     [Header("States")]
     public bool playerInSightRange;
     public bool ambushed;
-    [SerializeField] protected bool playerInAttackRange;
-    [SerializeField] protected bool playerIsVisible;
+
+    [SerializeField]
+    protected bool playerInAttackRange;
+
+    [SerializeField]
+    protected bool playerIsVisible;
 
     public EnemyState CurrentState { get; protected set; } = EnemyState.Patrolling;
 
@@ -55,8 +85,11 @@ public abstract class EnemyStateManager : MonoBehaviour
 
     // Exclude Ignore Raycast (2), UI (5), CameraOverlay (7), Weapon (8), ExcludedProjectile (9), WhatIsEnemy (10)
     protected readonly int losLayerMask = ~((1 << 2) | (1 << 5) | (1 << 7) | (1 << 8) | (1 << 9) | (1 << 10));
+
     // Solid world geometry only (also excludes WhatIsPlayer (3))
-    protected readonly int worldObstructionMask = ~((1 << 2) | (1 << 3) | (1 << 5) | (1 << 7) | (1 << 8) | (1 << 9) | (1 << 10));
+    protected readonly int worldObstructionMask = ~(
+        (1 << 2) | (1 << 3) | (1 << 5) | (1 << 7) | (1 << 8) | (1 << 9) | (1 << 10)
+    );
 
     private const float ProjectileClearanceMargin = 0.03f;
     private const float PointBlankDistance = 0.45f;
@@ -155,7 +188,8 @@ public abstract class EnemyStateManager : MonoBehaviour
 
     protected virtual void FixedUpdate()
     {
-        if (!playerTarget) return;
+        if (!playerTarget)
+            return;
 
         cachedWorldPos = transform.position;
 
@@ -210,7 +244,8 @@ public abstract class EnemyStateManager : MonoBehaviour
     /// </summary>
     private void EnforcePlayerClearance()
     {
-        if (!agent || !agent.isOnNavMesh || agent.isOnOffMeshLink || !playerTarget) return;
+        if (!agent || !agent.isOnNavMesh || agent.isOnOffMeshLink || !playerTarget)
+            return;
 
         if (IsWithinUnobstructedPlayerClearance())
         {
@@ -226,7 +261,8 @@ public abstract class EnemyStateManager : MonoBehaviour
 
     protected bool IsWithinUnobstructedPlayerClearance()
     {
-        if (!playerTarget) return false;
+        if (!playerTarget)
+            return false;
 
         Vector3 myChest = transform.position + Vector3.up;
         Vector3 playerPos = playerTarget.position;
@@ -255,18 +291,29 @@ public abstract class EnemyStateManager : MonoBehaviour
 
     protected bool HasDirectLineOfSight(float maxRange)
     {
-        if (!playerTarget) return false;
+        if (!playerTarget)
+            return false;
 
         Vector3 origin = transform.position + Vector3.up;
         Vector3 targetPos = playerTarget.position;
         Vector3 toTarget = targetPos - origin;
         float dist = toTarget.magnitude;
-        if (dist > maxRange) return false;
+        if (dist > maxRange)
+            return false;
 
         if (dist <= PointBlankDistance)
             return !Physics.Linecast(origin, targetPos, worldObstructionMask, QueryTriggerInteraction.Ignore);
 
-        if (Physics.Raycast(origin, toTarget / dist, out RaycastHit hit, dist + 0.5f, losLayerMask, QueryTriggerInteraction.Ignore))
+        if (
+            Physics.Raycast(
+                origin,
+                toTarget / dist,
+                out RaycastHit hit,
+                dist + 0.5f,
+                losLayerMask,
+                QueryTriggerInteraction.Ignore
+            )
+        )
             return hit.collider.CompareTag(CombatCollisionHelper.PlayerTag);
 
         return false;
@@ -277,17 +324,24 @@ public abstract class EnemyStateManager : MonoBehaviour
     /// and travel unobstructed to the player. When the enemy is grazing a side wall (NavMesh radius 0.2m
     /// can be narrower than Mago's 0.3m orb), tests small shoulder offsets on the same side of the wall.
     /// </summary>
-    protected bool TryGetClearProjectileShot(float projectileRadius, float maxRange, out Vector3 clearSpawnPos, out Vector3 aimDirection)
+    protected bool TryGetClearProjectileShot(
+        float projectileRadius,
+        float maxRange,
+        out Vector3 clearSpawnPos,
+        out Vector3 aimDirection
+    )
     {
         clearSpawnPos = transform.position + Vector3.up;
         aimDirection = transform.forward;
-        if (!playerTarget) return false;
+        if (!playerTarget)
+            return false;
 
         Vector3 baseOrigin = transform.position + Vector3.up;
         Vector3 targetPos = playerTarget.position;
         Vector3 toTarget = targetPos - baseOrigin;
         float baseDist = toTarget.magnitude;
-        if (baseDist > maxRange) return false;
+        if (baseDist > maxRange)
+            return false;
 
         float clearanceRadius = projectileRadius + ProjectileClearanceMargin;
 
@@ -312,24 +366,30 @@ public abstract class EnemyStateManager : MonoBehaviour
         const float forwardNudge = 0.22f;
 
         Vector3 candidateRight = baseOrigin + right * sideNudge;
-        if (!Physics.Linecast(baseOrigin, candidateRight, worldObstructionMask, QueryTriggerInteraction.Ignore)
-            && TryValidateShotFromOrigin(candidateRight, targetPos, clearanceRadius, maxRange, out aimDirection))
+        if (
+            !Physics.Linecast(baseOrigin, candidateRight, worldObstructionMask, QueryTriggerInteraction.Ignore)
+            && TryValidateShotFromOrigin(candidateRight, targetPos, clearanceRadius, maxRange, out aimDirection)
+        )
         {
             clearSpawnPos = candidateRight;
             return true;
         }
 
         Vector3 candidateLeft = baseOrigin - right * sideNudge;
-        if (!Physics.Linecast(baseOrigin, candidateLeft, worldObstructionMask, QueryTriggerInteraction.Ignore)
-            && TryValidateShotFromOrigin(candidateLeft, targetPos, clearanceRadius, maxRange, out aimDirection))
+        if (
+            !Physics.Linecast(baseOrigin, candidateLeft, worldObstructionMask, QueryTriggerInteraction.Ignore)
+            && TryValidateShotFromOrigin(candidateLeft, targetPos, clearanceRadius, maxRange, out aimDirection)
+        )
         {
             clearSpawnPos = candidateLeft;
             return true;
         }
 
         Vector3 candidateFwd = baseOrigin + flatForward * forwardNudge;
-        if (!Physics.Linecast(baseOrigin, candidateFwd, worldObstructionMask, QueryTriggerInteraction.Ignore)
-            && TryValidateShotFromOrigin(candidateFwd, targetPos, clearanceRadius, maxRange, out aimDirection))
+        if (
+            !Physics.Linecast(baseOrigin, candidateFwd, worldObstructionMask, QueryTriggerInteraction.Ignore)
+            && TryValidateShotFromOrigin(candidateFwd, targetPos, clearanceRadius, maxRange, out aimDirection)
+        )
         {
             clearSpawnPos = candidateFwd;
             return true;
@@ -338,12 +398,19 @@ public abstract class EnemyStateManager : MonoBehaviour
         return false;
     }
 
-    private bool TryValidateShotFromOrigin(Vector3 origin, Vector3 targetPos, float clearanceRadius, float maxRange, out Vector3 aimDirection)
+    private bool TryValidateShotFromOrigin(
+        Vector3 origin,
+        Vector3 targetPos,
+        float clearanceRadius,
+        float maxRange,
+        out Vector3 aimDirection
+    )
     {
         Vector3 toTarget = targetPos - origin;
         float dist = toTarget.magnitude;
         aimDirection = dist > 0.001f ? toTarget / dist : transform.forward;
-        if (dist > maxRange) return false;
+        if (dist > maxRange)
+            return false;
 
         // 1. Reject if the projectile would immediately spawn overlapping any wall/floor/ceiling/prop
         if (Physics.CheckSphere(origin, clearanceRadius, worldObstructionMask, QueryTriggerInteraction.Ignore))
@@ -354,14 +421,32 @@ public abstract class EnemyStateManager : MonoBehaviour
             return !Physics.Linecast(origin, targetPos, worldObstructionMask, QueryTriggerInteraction.Ignore);
 
         // 2. Confirm direct center-line LOS reaches the player (not blocked by a wall or prop)
-        if (!Physics.Raycast(origin, aimDirection, out RaycastHit rayHit, dist + 0.5f, losLayerMask, QueryTriggerInteraction.Ignore)
-            || !rayHit.collider.CompareTag(CombatCollisionHelper.PlayerTag))
+        if (
+            !Physics.Raycast(
+                origin,
+                aimDirection,
+                out RaycastHit rayHit,
+                dist + 0.5f,
+                losLayerMask,
+                QueryTriggerInteraction.Ignore
+            ) || !rayHit.collider.CompareTag(CombatCollisionHelper.PlayerTag)
+        )
             return false;
 
         // 3. Sweep the full orb radius up to the player's collider surface so doorway corners/walls block shots accurately
         float sweepDistance = Mathf.Max(0f, rayHit.distance - clearanceRadius);
-        if (sweepDistance > 0.01f
-            && Physics.SphereCast(origin, clearanceRadius, aimDirection, out _, sweepDistance, worldObstructionMask, QueryTriggerInteraction.Ignore))
+        if (
+            sweepDistance > 0.01f
+            && Physics.SphereCast(
+                origin,
+                clearanceRadius,
+                aimDirection,
+                out _,
+                sweepDistance,
+                worldObstructionMask,
+                QueryTriggerInteraction.Ignore
+            )
+        )
             return false;
 
         return true;
@@ -369,11 +454,20 @@ public abstract class EnemyStateManager : MonoBehaviour
 
     protected bool IsProjectileSegmentClear(Vector3 origin, Vector3 dir, float distance, float projectileRadius)
     {
-        if (distance <= 0.01f) return true;
+        if (distance <= 0.01f)
+            return true;
         float clearanceRadius = projectileRadius + ProjectileClearanceMargin;
         if (Physics.CheckSphere(origin, clearanceRadius, worldObstructionMask, QueryTriggerInteraction.Ignore))
             return false;
-        return !Physics.SphereCast(origin, clearanceRadius, dir, out _, distance, worldObstructionMask, QueryTriggerInteraction.Ignore);
+        return !Physics.SphereCast(
+            origin,
+            clearanceRadius,
+            dir,
+            out _,
+            distance,
+            worldObstructionMask,
+            QueryTriggerInteraction.Ignore
+        );
     }
 
     protected abstract void UpdateSensing();
@@ -418,13 +512,15 @@ public abstract class EnemyStateManager : MonoBehaviour
 
     protected void FacePlayer()
     {
-        if (!playerTarget) return;
+        if (!playerTarget)
+            return;
         transform.LookAt(new Vector3(playerTarget.position.x, transform.position.y, playerTarget.position.z));
     }
 
     protected void Patrolling()
     {
-        if (!walkPointSet) SearchWalkPoint();
+        if (!walkPointSet)
+            SearchWalkPoint();
 
         if (walkPointSet && agent && agent.isOnNavMesh)
         {
@@ -506,8 +602,15 @@ public abstract class EnemyStateManager : MonoBehaviour
         Vector3 playerChest = playerTarget ? playerTarget.position : groundPos + Vector3.up;
 
         // Fast path: player is standing directly on walkable NavMesh floor
-        if (NavMesh.SamplePosition(groundPos, out NavMeshHit directHit, 0.85f, NavMesh.AllAreas)
-            && !Physics.Linecast(playerChest, directHit.position + Vector3.up * 0.5f, worldObstructionMask, QueryTriggerInteraction.Ignore))
+        if (
+            NavMesh.SamplePosition(groundPos, out NavMeshHit directHit, 0.85f, NavMesh.AllAreas)
+            && !Physics.Linecast(
+                playerChest,
+                directHit.position + Vector3.up * 0.5f,
+                worldObstructionMask,
+                QueryTriggerInteraction.Ignore
+            )
+        )
         {
             return directHit.position;
         }
@@ -527,12 +630,20 @@ public abstract class EnemyStateManager : MonoBehaviour
                 Vector3 probe = new(
                     playerChest.x + Mathf.Cos(angle) * radius,
                     groundPos.y,
-                    playerChest.z + Mathf.Sin(angle) * radius);
+                    playerChest.z + Mathf.Sin(angle) * radius
+                );
 
                 if (!NavMesh.SamplePosition(probe, out NavMeshHit hit, 2.0f, NavMesh.AllAreas))
                     continue;
 
-                if (Physics.Linecast(playerChest, hit.position + Vector3.up * 0.5f, worldObstructionMask, QueryTriggerInteraction.Ignore))
+                if (
+                    Physics.Linecast(
+                        playerChest,
+                        hit.position + Vector3.up * 0.5f,
+                        worldObstructionMask,
+                        QueryTriggerInteraction.Ignore
+                    )
+                )
                     continue;
 
                 float dSqr = (hit.position - playerChest).sqrMagnitude;
@@ -544,7 +655,8 @@ public abstract class EnemyStateManager : MonoBehaviour
                 }
             }
 
-            if (found) return bestPos;
+            if (found)
+                return bestPos;
         }
 
         if (NavMesh.SamplePosition(groundPos, out NavMeshHit fallbackHit, 4.0f, NavMesh.AllAreas))
@@ -559,7 +671,12 @@ public abstract class EnemyStateManager : MonoBehaviour
             return false;
 
         Vector3 playerChest = playerTarget ? playerTarget.position : playerNavPos + Vector3.up;
-        return !Physics.Linecast(playerChest, candidateNavPos + Vector3.up * 0.9f, worldObstructionMask, QueryTriggerInteraction.Ignore);
+        return !Physics.Linecast(
+            playerChest,
+            candidateNavPos + Vector3.up * 0.9f,
+            worldObstructionMask,
+            QueryTriggerInteraction.Ignore
+        );
     }
 
     /// <summary>
@@ -592,7 +709,8 @@ public abstract class EnemyStateManager : MonoBehaviour
         for (int i = 0; i < ActiveEnemies.Count; i++)
         {
             EnemyStateManager other = ActiveEnemies[i];
-            if (!other || other == this) continue;
+            if (!other || other == this)
+                continue;
 
             Vector3 diff = myPos - other.cachedWorldPos;
             diff.y = 0f;
@@ -608,8 +726,10 @@ public abstract class EnemyStateManager : MonoBehaviour
         if (separation.sqrMagnitude > 0.001f)
             desired += separation.normalized * Mathf.Min(separation.magnitude, 1.5f) * SeparationWeight;
 
-        if (NavMesh.SamplePosition(desired, out NavMeshHit hit, 2.0f, NavMesh.AllAreas)
-            && IsFlankPointInSameRoom(playerNavPos, hit.position))
+        if (
+            NavMesh.SamplePosition(desired, out NavMeshHit hit, 2.0f, NavMesh.AllAreas)
+            && IsFlankPointInSameRoom(playerNavPos, hit.position)
+        )
             return hit.position;
 
         return playerNavPos;
@@ -625,7 +745,8 @@ public abstract class EnemyStateManager : MonoBehaviour
 
     public void KillEnemy(bool guaranteeAmmoDrop = false)
     {
-        if (isDead) return;
+        if (isDead)
+            return;
         isDead = true;
 
         ObjectPoolManager.SpawnParticle(bloodExplosion, transform.position, Quaternion.identity, 1f);

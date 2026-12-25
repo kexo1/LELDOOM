@@ -1,0 +1,10 @@
+# Only format our own project scripts (Assets/Scripts/**)
+Assets/GameAssets/**
+Assets/Packages/**
+Assets/Plugins/**
+Assets/UnityTechnologies/**
+Library/**
+Temp/**
+Obj/**
+Builds/**
+Logs/**

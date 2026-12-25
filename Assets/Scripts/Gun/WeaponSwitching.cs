@@ -1,26 +1,27 @@
 using TMPro;
 using UnityEngine;
 
-
 public class WeaponSwitching : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Transform playerCameraPos;
+    [SerializeField]
+    private Transform playerCameraPos;
     public TMP_Text ammoText;
     public Weapon heldWeapon;
 
     private int selectedWeapon;
     private Transform[] weapons;
 
-    private void Start() 
+    private void Start()
     {
         SetWeapons();
         Select(selectedWeapon);
     }
 
-    private void Update() 
+    private void Update()
     {
-        if (Time.timeScale == 0f || weapons == null || weapons.Length == 0) return;
+        if (Time.timeScale == 0f || weapons == null || weapons.Length == 0)
+            return;
 
         int previousSelectedWeapon = selectedWeapon;
         for (int i = 0; i < weapons.Length; i++)
@@ -42,7 +43,8 @@ public class WeaponSwitching : MonoBehaviour
                 selectedWeapon = newWeaponIndex;
         }
 
-        if (previousSelectedWeapon != selectedWeapon) Select(selectedWeapon);
+        if (previousSelectedWeapon != selectedWeapon)
+            Select(selectedWeapon);
     }
 
     public void SetWeapons()
@@ -55,7 +57,8 @@ public class WeaponSwitching : MonoBehaviour
 
     public void Select(int weaponIndex)
     {
-        if (weapons == null || weaponIndex < 0 || weaponIndex >= weapons.Length) return;
+        if (weapons == null || weaponIndex < 0 || weaponIndex >= weapons.Length)
+            return;
 
         selectedWeapon = weaponIndex;
         for (int i = 0; i < weapons.Length; i++)

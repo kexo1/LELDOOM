@@ -1,5 +1,7 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+[NoAutoStaticsCleanup]
 public class Recoil : MonoBehaviour
 {
     public Weapon heldWeapon;
@@ -34,7 +36,8 @@ public class Recoil : MonoBehaviour
 
     private void Update()
     {
-        if (!heldWeapon || Time.timeScale == 0f) return;
+        if (!heldWeapon || Time.timeScale == 0f)
+            return;
 
         float dt = Time.deltaTime;
 
@@ -93,17 +96,12 @@ public class Recoil : MonoBehaviour
 
     public void RecoilFire()
     {
-        if (!heldWeapon) return;
+        if (!heldWeapon)
+            return;
 
         Vector3 kick = heldWeapon.scoping
-            ? new Vector3(
-                heldWeapon.aimRecoilX,
-                Random.Range(-heldWeapon.aimRecoilY, heldWeapon.aimRecoilY),
-                0f)
-            : new Vector3(
-                heldWeapon.recoilX,
-                Random.Range(-heldWeapon.recoilY, heldWeapon.recoilY),
-                0f);
+            ? new Vector3(heldWeapon.aimRecoilX, Random.Range(-heldWeapon.aimRecoilY, heldWeapon.aimRecoilY), 0f)
+            : new Vector3(heldWeapon.recoilX, Random.Range(-heldWeapon.recoilY, heldWeapon.recoilY), 0f);
 
         targetRotation += kick;
         targetRotation.x = Mathf.Clamp(targetRotation.x, MaxPitchUp, MaxPitchDown);

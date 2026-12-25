@@ -14,10 +14,14 @@ public class ArenaFogController : MonoBehaviour
     public bool enableLightingFog = true;
 
     [Header("Clear Night Mist")]
-    [Tooltip("Lifted moonlit mist color (bright enough under ACES tonemapping to show eerie mist & dark building silhouettes instead of pitch black).")]
+    [Tooltip(
+        "Lifted moonlit mist color (bright enough under ACES tonemapping to show eerie mist & dark building silhouettes instead of pitch black)."
+    )]
     public Color clearFogColor = new(0.24f, 0.29f, 0.36f, 1f);
 
-    [Tooltip("Clear-weather Exp2 fog density (~0.0135 keeps close/mid combat crisp while wrapping distant pines & houses in moonlit mist).")]
+    [Tooltip(
+        "Clear-weather Exp2 fog density (~0.0135 keeps close/mid combat crisp while wrapping distant pines & houses in moonlit mist)."
+    )]
     [Range(0.001f, 0.05f)]
     public float clearFogDensity = 0.0135f;
 
@@ -88,15 +92,18 @@ public class ArenaFogController : MonoBehaviour
             return;
 
         float dt = Time.deltaTime;
-        if (dt <= 0f) return;
+        if (dt <= 0f)
+            return;
 
         float targetDens = isRainingState ? rainFogDensity : clearFogDensity;
         Color targetCol = isRainingState ? rainFogColor : clearFogColor;
 
-        if (Mathf.Abs(currentDensity - targetDens) < 0.00005f &&
-            Mathf.Abs(currentColor.r - targetCol.r) < 0.0005f &&
-            Mathf.Abs(currentColor.g - targetCol.g) < 0.0005f &&
-            Mathf.Abs(currentColor.b - targetCol.b) < 0.0005f)
+        if (
+            Mathf.Abs(currentDensity - targetDens) < 0.00005f
+            && Mathf.Abs(currentColor.r - targetCol.r) < 0.0005f
+            && Mathf.Abs(currentColor.g - targetCol.g) < 0.0005f
+            && Mathf.Abs(currentColor.b - targetCol.b) < 0.0005f
+        )
             return;
 
         float k = 1f - Mathf.Exp(-weatherBlendSpeed * dt);
@@ -109,7 +116,8 @@ public class ArenaFogController : MonoBehaviour
     public void SetRainState(bool isRaining, bool instant = false)
     {
         isRainingState = isRaining;
-        if (!enableLightingFog) return;
+        if (!enableLightingFog)
+            return;
 
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;

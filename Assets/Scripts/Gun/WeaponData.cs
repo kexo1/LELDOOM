@@ -4,7 +4,7 @@ public enum WeaponReloadType
 {
     Rotate,
     MagazineDrop,
-    PutDown
+    PutDown,
 }
 
 [CreateAssetMenu(fileName = "NewWeaponData", menuName = "LELDOOM/Weapon Data")]
@@ -16,8 +16,11 @@ public class WeaponData : ScriptableObject
     public bool useShotgunDamageFalloff;
 
     [Header("Shotgun / Spread")]
-    [Min(1)] public int pelletCount = 1;
-    [Range(0f, 20f)] public float pelletSpreadAngle;
+    [Min(1)]
+    public int pelletCount = 1;
+
+    [Range(0f, 20f)]
+    public float pelletSpreadAngle;
     public float falloffStartDistance = 8f;
     public float falloffEndDistance = 24f;
 

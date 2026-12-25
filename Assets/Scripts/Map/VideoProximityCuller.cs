@@ -6,9 +6,14 @@ using UnityEngine.Video;
 [RequireComponent(typeof(VideoPlayer))]
 public class VideoProximityCuller : MonoBehaviour
 {
-    [SerializeField] private float playDistance = 24f;
-    [SerializeField] private float pauseDistance = 30f;
-    [SerializeField] private float checkInterval = 0.25f;
+    [SerializeField]
+    private float playDistance = 24f;
+
+    [SerializeField]
+    private float pauseDistance = 30f;
+
+    [SerializeField]
+    private float checkInterval = 0.25f;
 
     private VideoPlayer videoPlayer;
     private Transform playerTransform;
@@ -43,7 +48,8 @@ public class VideoProximityCuller : MonoBehaviour
 
     private void Update()
     {
-        if (Time.unscaledTime < nextCheckTime) return;
+        if (Time.unscaledTime < nextCheckTime)
+            return;
         nextCheckTime = Time.unscaledTime + checkInterval;
 
         if (playerTransform == null)
@@ -67,7 +73,8 @@ public class VideoProximityCuller : MonoBehaviour
 
     private void EvaluateProximity(bool forcePauseIfFar)
     {
-        if (videoPlayer == null || playerTransform == null) return;
+        if (videoPlayer == null || playerTransform == null)
+            return;
 
         float distSq = (transform.position - playerTransform.position).sqrMagnitude;
 

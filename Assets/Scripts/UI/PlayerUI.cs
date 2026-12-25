@@ -9,23 +9,51 @@ using UnityEngine.UI;
 public class PlayerUI : MonoBehaviour
 {
     public TMP_Text _healthText;
-    [SerializeField] private GameObject pauseMenu;
+
+    [SerializeField]
+    private GameObject pauseMenu;
+
     [FormerlySerializedAs("backround")]
-    [SerializeField] private GameObject background;
-    [SerializeField] private GameObject optionsMenu;
-    [SerializeField] private GameObject youDiedText;
-    [SerializeField] private GameObject respawnButton;
-    [SerializeField] private GameObject playerObject;
-    [SerializeField] private GameObject youSurvived;
-    [SerializeField] private GameObject timePlayed;
-    [SerializeField] private GameObject uiElements;
+    [SerializeField]
+    private GameObject background;
+
+    [SerializeField]
+    private GameObject optionsMenu;
+
+    [SerializeField]
+    private GameObject youDiedText;
+
+    [SerializeField]
+    private GameObject respawnButton;
+
+    [SerializeField]
+    private GameObject playerObject;
+
+    [SerializeField]
+    private GameObject youSurvived;
+
+    [SerializeField]
+    private GameObject timePlayed;
+
+    [SerializeField]
+    private GameObject uiElements;
+
     [FormerlySerializedAs("postProccesing")]
-    [SerializeField] private Volume postProcessing;
-    [SerializeField] private TMP_Text _timePlayedText;
-    [SerializeField] private AttributesManager attributesManager;
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private Button optionsButton;
-    
+    [SerializeField]
+    private Volume postProcessing;
+
+    [SerializeField]
+    private TMP_Text _timePlayedText;
+
+    [SerializeField]
+    private AttributesManager attributesManager;
+
+    [SerializeField]
+    private AudioManager audioManager;
+
+    [SerializeField]
+    private Button optionsButton;
+
     private int healthValue;
     private bool playerDied;
     private bool playerSurvived;
@@ -57,12 +85,19 @@ public class PlayerUI : MonoBehaviour
 
     private void EnsureDamageFlashOverlay()
     {
-        if (damageFlashImage) return;
+        if (damageFlashImage)
+            return;
 
         Transform canvasRoot = uiElements ? uiElements.transform.parent : transform.parent;
-        if (!canvasRoot) return;
+        if (!canvasRoot)
+            return;
 
-        var overlayObj = new GameObject("DamageFlashOverlay", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var overlayObj = new GameObject(
+            "DamageFlashOverlay",
+            typeof(RectTransform),
+            typeof(CanvasRenderer),
+            typeof(Image)
+        );
         overlayObj.transform.SetParent(canvasRoot, false);
         overlayObj.transform.SetSiblingIndex(0);
 
@@ -110,7 +145,8 @@ public class PlayerUI : MonoBehaviour
 
     private void UpdateHurtFlash(float dt)
     {
-        if (hurtFlashAlpha <= 0f) return;
+        if (hurtFlashAlpha <= 0f)
+            return;
 
         hurtFlashAlpha = Mathf.MoveTowards(hurtFlashAlpha, 0f, dt * HurtFlashFadeSpeed);
 
@@ -140,10 +176,12 @@ public class PlayerUI : MonoBehaviour
 
     private void UpdateVignette()
     {
-        if (!cachedVignette) return;
+        if (!cachedVignette)
+            return;
 
         cachedVignette.active = SettingsManager.Current.vignette;
-        if (!cachedVignette.active) return;
+        if (!cachedVignette.active)
+            return;
 
         Color baseColor;
         float baseIntensity;
@@ -249,11 +287,15 @@ public class PlayerUI : MonoBehaviour
         background.SetActive(true);
         pauseMenu.SetActive(true);
 
-        // This button forgets it's state so after you close options menu, 
+        // This button forgets it's state so after you close options menu,
         // and repopen menu, the button has colour like it's pressed. I have no clue
         // why it is the only button which does that.
 
-        if (EventSystem.current && optionsButton && EventSystem.current.currentSelectedGameObject == optionsButton.gameObject)
+        if (
+            EventSystem.current
+            && optionsButton
+            && EventSystem.current.currentSelectedGameObject == optionsButton.gameObject
+        )
             EventSystem.current.SetSelectedGameObject(null);
 
         Cursor.visible = true;

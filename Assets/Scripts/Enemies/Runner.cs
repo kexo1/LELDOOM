@@ -1,5 +1,7 @@
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+[NoAutoStaticsCleanup]
 public class Runner : EnemyStateManager
 {
     [Header("Runner Attacking")]
@@ -27,7 +29,8 @@ public class Runner : EnemyStateManager
     {
         playerHealth = SceneCache.PlayerAttributes;
         playerCamera = SceneCache.PlayerCamera;
-        if (agent) baseAgentSpeed = agent.speed;
+        if (agent)
+            baseAgentSpeed = agent.speed;
         dashCooldownTimer = Random.Range(1.2f, 2.5f);
         flankSide = (nextRunnerFlankSign++ % 2 == 0) ? 1f : -1f;
         flankSwitchTimer = Random.Range(2.8f, 5.2f);
@@ -81,8 +84,10 @@ public class Runner : EnemyStateManager
         // Close-range or already behind the player: snap straight in for the melee kill
         Vector3 camFwd = playerCamera ? playerCamera.transform.forward : Vector3.forward;
         camFwd.y = 0f;
-        if (camFwd.sqrMagnitude > 0.001f) camFwd.Normalize();
-        else camFwd = Vector3.forward;
+        if (camFwd.sqrMagnitude > 0.001f)
+            camFwd.Normalize();
+        else
+            camFwd = Vector3.forward;
 
         Vector3 dirFromPlayer = dist > 0.01f ? toRunner / dist : camFwd;
         float inFrontDot = Vector3.Dot(camFwd, dirFromPlayer);
@@ -97,12 +102,16 @@ public class Runner : EnemyStateManager
             float lateralArc = Mathf.Lerp(3.0f, 7.0f, playerAimPressure) * Mathf.Clamp01((dist - 4.2f) / 9f);
 
             // Curve around the player's shoulder toward their flank
-            Vector3 flankGoal = playerNavPos
-                + right * (flankSide * lateralArc)
-                - camFwd * (1.8f * playerAimPressure);
+            Vector3 flankGoal = playerNavPos + right * (flankSide * lateralArc) - camFwd * (1.8f * playerAimPressure);
 
-            if (UnityEngine.AI.NavMesh.SamplePosition(flankGoal, out UnityEngine.AI.NavMeshHit hit, 3.0f, UnityEngine.AI.NavMesh.AllAreas)
-                && IsFlankPointInSameRoom(playerNavPos, hit.position))
+            if (
+                UnityEngine.AI.NavMesh.SamplePosition(
+                    flankGoal,
+                    out UnityEngine.AI.NavMeshHit hit,
+                    3.0f,
+                    UnityEngine.AI.NavMesh.AllAreas
+                ) && IsFlankPointInSameRoom(playerNavPos, hit.position)
+            )
                 return hit.position;
         }
 
@@ -139,7 +148,8 @@ public class Runner : EnemyStateManager
 
     private void TryStartDash(float distSqr)
     {
-        if (!agent) return;
+        if (!agent)
+            return;
 
         if (distSqr > attackRange * attackRange && distSqr <= sightRange * sightRange)
         {
@@ -156,7 +166,8 @@ public class Runner : EnemyStateManager
 
         FacePlayer();
 
-        if (alreadyAttacked) return;
+        if (alreadyAttacked)
+            return;
 
         if (!HasDirectLineOfSight(attackRange + 1f))
         {

@@ -7,10 +7,17 @@ using UnityEngine;
 [ExecuteAlways]
 public class SpookyCloudDome : MonoBehaviour
 {
-    [SerializeField] private Material cloudMaterial;
-    [SerializeField] private float domeRadius = 115f;
-    [SerializeField] private float domeHeight = 42f;
-    [SerializeField] private bool followCamera = true;
+    [SerializeField]
+    private Material cloudMaterial;
+
+    [SerializeField]
+    private float domeRadius = 115f;
+
+    [SerializeField]
+    private float domeHeight = 42f;
+
+    [SerializeField]
+    private bool followCamera = true;
 
     private Mesh domeMesh;
     private MeshFilter meshFilter;
@@ -37,13 +44,16 @@ public class SpookyCloudDome : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!followCamera || !Application.isPlaying) return;
+        if (!followCamera || !Application.isPlaying)
+            return;
 
         if (!mainCamTransform)
         {
             Camera cam = SceneCache.PlayerCamera;
-            if (!cam) cam = Camera.main;
-            if (cam) mainCamTransform = cam.transform;
+            if (!cam)
+                cam = Camera.main;
+            if (cam)
+                mainCamTransform = cam.transform;
         }
 
         if (mainCamTransform)
@@ -64,8 +74,10 @@ public class SpookyCloudDome : MonoBehaviour
     {
         if (domeMesh)
         {
-            if (Application.isPlaying) Destroy(domeMesh);
-            else DestroyImmediate(domeMesh);
+            if (Application.isPlaying)
+                Destroy(domeMesh);
+            else
+                DestroyImmediate(domeMesh);
         }
     }
 
@@ -87,7 +99,8 @@ public class SpookyCloudDome : MonoBehaviour
 
     private void RebuildDomeMesh()
     {
-        if (!meshFilter) return;
+        if (!meshFilter)
+            return;
 
         if (!domeMesh)
             domeMesh = new Mesh { name = "SpookyCloudDomeMesh", hideFlags = HideFlags.DontSave };

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 /// <summary>
@@ -6,6 +7,7 @@ using UnityEngine;
 /// a new yield instruction per iteration. Durations are quantized to 10 ms, which keeps the
 /// cache tiny even for randomized delays while being imperceptible to gameplay.
 /// </summary>
+[NoAutoStaticsCleanup]
 public static class CoroutineWait
 {
     private const float Quantum = 0.01f;

@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
+[NoAutoStaticsCleanup]
 public class WaveSpawner : MonoBehaviour
 {
     public enum SpawnState
@@ -10,7 +12,7 @@ public class WaveSpawner : MonoBehaviour
         Spawning,
         Waiting,
         Counting,
-        PickBoost
+        PickBoost,
     }
 
     [Serializable]
@@ -48,39 +50,80 @@ public class WaveSpawner : MonoBehaviour
     }
 
     [Header("Enemies")]
-    [SerializeField] private GameObject magoObject;
-    [SerializeField] private GameObject runnerObject;
-    [SerializeField] private GameObject ramboObject;
+    [SerializeField]
+    private GameObject magoObject;
+
+    [SerializeField]
+    private GameObject runnerObject;
+
+    [SerializeField]
+    private GameObject ramboObject;
 
     [Header("Projectiles")]
-    [SerializeField] private GameObject magoProjectile;
-    [SerializeField] private GameObject ramboProjectile;
-    [SerializeField] private GameObject ramboLeadProjectile;
+    [SerializeField]
+    private GameObject magoProjectile;
+
+    [SerializeField]
+    private GameObject ramboProjectile;
+
+    [SerializeField]
+    private GameObject ramboLeadProjectile;
 
     [Header("Weapons")]
-    [SerializeField] private WeaponSwitching weaponSwitching;
-    [SerializeField] private GameObject tommyGun;
-    [SerializeField] private GameObject ak47;
-    [SerializeField] private GameObject shotgun;
-    [SerializeField] private GameObject mg3;
-    [SerializeField] private GameObject weaponHolder;
+    [SerializeField]
+    private WeaponSwitching weaponSwitching;
+
+    [SerializeField]
+    private GameObject tommyGun;
+
+    [SerializeField]
+    private GameObject ak47;
+
+    [SerializeField]
+    private GameObject shotgun;
+
+    [SerializeField]
+    private GameObject mg3;
+
+    [SerializeField]
+    private GameObject weaponHolder;
 
     [Header("Other")]
-    [SerializeField] private PlayerUI playerUI;
-    [SerializeField] private AudioManager audioManager;
-    [SerializeField] private GameObject abilities;
-    [SerializeField] private GameObject weaponPopUp;
-    [SerializeField] private GameObject secretDoor;
-    [SerializeField] private TMP_Text waveInfo;
-    [SerializeField] private Settings settings;
+    [SerializeField]
+    private PlayerUI playerUI;
+
+    [SerializeField]
+    private AudioManager audioManager;
+
+    [SerializeField]
+    private GameObject abilities;
+
+    [SerializeField]
+    private GameObject weaponPopUp;
+
+    [SerializeField]
+    private GameObject secretDoor;
+
+    [SerializeField]
+    private TMP_Text waveInfo;
+
+    [SerializeField]
+    private Settings settings;
 
     public Wave[] waves;
 
     [Header("Wave Settings")]
-    [SerializeField] private float timeBetweenWaves;
-    [SerializeField] private SpawnState state = SpawnState.Counting;
-    [SerializeField] private float timePlayed;
-    [SerializeField] private int pickWave;
+    [SerializeField]
+    private float timeBetweenWaves;
+
+    [SerializeField]
+    private SpawnState state = SpawnState.Counting;
+
+    [SerializeField]
+    private float timePlayed;
+
+    [SerializeField]
+    private int pickWave;
     public int nextWave = -1;
 
     private Transform[] spawnPosts;
@@ -109,21 +152,25 @@ public class WaveSpawner : MonoBehaviour
     private Wave difficultyOverride;
     private string difficultyOverrideLabel;
 
-    public string DifficultyLabel => difficultyOverride != null
-        ? difficultyOverrideLabel
-        : $"Wave {Mathf.Clamp(nextWave + 1, 1, Mathf.Max(1, WaveCount))} (Auto)";
+    public string DifficultyLabel =>
+        difficultyOverride != null
+            ? difficultyOverrideLabel
+            : $"Wave {Mathf.Clamp(nextWave + 1, 1, Mathf.Max(1, WaveCount))} (Auto)";
 
     public Wave GetWaveConfig(int oneBasedWave)
     {
-        if (waves == null || waves.Length == 0) return null;
+        if (waves == null || waves.Length == 0)
+            return null;
         int idx = Mathf.Clamp(oneBasedWave - 1, 0, waves.Length - 1);
         return waves[idx];
     }
 
     public Wave GetActiveWaveConfig()
     {
-        if (difficultyOverride != null) return difficultyOverride;
-        if (waves == null || waves.Length == 0) return null;
+        if (difficultyOverride != null)
+            return difficultyOverride;
+        if (waves == null || waves.Length == 0)
+            return null;
         int idx = Mathf.Clamp(nextWave, 0, waves.Length - 1);
         return waves[idx];
     }
@@ -167,13 +214,14 @@ public class WaveSpawner : MonoBehaviour
             "ak" or "ak47" => ak47,
             "shotgun" or "pump" => shotgun,
             "mg3" or "mg" => mg3,
-            _ => null
+            _ => null,
         };
     }
 
     public EnemyStateManager SpawnEnemyFromConsole(GameObject prefab, Vector3 position, Quaternion rotation)
     {
-        if (!prefab) return null;
+        if (!prefab)
+            return null;
 
         Wave cfg = GetActiveWaveConfig();
         if (cfg != null)
@@ -191,18 +239,21 @@ public class WaveSpawner : MonoBehaviour
 
     public void SetNextWaveFromConsole(int oneBasedWave, bool startImmediately)
     {
-        if (waves == null || waves.Length == 0) return;
+        if (waves == null || waves.Length == 0)
+            return;
 
         int clampedIndex = Mathf.Clamp(oneBasedWave - 1, 0, waves.Length - 1);
         nextWave = clampedIndex;
 
-        if (settings) settings.SetWave(true);
+        if (settings)
+            settings.SetWave(true);
 
         if (startImmediately)
         {
             gameWon = false;
             StopAllCoroutines();
-            if (abilities) abilities.SetActive(false);
+            if (abilities)
+                abilities.SetActive(false);
             if (audioManager && !waveMusicStarted)
             {
                 audioManager.PlayArenaMusic();
@@ -212,7 +263,8 @@ public class WaveSpawner : MonoBehaviour
             var alive = EnemyStateManager.AllActiveEnemies;
             for (int i = alive.Count - 1; i >= 0; i--)
             {
-                if (alive[i]) Destroy(alive[i].gameObject);
+                if (alive[i])
+                    Destroy(alive[i].gameObject);
             }
 
             StartCoroutine(SpawnWaveRoutine(waves[nextWave]));
@@ -225,11 +277,13 @@ public class WaveSpawner : MonoBehaviour
 
     public void TriggerWinFromConsole()
     {
-        if (gameWon) return;
+        if (gameWon)
+            return;
         gameWon = true;
         TimeSpan time = TimeSpan.FromSeconds(timePlayed);
         string formattedTime = $"{(int)time.TotalMinutes:D2}:{time.Seconds:D2}";
-        if (playerUI) playerUI.WinScreen(formattedTime);
+        if (playerUI)
+            playerUI.WinScreen(formattedTime);
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -246,7 +300,8 @@ public class WaveSpawner : MonoBehaviour
         waveCountdown = timeBetweenWaves;
         pickWave = UnityEngine.Random.Range(5, 12);
 
-        if (settings) settings.SetWave(true);
+        if (settings)
+            settings.SetWave(true);
         AdvanceToNextWave();
     }
 
@@ -260,14 +315,16 @@ public class WaveSpawner : MonoBehaviour
 
     private void Update()
     {
-        if (gameWon || Time.timeScale == 0f) return;
+        if (gameWon || Time.timeScale == 0f)
+            return;
 
         timePlayed += Time.deltaTime;
 
         bool abilitiesOpen = abilities && abilities.activeSelf;
         if (!abilitiesOpen && !waveMusicStarted)
         {
-            if (audioManager) audioManager.PlayArenaMusic();
+            if (audioManager)
+                audioManager.PlayArenaMusic();
             waveMusicStarted = true;
         }
 
@@ -321,13 +378,15 @@ public class WaveSpawner : MonoBehaviour
         {
             lastDisplayedCountdown = seconds;
             lastDisplayedAlive = -1;
-            if (waveInfo) waveInfo.SetText("{0}", seconds);
+            if (waveInfo)
+                waveInfo.SetText("{0}", seconds);
         }
     }
 
     private void OnWaveCleared()
     {
-        if (waveInfo) waveInfo.text = "Choose new upgrade";
+        if (waveInfo)
+            waveInfo.text = "Choose new upgrade";
         lastDisplayedCountdown = -1;
         lastDisplayedAlive = -1;
         receivedWeapon = false;
@@ -348,7 +407,8 @@ public class WaveSpawner : MonoBehaviour
             gameWon = true;
             TimeSpan time = TimeSpan.FromSeconds(timePlayed);
             string formattedTime = $"{(int)time.TotalMinutes:D2}:{time.Seconds:D2}";
-            if (playerUI) playerUI.WinScreen(formattedTime);
+            if (playerUI)
+                playerUI.WinScreen(formattedTime);
             nextWave = 0;
             return;
         }
@@ -358,7 +418,8 @@ public class WaveSpawner : MonoBehaviour
             abilities.SetActive(true);
             PushPlayerOutOfAbilities();
         }
-        if (settings) settings.SetWave(true);
+        if (settings)
+            settings.SetWave(true);
 
         if (!receivedWeapon)
         {
@@ -369,14 +430,17 @@ public class WaveSpawner : MonoBehaviour
 
     private void PushPlayerOutOfAbilities()
     {
-        if (!abilities) return;
+        if (!abilities)
+            return;
 
         Rigidbody playerRb = SceneCache.PlayerRb;
         GameObject playerRoot = SceneCache.PlayerRoot;
-        if (!playerRb && !playerRoot) return;
+        if (!playerRb && !playerRoot)
+            return;
 
         Collider[] abilityColliders = abilities.GetComponentsInChildren<Collider>(false);
-        if (abilityColliders == null || abilityColliders.Length == 0) return;
+        if (abilityColliders == null || abilityColliders.Length == 0)
+            return;
 
         Bounds combined = abilityColliders[0].bounds;
         for (int i = 1; i < abilityColliders.Length; i++)
@@ -397,10 +461,18 @@ public class WaveSpawner : MonoBehaviour
         {
             for (int i = 0; i < abilityColliders.Length; i++)
             {
-                if (Physics.ComputePenetration(
-                    playerCol, playerCol.transform.position, playerCol.transform.rotation,
-                    abilityColliders[i], abilityColliders[i].transform.position, abilityColliders[i].transform.rotation,
-                    out _, out _))
+                if (
+                    Physics.ComputePenetration(
+                        playerCol,
+                        playerCol.transform.position,
+                        playerCol.transform.rotation,
+                        abilityColliders[i],
+                        abilityColliders[i].transform.position,
+                        abilityColliders[i].transform.rotation,
+                        out _,
+                        out _
+                    )
+                )
                 {
                     overlapping = true;
                     break;
@@ -408,7 +480,8 @@ public class WaveSpawner : MonoBehaviour
             }
         }
 
-        if (!overlapping) return;
+        if (!overlapping)
+            return;
 
         // Push horizontally outward along the shortest clear direction away from the ability cluster
         Vector3 away = playerPos - combined.center;
@@ -430,8 +503,17 @@ public class WaveSpawner : MonoBehaviour
         int worldMask = ~(LayerMask.GetMask("WhatIsPlayer", "Weapon", "Ignore Raycast", "ExcludedProjectile"));
         for (int i = 0; i < candidates.Length; i++)
         {
-            if (!Physics.SphereCast(castStart, 0.45f, candidates[i], out RaycastHit hit, exitRadius + 0.4f, worldMask, QueryTriggerInteraction.Ignore)
-                || hit.transform.IsChildOf(abilities.transform))
+            if (
+                !Physics.SphereCast(
+                    castStart,
+                    0.45f,
+                    candidates[i],
+                    out RaycastHit hit,
+                    exitRadius + 0.4f,
+                    worldMask,
+                    QueryTriggerInteraction.Ignore
+                ) || hit.transform.IsChildOf(abilities.transform)
+            )
             {
                 bestDir = candidates[i];
                 break;
@@ -441,7 +523,8 @@ public class WaveSpawner : MonoBehaviour
         Vector3 safePos = new(
             combined.center.x + bestDir.x * exitRadius,
             Mathf.Max(playerPos.y, combined.min.y + 0.15f),
-            combined.center.z + bestDir.z * exitRadius);
+            combined.center.z + bestDir.z * exitRadius
+        );
 
         if (playerRb)
         {
@@ -449,7 +532,8 @@ public class WaveSpawner : MonoBehaviour
             Vector3 vel = playerRb.linearVelocity;
             // Remove any velocity pointing back into the spawned pedestals and add a gentle outward shove
             float inward = Vector3.Dot(vel, -bestDir);
-            if (inward > 0f) vel += bestDir * inward;
+            if (inward > 0f)
+                vel += bestDir * inward;
             vel += bestDir * 4.5f;
             playerRb.linearVelocity = vel;
         }
@@ -466,13 +550,26 @@ public class WaveSpawner : MonoBehaviour
 
         switch (waveIndex)
         {
-            case 3: weaponObj = tommyGun; slotIndex = 1; break;
-            case 6: weaponObj = ak47; slotIndex = 2; break;
-            case 9: weaponObj = shotgun; slotIndex = 3; break;
-            case 12: weaponObj = mg3; slotIndex = 4; break;
+            case 3:
+                weaponObj = tommyGun;
+                slotIndex = 1;
+                break;
+            case 6:
+                weaponObj = ak47;
+                slotIndex = 2;
+                break;
+            case 9:
+                weaponObj = shotgun;
+                slotIndex = 3;
+                break;
+            case 12:
+                weaponObj = mg3;
+                slotIndex = 4;
+                break;
         }
 
-        if (!weaponObj || !weaponHolder) return;
+        if (!weaponObj || !weaponHolder)
+            return;
 
         weaponObj.transform.parent = weaponHolder.transform;
         if (weaponSwitching)
@@ -516,7 +613,8 @@ public class WaveSpawner : MonoBehaviour
 
     private IEnumerator SpawnBatch(GameObject prefab, int count, Wave wave, WaitForSeconds delay)
     {
-        if (!prefab || count <= 0) yield break;
+        if (!prefab || count <= 0)
+            yield break;
 
         for (int i = 0; i < count; i++)
         {
@@ -539,18 +637,22 @@ public class WaveSpawner : MonoBehaviour
 
     private void UpdateAliveEnemiesHUD(int aliveEnemies)
     {
-        if (aliveEnemies <= 0) return;
-        if (aliveEnemies == lastDisplayedAlive && nextWave == lastDisplayedWave) return;
+        if (aliveEnemies <= 0)
+            return;
+        if (aliveEnemies == lastDisplayedAlive && nextWave == lastDisplayedWave)
+            return;
 
         lastDisplayedAlive = aliveEnemies;
         lastDisplayedWave = nextWave;
         lastDisplayedCountdown = -1;
-        if (waveInfo) waveInfo.SetText("Wave {0}\nEnemies alive: {1}", (float)(nextWave + 1), (float)aliveEnemies);
+        if (waveInfo)
+            waveInfo.SetText("Wave {0}\nEnemies alive: {1}", (float)(nextWave + 1), (float)aliveEnemies);
     }
 
     public IEnumerator WeaponPopUp()
     {
-        if (!weaponPopUp) yield break;
+        if (!weaponPopUp)
+            yield break;
         weaponPopUp.SetActive(true);
         yield return CoroutineWait.Seconds(5f);
         weaponPopUp.SetActive(false);

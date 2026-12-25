@@ -8,7 +8,9 @@ public class PlayerInteraction : MonoBehaviour
 
     public GameObject interactionUI;
     public GameObject informableUI;
-    [SerializeField] private GameObject pauseMenu;
+
+    [SerializeField]
+    private GameObject pauseMenu;
     public TMP_Text interactionText;
     public TMP_Text informableText;
 
@@ -25,8 +27,10 @@ public class PlayerInteraction : MonoBehaviour
 
     private void Start()
     {
-        if (interactionUI) interactionVisible = interactionUI.activeSelf;
-        if (informableUI) informableVisible = informableUI.activeSelf;
+        if (interactionUI)
+            interactionVisible = interactionUI.activeSelf;
+        if (informableUI)
+            informableVisible = informableUI.activeSelf;
     }
 
     private void Update()
@@ -44,7 +48,8 @@ public class PlayerInteraction : MonoBehaviour
             RefreshHoverDescriptions();
         }
 
-        if (Time.time < nextRaycastTime) return;
+        if (Time.time < nextRaycastTime)
+            return;
         nextRaycastTime = Time.time + RaycastInterval;
 
         UpdateHoverTarget();
@@ -52,7 +57,8 @@ public class PlayerInteraction : MonoBehaviour
 
     private void UpdateHoverTarget()
     {
-        if (!mainCam) return;
+        if (!mainCam)
+            return;
 
         Transform camTransform = mainCam.transform;
         if (Physics.Raycast(camTransform.position, camTransform.forward, out RaycastHit hit, interactionDistance))
@@ -60,8 +66,12 @@ public class PlayerInteraction : MonoBehaviour
             if (hit.collider != currentCollider)
             {
                 currentCollider = hit.collider;
-                currentInteractable = currentCollider.TryGetComponent<IInteractable>(out var interactable) ? interactable : null;
-                currentInformable = currentCollider.TryGetComponent<IInformable>(out var informable) ? informable : null;
+                currentInteractable = currentCollider.TryGetComponent<IInteractable>(out var interactable)
+                    ? interactable
+                    : null;
+                currentInformable = currentCollider.TryGetComponent<IInformable>(out var informable)
+                    ? informable
+                    : null;
                 RefreshHoverDescriptions();
             }
             else if (currentInteractable != null || currentInformable != null)
@@ -113,15 +123,19 @@ public class PlayerInteraction : MonoBehaviour
 
     private void SetInteractionVisible(bool visible)
     {
-        if (interactionVisible == visible) return;
+        if (interactionVisible == visible)
+            return;
         interactionVisible = visible;
-        if (interactionUI) interactionUI.SetActive(visible);
+        if (interactionUI)
+            interactionUI.SetActive(visible);
     }
 
     private void SetInformableVisible(bool visible)
     {
-        if (informableVisible == visible) return;
+        if (informableVisible == visible)
+            return;
         informableVisible = visible;
-        if (informableUI) informableUI.SetActive(visible);
+        if (informableUI)
+            informableUI.SetActive(visible);
     }
 }

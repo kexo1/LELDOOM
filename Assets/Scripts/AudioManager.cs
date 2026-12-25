@@ -2,11 +2,13 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class AudioManager : MonoBehaviour
-{   
+{
     [Header("References")]
     public AudioSource musicScore;
     public AudioSource SFXSource;
-    [SerializeField] private AudioSource unusedSecretAudioSource;
+
+    [SerializeField]
+    private AudioSource unusedSecretAudioSource;
 
     [Header("Music (Unlicensed / Public Default)")]
     public AudioClip arenaSoundtrack;
@@ -15,7 +17,9 @@ public class AudioManager : MonoBehaviour
     public AudioClip startSoundtrack;
 
     // Populated automatically at build time (or Editor Play Mode) only when USE_LICENSED_MUSIC is enabled.
-    [HideInInspector] [SerializeField] private MusicPack activeLicensedPack;
+    [HideInInspector]
+    [SerializeField]
+    private MusicPack activeLicensedPack;
 
     [Header("Player")]
     public AudioClip[] slideSound;
@@ -35,7 +39,8 @@ public class AudioManager : MonoBehaviour
         if (activeLicensedPack == null)
         {
             activeLicensedPack = UnityEditor.AssetDatabase.LoadAssetAtPath<MusicPack>(
-                "Assets/GameAssets/Sounds/Music/Licensed/LicensedMusicPack.asset");
+                "Assets/GameAssets/Sounds/Music/Licensed/LicensedMusicPack.asset"
+            );
         }
 #endif
     }
@@ -48,7 +53,8 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyUnusedSecretMusic()
     {
-        if (!unusedSecretAudioSource || !unusedSecretAudioSource.isActiveAndEnabled) return;
+        if (!unusedSecretAudioSource || !unusedSecretAudioSource.isActiveAndEnabled)
+            return;
 
 #if USE_LICENSED_MUSIC
         AudioClip secretClip = activeLicensedPack != null ? activeLicensedPack.unusedSecretSoundtrack : null;
@@ -84,16 +90,19 @@ public class AudioManager : MonoBehaviour
         if (activeLicensedPack != null)
         {
             bool isMainMenu = SceneManager.GetActiveScene().name == "Main Menu";
-            licensedClip = isMainMenu && activeLicensedPack.mainMenuSoundtrack != null
-                ? activeLicensedPack.mainMenuSoundtrack
-                : activeLicensedPack.startSoundtrack;
+            licensedClip =
+                isMainMenu && activeLicensedPack.mainMenuSoundtrack != null
+                    ? activeLicensedPack.mainMenuSoundtrack
+                    : activeLicensedPack.startSoundtrack;
         }
         PlayMusic(ResolveMusic(startSoundtrack, licensedClip));
     }
 
     public void PlayArenaMusic()
     {
-        PlayMusic(ResolveMusic(arenaSoundtrack, activeLicensedPack != null ? activeLicensedPack.arenaSoundtrack : null));
+        PlayMusic(
+            ResolveMusic(arenaSoundtrack, activeLicensedPack != null ? activeLicensedPack.arenaSoundtrack : null)
+        );
     }
 
     public void PlayWinMusic()
@@ -113,27 +122,32 @@ public class AudioManager : MonoBehaviour
 
     public void PlayMusic(AudioClip clip)
     {
-        if (!clip || !musicScore) return;
+        if (!clip || !musicScore)
+            return;
         musicScore.clip = clip;
         musicScore.Play();
     }
 
     public void PlayMusicOnce(AudioClip clip)
     {
-        if (!clip || !musicScore) return;
+        if (!clip || !musicScore)
+            return;
         musicScore.PlayOneShot(clip);
     }
 
     public void PlaySFX(AudioClip clip)
     {
-        if (!clip || !SFXSource) return;
+        if (!clip || !SFXSource)
+            return;
         SFXSource.PlayOneShot(clip);
     }
 
     public void PlaySFX(params AudioClip[] clips)
     {
-        if (clips == null || clips.Length == 0 || !SFXSource) return;
+        if (clips == null || clips.Length == 0 || !SFXSource)
+            return;
         AudioClip clip = clips[Random.Range(0, clips.Length)];
-        if (clip) SFXSource.PlayOneShot(clip);
+        if (clip)
+            SFXSource.PlayOneShot(clip);
     }
 }

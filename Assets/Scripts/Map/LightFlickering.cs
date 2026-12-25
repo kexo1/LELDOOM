@@ -3,15 +3,19 @@ using UnityEngine;
 
 public class LightFlickering : MonoBehaviour
 {
-    [SerializeField] private float minDelay = 0.1f;
-    [SerializeField] private float maxDelay = 0.5f; 
+    [SerializeField]
+    private float minDelay = 0.1f;
+
+    [SerializeField]
+    private float maxDelay = 0.5f;
 
     private Light pointLight;
 
     void Start()
     {
         pointLight = GetComponentInChildren<Light>();
-        if (!pointLight) return;
+        if (!pointLight)
+            return;
         StartCoroutine(Flicker());
     }
 

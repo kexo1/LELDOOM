@@ -1,4 +1,5 @@
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,6 +7,7 @@ using UnityEngine.UI;
 /// Lightweight, zero-GC top-left FPS counter toggled via Options -> FPS COUNTER.
 /// Persists across Main Menu and Arena scenes.
 /// </summary>
+[NoAutoStaticsCleanup]
 public class FpsCounterHUD : MonoBehaviour
 {
     private static FpsCounterHUD instance;
@@ -99,7 +101,8 @@ public class FpsCounterHUD : MonoBehaviour
         tr.offsetMax = new Vector2(-10f, 0f);
 
         TextMeshProUGUI tmp = txtObj.GetComponent<TextMeshProUGUI>();
-        if (font) tmp.font = font;
+        if (font)
+            tmp.font = font;
         tmp.fontSize = 28f;
         tmp.color = new Color(0.95f, 0.92f, 0.85f, 1f);
         tmp.alignment = TextAlignmentOptions.MidlineLeft;
@@ -110,7 +113,8 @@ public class FpsCounterHUD : MonoBehaviour
 
     private void Update()
     {
-        if (!canvas || !canvas.enabled || !fpsText) return;
+        if (!canvas || !canvas.enabled || !fpsText)
+            return;
 
         accumTime += Time.unscaledDeltaTime;
         accumFrames++;

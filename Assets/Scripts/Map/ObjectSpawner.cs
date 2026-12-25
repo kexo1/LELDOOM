@@ -2,10 +2,17 @@ using UnityEngine;
 
 public class ObjectSpawner : MonoBehaviour
 {
-    [SerializeField] private GameObject objectToInstantiate;
-    [SerializeField] private float timeBetweenChecks = 60f;
-    [SerializeField] private bool waitForFirstWave = true;
-    [SerializeField] private bool spawnImmediatelyOnFirstWave;
+    [SerializeField]
+    private GameObject objectToInstantiate;
+
+    [SerializeField]
+    private float timeBetweenChecks = 60f;
+
+    [SerializeField]
+    private bool waitForFirstWave = true;
+
+    [SerializeField]
+    private bool spawnImmediatelyOnFirstWave;
 
     private float nextCheckTime;
     private bool spawningUnlocked;
@@ -39,7 +46,8 @@ public class ObjectSpawner : MonoBehaviour
 
     private void HandleFirstWaveStarted()
     {
-        if (!waitForFirstWave || spawningUnlocked) return;
+        if (!waitForFirstWave || spawningUnlocked)
+            return;
 
         spawningUnlocked = true;
         if (spawnImmediatelyOnFirstWave)
@@ -51,7 +59,8 @@ public class ObjectSpawner : MonoBehaviour
 
     private void Update()
     {
-        if (!spawningUnlocked) return;
+        if (!spawningUnlocked)
+            return;
 
         if (Time.time >= nextCheckTime)
         {

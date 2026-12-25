@@ -29,7 +29,6 @@ Material:
   - _SIMPLE_LIGHTING
   - _ENVIRONMENTREFLECTIONS_OFF
   - _FADING
-  - _NORMALMAP
   m_InvalidKeywords: []
   m_LightmapFlags: 6
   m_EnableInstancingVariants: 1

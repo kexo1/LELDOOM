@@ -1,10 +1,11 @@
 using System.Collections;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-
+[NoAutoStaticsCleanup]
 public class SceneLoader : MonoBehaviour
 {
     private static readonly WaitForSecondsRealtime ReadyDelay = new(0.12f);
@@ -31,7 +32,8 @@ public class SceneLoader : MonoBehaviour
 
     public static void LoadScene(string sceneName)
     {
-        if (isLoading) return;
+        if (isLoading)
+            return;
 
         if (!instance)
         {
@@ -61,11 +63,19 @@ public class SceneLoader : MonoBehaviour
         if (!font)
         {
             TMP_Text existing = FindAnyObjectByType<TMP_Text>();
-            if (existing) font = existing.font;
+            if (existing)
+                font = existing.font;
         }
 
         // Root overlay Canvas (renders above everything, including pause menus)
-        var canvasObj = new GameObject("LoadingCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(CanvasGroup));
+        var canvasObj = new GameObject(
+            "LoadingCanvas",
+            typeof(RectTransform),
+            typeof(Canvas),
+            typeof(CanvasScaler),
+            typeof(GraphicRaycaster),
+            typeof(CanvasGroup)
+        );
         canvasObj.transform.SetParent(transform, false);
 
         canvas = canvasObj.GetComponent<Canvas>();
@@ -104,9 +114,17 @@ public class SceneLoader : MonoBehaviour
         Color menuRed = new(0.26415092f, 0.04540094f, 0f, 1f);
 
         // Title ("LOADING ARENA")
-        titleText = CreateLabel("TitleText", panelObj.transform, font, 66f, FontStyles.Normal,
-            menuRed, TextAlignmentOptions.Center,
-            new Vector2(0f, 84f), new Vector2(920f, 84f));
+        titleText = CreateLabel(
+            "TitleText",
+            panelObj.transform,
+            font,
+            66f,
+            FontStyles.Normal,
+            menuRed,
+            TextAlignmentOptions.Center,
+            new Vector2(0f, 84f),
+            new Vector2(920f, 84f)
+        );
 
         // Progress bar outer frame
         var frameObj = new GameObject("ProgressBarFrame", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
@@ -140,14 +158,30 @@ public class SceneLoader : MonoBehaviour
         progressFill.color = menuRed;
 
         // Live stage/file-type status text (left-aligned below bar)
-        stageText = CreateLabel("StageText", panelObj.transform, font, 30f, FontStyles.Normal,
-            menuRed, TextAlignmentOptions.Left,
-            new Vector2(-90f, -46f), new Vector2(700f, 46f));
+        stageText = CreateLabel(
+            "StageText",
+            panelObj.transform,
+            font,
+            30f,
+            FontStyles.Normal,
+            menuRed,
+            TextAlignmentOptions.Left,
+            new Vector2(-90f, -46f),
+            new Vector2(700f, 46f)
+        );
 
         // Percentage readout (right-aligned below bar)
-        percentText = CreateLabel("PercentText", panelObj.transform, font, 30f, FontStyles.Normal,
-            menuRed, TextAlignmentOptions.Right,
-            new Vector2(350f, -46f), new Vector2(180f, 46f));
+        percentText = CreateLabel(
+            "PercentText",
+            panelObj.transform,
+            font,
+            30f,
+            FontStyles.Normal,
+            menuRed,
+            TextAlignmentOptions.Right,
+            new Vector2(350f, -46f),
+            new Vector2(180f, 46f)
+        );
 
         canvasObj.SetActive(false);
     }
@@ -161,7 +195,8 @@ public class SceneLoader : MonoBehaviour
         Color color,
         TextAlignmentOptions alignment,
         Vector2 anchoredPos,
-        Vector2 size)
+        Vector2 size
+    )
     {
         var obj = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         obj.transform.SetParent(parent, false);
@@ -173,7 +208,8 @@ public class SceneLoader : MonoBehaviour
         rect.sizeDelta = size;
 
         TextMeshProUGUI tmp = obj.GetComponent<TextMeshProUGUI>();
-        if (font) tmp.font = font;
+        if (font)
+            tmp.font = font;
         tmp.fontSize = fontSize;
         tmp.fontStyle = style;
         tmp.color = color;
@@ -187,7 +223,8 @@ public class SceneLoader : MonoBehaviour
         isLoading = true;
         Time.timeScale = 1f;
 
-        if (titleText) titleText.text = $"LOADING {sceneName.ToUpperInvariant()}";
+        if (titleText)
+            titleText.text = $"LOADING {sceneName.ToUpperInvariant()}";
         displayedProgress = 0f;
         UpdateBar(0f, "Preparing scene transition...");
 
@@ -206,7 +243,10 @@ public class SceneLoader : MonoBehaviour
                 warmup.WarmUpProgressively(batchSize);
                 int done = Mathf.Min(warmup.warmedUpVariantCount, totalVariants);
                 float frac = (float)done / totalVariants;
-                UpdateBar(Mathf.Lerp(0.05f, 0.40f, frac), $"Pre-compiling shaders & materials ({done} / {totalVariants})...");
+                UpdateBar(
+                    Mathf.Lerp(0.05f, 0.40f, frac),
+                    $"Pre-compiling shaders & materials ({done} / {totalVariants})..."
+                );
                 yield return null;
             }
         }
@@ -226,9 +266,10 @@ public class SceneLoader : MonoBehaviour
             while (loadOp.progress < 0.9f)
             {
                 float sceneFrac = Mathf.Clamp01(loadOp.progress / 0.9f);
-                string fileStage = sceneFrac < 0.45f
-                    ? "Loading terrain, meshes & textures..."
-                    : "Loading lighting, audio & NavMesh data...";
+                string fileStage =
+                    sceneFrac < 0.45f
+                        ? "Loading terrain, meshes & textures..."
+                        : "Loading lighting, audio & NavMesh data...";
 
                 UpdateBar(Mathf.Lerp(0.42f, 0.85f, sceneFrac), fileStage);
                 yield return null;
@@ -283,15 +324,18 @@ public class SceneLoader : MonoBehaviour
             fillRect.anchorMax = new Vector2(displayedProgress, 1f);
         }
 
-        if (stageText) stageText.text = status;
-        if (percentText) percentText.SetText("{0}%", Mathf.RoundToInt(displayedProgress * 100f));
+        if (stageText)
+            stageText.text = status;
+        if (percentText)
+            percentText.SetText("{0}%", Mathf.RoundToInt(displayedProgress * 100f));
     }
 
     private IEnumerator FadeCanvas(float from, float to, float duration)
     {
         if (!canvasGroup || duration <= 0f)
         {
-            if (canvasGroup) canvasGroup.alpha = to;
+            if (canvasGroup)
+                canvasGroup.alpha = to;
             yield break;
         }
 

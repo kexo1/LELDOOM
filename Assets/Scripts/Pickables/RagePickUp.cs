@@ -2,10 +2,17 @@ using UnityEngine;
 
 public class RagePickUp : PickupBase
 {
-    [SerializeField] private int weaponDamageMultiplier;
-    [SerializeField] private float effectTime;
-    [SerializeField] private Sprite piwoImage;
-    [SerializeField] private GameObject piwoIndicator;
+    [SerializeField]
+    private int weaponDamageMultiplier;
+
+    [SerializeField]
+    private float effectTime;
+
+    [SerializeField]
+    private Sprite piwoImage;
+
+    [SerializeField]
+    private GameObject piwoIndicator;
 
     private WeaponManager weaponManager;
     private AudioManager audioManager;
