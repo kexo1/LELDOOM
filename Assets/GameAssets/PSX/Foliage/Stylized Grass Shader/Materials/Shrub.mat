@@ -25,10 +25,9 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _SPECULARHIGHLIGHTS_OFF
-  - _SIMPLE_LIGHTING
   - _ENVIRONMENTREFLECTIONS_OFF
-  - _FADING
+  - _SIMPLE_LIGHTING
+  - _SPECULARHIGHLIGHTS_OFF
   m_InvalidKeywords: []
   m_LightmapFlags: 6
   m_EnableInstancingVariants: 1
@@ -99,12 +98,13 @@ Material:
     - _ColorMapStrength: 0
     - _Cull: 0
     - _Cutoff: 0.51
+    - _DetailScale: 1
     - _DisableBending: 0
     - _DisableDecals: 0
     - _DstBlend: 0
     - _EnvironmentReflections: 0
     - _FadeAngleThreshold: 15
-    - _FadingOn: 1
+    - _FadingOn: 0
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -159,3 +159,4 @@ Material:
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _WindDirection: {r: 1, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1

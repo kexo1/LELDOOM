@@ -48,7 +48,7 @@ MonoBehaviour:
     m_OverrideState: 0
     m_Value: 2
   acesPreset:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 3
   agxContrast:
     m_OverrideState: 0
@@ -60,16 +60,16 @@ MonoBehaviour:
     m_OverrideState: 0
     m_Value: 0
   detectPaperWhite:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 0
   paperWhite:
-    m_OverrideState: 0
-    m_Value: 300
+    m_OverrideState: 1
+    m_Value: 200
   detectBrightnessLimits:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 1
   minNits:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 0.005
   maxNits:
     m_OverrideState: 0
@@ -151,10 +151,10 @@ MonoBehaviour:
     m_Value: 0
   downscale:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   maxIterations:
     m_OverrideState: 1
-    m_Value: 4
+    m_Value: 3
   dirtTexture:
     m_OverrideState: 1
     m_Value: {fileID: 0}

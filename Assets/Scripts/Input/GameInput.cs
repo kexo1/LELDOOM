@@ -99,7 +99,8 @@ public static class GameInput
         if (!uiModule.actionsAsset || !uiModule.leftClick || !uiModule.point)
         {
             uiModule.AssignDefaultActions();
-            uiModule.actionsAsset?.Enable();
+            if (uiModule.actionsAsset != null)
+                uiModule.actionsAsset.Enable();
             // Cycle enabled state so InputSystemUIInputModule hooks action callbacks cleanly
             uiModule.enabled = false;
             uiModule.enabled = true;

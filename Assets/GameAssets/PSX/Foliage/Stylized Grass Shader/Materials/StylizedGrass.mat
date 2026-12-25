@@ -12,10 +12,9 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _SPECULARHIGHLIGHTS_OFF
   - _ENVIRONMENTREFLECTIONS_OFF
-  - _FADING
   - _SIMPLE_LIGHTING
+  - _SPECULARHIGHLIGHTS_OFF
   m_InvalidKeywords: []
   m_LightmapFlags: 6
   m_EnableInstancingVariants: 1
@@ -103,10 +102,11 @@ Material:
     - _Cull: 0
     - _Cutoff: 0.5
     - _Darkening: 0.487
+    - _DetailScale: 1
     - _DstBlend: 0
     - _EnvironmentReflections: 0
     - _FadeAngleThreshold: 15
-    - _FadingOn: 1
+    - _FadingOn: 0
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -122,7 +122,7 @@ Material:
     - _PerspectiveCorrection: 1
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _Scalemap: 1
+    - _Scalemap: 0
     - _ShadowBiasCorrection: 0
     - _Smoothness: 0
     - _SmoothnessTextureChannel: 0
@@ -176,6 +176,7 @@ Material:
     - _WindDirection: {r: 1, g: 0, b: 1, a: 0}
     - _WindSpeed: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!114 &5473917896841254419
 MonoBehaviour:
   m_ObjectHideFlags: 11

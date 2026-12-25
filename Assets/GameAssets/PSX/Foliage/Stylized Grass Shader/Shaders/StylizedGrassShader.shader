@@ -98,7 +98,9 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
 		HLSLINCLUDE
 		#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 		#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/UnityInstancing.hlsl"
+		#ifndef REQUIRES_WORLD_SPACE_POS_INTERPOLATOR
 		#define REQUIRES_WORLD_SPACE_POS_INTERPOLATOR
+		#endif
 
 		//Hard coded features
 		#define _ALPHATEST_ON
@@ -214,8 +216,6 @@ Shader "Universal Render Pipeline/Nature/Stylized Grass"
 			
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
-
-			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
 
 			#include "Libraries/Input.hlsl"
 			#include "Libraries/Common.hlsl"

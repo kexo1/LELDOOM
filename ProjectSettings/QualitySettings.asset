@@ -313,12 +313,12 @@ QualitySettings:
     asyncUploadBufferSize: 32
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
-    customRenderPipeline: {fileID: 11400000, guid: bc818e2344c177445a158d45b223ba96, type: 2}
-    terrainQualityOverrides: 224
+    customRenderPipeline: {fileID: 11400000, guid: d5b6199490b7542428f9d0671264ffaa, type: 2}
+    terrainQualityOverrides: 232
     terrainPixelError: 1
     terrainDetailDensityScale: 1
     terrainBasemapDistance: 1000
-    terrainDetailDistance: 80
+    terrainDetailDistance: 95
     terrainTreeDistance: 5000
     terrainBillboardStart: 220
     terrainFadeLength: 22

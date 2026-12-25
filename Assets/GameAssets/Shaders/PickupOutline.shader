@@ -7,7 +7,7 @@ Shader "LELDOOM/URP/Pickup Outline"
         [HDR] _EmissionColor("Emission Color", Color) = (0, 0, 0, 1)
 
         [Header(Outline)]
-        _OutlineColor("Outline Color", Color) = (1, 0, 0, 1)
+        [HDR] _OutlineColor("Outline Color", Color) = (1, 0, 0, 1)
         _OutlineSize("Outline Size", Range(0, 60)) = 20
 
         [Header(Pulse Animation)]

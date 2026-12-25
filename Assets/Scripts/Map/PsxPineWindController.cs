@@ -166,6 +166,7 @@ public class PsxPineWindController : MonoBehaviour
     private static readonly int GrassWindDirID = Shader.PropertyToID("_GlobalWindDirection");
     private static readonly int GrassWindGustID = Shader.PropertyToID("_GlobalWindGust");
     private static readonly int GrassWindWavesID = Shader.PropertyToID("_GlobalWindWaves");
+    private static readonly int GrassFadeID = Shader.PropertyToID("_GlobalGrassFade");
 
     // SpookyCloudDome procedural sky dome global
     private static readonly int CloudWindID = Shader.PropertyToID("_PSXPine_CloudWind");
@@ -188,6 +189,7 @@ public class PsxPineWindController : MonoBehaviour
     private float grassWave3Phase;
     private Vector2 cloudScrollOffset;
     private double lastEditorTimestamp;
+    private float lastUploadedGrassDetailDist = -1f;
 
     // Cached scene rain & cloud ParticleSystems (zero per-frame Find calls!)
     private ParticleSystem[] cachedRainSystems;
@@ -226,6 +228,7 @@ public class PsxPineWindController : MonoBehaviour
     {
         EnsureDefaultProfiles();
         lastEditorTimestamp = Time.realtimeSinceStartupAsDouble;
+        lastUploadedGrassDetailDist = -1f;
         windFilterInitialized = false;
         weatherParticlesCached = false;
         hasAppliedParticleVel = false;
@@ -686,6 +689,8 @@ public class PsxPineWindController : MonoBehaviour
             Shader.SetGlobalVector(GrassWindWavesID, Vector4.zero);
         }
 
+        UpdateGrassDistanceFade();
+
         // 3. Drive SpookyCloudDome sky shader (Edit & Play) + Rain & Cloud particles (Play Mode, zero dirty prefab overrides!)
         if (affectRainAndClouds)
         {
@@ -837,6 +842,31 @@ public class PsxPineWindController : MonoBehaviour
     }
 
     private static int GrassWindDirectionID() => GrassWindDirID;
+
+    private void UpdateGrassDistanceFade()
+    {
+        if (!Application.isPlaying)
+        {
+            if (lastUploadedGrassDetailDist != 0f)
+            {
+                Shader.SetGlobalVector(GrassFadeID, Vector4.zero);
+                lastUploadedGrassDetailDist = 0f;
+            }
+            return;
+        }
+
+        Terrain activeTerrain = Terrain.activeTerrain;
+        float detailDist =
+            activeTerrain != null ? activeTerrain.detailObjectDistance : QualitySettings.terrainDetailDistance;
+        if (Mathf.Abs(detailDist - lastUploadedGrassDetailDist) < 0.25f)
+            return;
+
+        lastUploadedGrassDetailDist = detailDist;
+        float fadeEnd = Mathf.Max(10f, detailDist - 1f);
+        float fadeStart = Mathf.Max(5f, detailDist * 0.78f);
+        float invRange = 1f / Mathf.Max(0.5f, fadeEnd - fadeStart);
+        Shader.SetGlobalVector(GrassFadeID, new Vector4(fadeStart, fadeEnd, invRange, 0f));
+    }
 
     public void ApplyGlobals()
     {

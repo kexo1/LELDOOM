@@ -11,6 +11,8 @@ public class GameSettingsData
     public int resolutionWidth;
     public int resolutionHeight;
     public bool vsync;
+    public bool hdrOutput;
+    public int hdrPaperWhiteNits = 200;
     public bool vignette = true;
     public bool chromaticAberration = true;
     public bool bloom = true;
@@ -131,5 +133,8 @@ public static class SettingsManager
         data.fov = Mathf.Clamp(data.fov, 60, 120);
         data.sensitivity = Mathf.Clamp(data.sensitivity, 1f, 1000f);
         data.antiAliasing = Mathf.Clamp(data.antiAliasing, 0, 4);
+        if (data.hdrPaperWhiteNits <= 0)
+            data.hdrPaperWhiteNits = 200;
+        data.hdrPaperWhiteNits = Mathf.Clamp(data.hdrPaperWhiteNits, 80, 400);
     }
 }

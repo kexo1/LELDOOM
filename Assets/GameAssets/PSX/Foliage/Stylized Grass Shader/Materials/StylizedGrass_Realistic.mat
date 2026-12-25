@@ -14,7 +14,10 @@ Material:
   m_ValidKeywords:
   - _ADVANCED_LIGHTING
   - _FADING
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _ALPHATOCOVERAGE_ON
+  - _ENVIRONMENTREFLECTIONS_ON
+  - _FADINGON_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
@@ -101,6 +104,7 @@ Material:
     - _Cull: 0
     - _Cutoff: 0.5
     - _Darkening: 0.487
+    - _DetailScale: 1
     - _DstBlend: 0
     - _EnvironmentReflections: 1
     - _FadeAngleThreshold: 25
@@ -174,6 +178,7 @@ Material:
     - _WindDirection: {r: 1, g: 0, b: 1, a: 0}
     - _WindSpeed: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!114 &5473917896841254419
 MonoBehaviour:
   m_ObjectHideFlags: 11

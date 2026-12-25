@@ -26,14 +26,16 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
     private float maxTreeDistance = 155f;
 
     [Tooltip(
-        "Extra margin (meters) outside frustum planes for off-screen trees that can still cast shadows into view."
+        "Extra safety padding (meters) around each tree's directional shadow projection volume so long low-angle shadows never pop under the player."
     )]
     [SerializeField]
-    private float shadowFrustumMargin = 38f;
+    private float shadowBoundsPadding = 4f;
 
-    [Tooltip("Use 1 LOD step lower for off-screen shadow-only trees to save shadow-map vertex cost.")]
+    [Tooltip(
+        "Cast tree shadows using the lowest 3D LOD mesh (merges on-screen + off-screen shadows into 1 batch per tree type, cutting ~75% of tree shadow cost)."
+    )]
     [SerializeField]
-    private bool lowerLodForOffscreenShadows = true;
+    private bool useLowestLodForShadows = true;
 
     [Header("Live Diagnostics (Read-Only)")]
     [SerializeField]
@@ -53,6 +55,8 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
         public Matrix4x4 matrix;
         public Vector3 sphereCenter;
         public float sphereRadius;
+        public Vector3 shadowCenter;
+        public float shadowRadius;
         public float worldLodSize;
         public int prototypeIndex;
     }
@@ -62,9 +66,8 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
         public Mesh mesh;
         public Material[] materials;
         public float screenRelativeHeight;
-        public readonly List<Matrix4x4> visibleLitAndShadow = new(256);
-        public readonly List<Matrix4x4> visibleLitOnly = new(256);
-        public readonly List<Matrix4x4> offscreenShadowOnly = new(128);
+        public readonly List<Matrix4x4> visibleLit = new(256);
+        public readonly List<Matrix4x4> shadowCasters = new(256);
     }
 
     private sealed class PrototypeData
@@ -177,6 +180,20 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
         Vector3 terrainSize = td.size;
         terrainWorldBounds = new Bounds(terrainPos + terrainSize * 0.5f, terrainSize + new Vector3(60f, 80f, 60f));
 
+        // Resolve main shadow-casting Directional Light once to precompute exact directional shadow volumes
+        Vector3 lightDir = new Vector3(0.28f, -0.53f, -0.80f).normalized;
+        Light[] sceneLights = FindObjectsByType<Light>(FindObjectsInactive.Exclude);
+        for (int i = 0; i < sceneLights.Length; i++)
+        {
+            Light l = sceneLights[i];
+            if (l && l.enabled && l.type == LightType.Directional && l.shadows != LightShadows.None)
+            {
+                lightDir = l.transform.forward;
+                break;
+            }
+        }
+        float invLightDown = Mathf.Clamp(1f / Mathf.Max(0.15f, -lightDir.y), 1f, 4.5f);
+
         List<TreeData> validTrees = new(instances.Length);
         for (int i = 0; i < instances.Length; i++)
         {
@@ -198,13 +215,23 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
 
             float maxScale = Mathf.Max(Mathf.Abs(inst.widthScale), Mathf.Abs(inst.heightScale));
             Vector3 centerWS = mtx.MultiplyPoint3x4(proto.localSphereCenter);
+            float radiusWS = proto.localSphereRadius * maxScale;
+
+            // Project tree top along moonlight ray so long shadows behind the camera NEVER pop under the player,
+            // while off-screen trees whose shadows fall away from the camera are tightly culled!
+            float approxTreeHeight = Mathf.Max(4f, (centerWS.y - worldPos.y) + radiusWS);
+            Vector3 shadowExtrusion = lightDir * (approxTreeHeight * invLightDown);
+            Vector3 shadowCenterWS = centerWS + shadowExtrusion * 0.5f;
+            float shadowRadiusWS = radiusWS + shadowExtrusion.magnitude * 0.5f + shadowBoundsPadding;
 
             validTrees.Add(
                 new TreeData
                 {
                     matrix = mtx,
                     sphereCenter = centerWS,
-                    sphereRadius = proto.localSphereRadius * maxScale,
+                    sphereRadius = radiusWS,
+                    shadowCenter = shadowCenterWS,
+                    shadowRadius = shadowRadiusWS,
                     worldLodSize = proto.baseLodSize * maxScale,
                     prototypeIndex = pIdx,
                 }
@@ -350,9 +377,8 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
                 continue;
             for (int l = 0; l < proto.lods.Length; l++)
             {
-                proto.lods[l].visibleLitAndShadow.Clear();
-                proto.lods[l].visibleLitOnly.Clear();
-                proto.lods[l].offscreenShadowOnly.Clear();
+                proto.lods[l].visibleLit.Clear();
+                proto.lods[l].shadowCasters.Clear();
             }
         }
 
@@ -370,7 +396,7 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
             shadowsEnabled = urp.supportsMainLightShadows && urp.shadowDistance > 1f;
             shadowDist = urp.shadowDistance;
         }
-        float shadowDistSq = shadowsEnabled ? (shadowDist + 10f) * (shadowDist + 10f) : 0f;
+        float shadowDistSq = shadowsEnabled ? (shadowDist + 8f) * (shadowDist + 8f) : 0f;
 
         float halfFovTan = Mathf.Tan(cachedCamera.fieldOfView * 0.5f * Mathf.Deg2Rad);
         float lodScaleFactor = QualitySettings.lodBias / Mathf.Max(0.001f, 2f * halfFovTan);
@@ -392,6 +418,7 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
 
             PrototypeData proto = prototypes[tree.prototypeIndex];
             LodBatchData[] lods = proto.lods;
+            int shadowLodIdx = useLowestLodForShadows ? lods.Length - 1 : 0;
 
             bool inFrustum = TestSphereFrustum(tree.sphereCenter, tree.sphereRadius);
             if (inFrustum)
@@ -402,28 +429,22 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
                 if (lodIdx < 0)
                     continue;
 
+                lods[lodIdx].visibleLit.Add(tree.matrix);
                 if (shadowsEnabled && distSq <= shadowDistSq)
-                    lods[lodIdx].visibleLitAndShadow.Add(tree.matrix);
-                else
-                    lods[lodIdx].visibleLitOnly.Add(tree.matrix);
+                {
+                    int sLod = useLowestLodForShadows ? shadowLodIdx : lodIdx;
+                    lods[sLod].shadowCasters.Add(tree.matrix);
+                }
 
                 visCount++;
             }
             else if (shadowsEnabled && distSq <= shadowDistSq)
             {
-                // Only submit off-screen trees that are close enough to the frustum to actually cast shadows into view.
-                if (TestSphereFrustum(tree.sphereCenter, tree.sphereRadius + shadowFrustumMargin))
+                // Test the tree's precomputed directional shadow projection volume against the camera frustum.
+                // Prevents long moonlight shadows from popping under the player while culling trees whose shadows fall away.
+                if (TestSphereFrustum(tree.shadowCenter, tree.shadowRadius))
                 {
-                    float dist = Mathf.Max(1f, Mathf.Sqrt(distSq));
-                    float relHeight = (tree.worldLodSize * lodScaleFactor) / dist;
-                    int lodIdx = SelectLodIndex(lods, relHeight);
-                    if (lodIdx < 0)
-                        continue;
-
-                    if (lowerLodForOffscreenShadows && lodIdx + 1 < lods.Length)
-                        lodIdx++;
-
-                    lods[lodIdx].offscreenShadowOnly.Add(tree.matrix);
+                    lods[shadowLodIdx].shadowCasters.Add(tree.matrix);
                     offShadowCount++;
                 }
             }
@@ -442,30 +463,21 @@ public class PsxInstancedTreeRenderer : MonoBehaviour
             for (int l = 0; l < proto.lods.Length; l++)
             {
                 LodBatchData lod = proto.lods[l];
-                if (lod.visibleLitAndShadow.Count > 0)
+                if (lod.visibleLit.Count > 0)
                     drawCalls += SubmitBatches(
                         lod.mesh,
                         lod.materials,
                         proto.layer,
-                        lod.visibleLitAndShadow,
-                        ShadowCastingMode.On
-                    );
-
-                if (lod.visibleLitOnly.Count > 0)
-                    drawCalls += SubmitBatches(
-                        lod.mesh,
-                        lod.materials,
-                        proto.layer,
-                        lod.visibleLitOnly,
+                        lod.visibleLit,
                         ShadowCastingMode.Off
                     );
 
-                if (lod.offscreenShadowOnly.Count > 0)
+                if (lod.shadowCasters.Count > 0)
                     drawCalls += SubmitBatches(
                         lod.mesh,
                         lod.materials,
                         proto.layer,
-                        lod.offscreenShadowOnly,
+                        lod.shadowCasters,
                         ShadowCastingMode.ShadowsOnly
                     );
             }

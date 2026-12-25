@@ -67,6 +67,11 @@ public class Settings : MonoBehaviour
     private Toggle bloomToggle;
     private Toggle fpsCounterToggle;
     private Toggle devConsoleToggle;
+    private Toggle hdrToggle;
+    private TMP_Text hdrLabelText;
+    private Slider hdrPaperWhiteSlider;
+    private TMP_Text hdrPaperWhiteLabelText;
+    private TMP_Text hdrPaperWhiteValueText;
     private TMP_FontAsset menuFont;
     private Material menuFontMaterial;
     private bool layoutBuilt;
@@ -88,6 +93,7 @@ public class Settings : MonoBehaviour
 
         ApplyDisplayAndResolutionRuntime(data.displayMode, data.resolutionWidth, data.resolutionHeight);
         ApplyAntiAliasingRuntime(data.antiAliasing);
+        ApplyHdrRuntime(data.hdrOutput, data.hdrPaperWhiteNits);
 
         QualitySettings.vSyncCount = data.vsync ? 1 : 0;
         if (vSyncToggle)
@@ -423,6 +429,48 @@ public class Settings : MonoBehaviour
                 SetDevConsole
             );
             rightRow++;
+
+            // HDR Output toggle (auto-greyed out when monitor / Windows HDR is unavailable)
+            hdrLabelText = CreateRowLabel(
+                "Lbl_HdrOutput",
+                gridObj.transform,
+                rightColX,
+                startY - rightRow * rowPitch,
+                "HDR OUTPUT"
+            );
+            hdrToggle = CloneToggle(
+                "HdrOutputToggle",
+                toggleTemplate,
+                gridObj.transform,
+                rightColX,
+                startY - rightRow * rowPitch,
+                SetHdrOutput
+            );
+            rightRow++;
+
+            if (musicSlider)
+            {
+                hdrPaperWhiteLabelText = CreateRowLabel(
+                    "Lbl_HdrPaperWhite",
+                    gridObj.transform,
+                    rightColX,
+                    startY - rightRow * rowPitch,
+                    "HDR PAPER WHITE"
+                );
+                hdrPaperWhiteSlider = CloneSlider(
+                    "HdrPaperWhiteSlider",
+                    musicSlider,
+                    gridObj.transform,
+                    rightColX,
+                    startY - rightRow * rowPitch,
+                    SetHdrPaperWhite,
+                    out hdrPaperWhiteValueText
+                );
+                hdrPaperWhiteSlider.minValue = 80f;
+                hdrPaperWhiteSlider.maxValue = 400f;
+                hdrPaperWhiteSlider.wholeNumbers = true;
+                rightRow++;
+            }
         }
 
         // Keep dropdowns last in sibling order (bottom-to-top) so expanded menus always render above rows below them
@@ -552,6 +600,119 @@ public class Settings : MonoBehaviour
             fpsCounterToggle.SetIsOnWithoutNotify(data.showFpsCounter);
         if (devConsoleToggle)
             devConsoleToggle.SetIsOnWithoutNotify(data.enableDevConsole);
+
+        SyncHdrControls(data);
+    }
+
+    private static bool IsHdrDisplayAvailable()
+    {
+        return (SystemInfo.hdrDisplaySupportFlags & HDRDisplaySupportFlags.Supported) != 0
+            && HDROutputSettings.main != null
+            && HDROutputSettings.main.available;
+    }
+
+    private void SyncHdrControls(GameSettingsData data)
+    {
+        bool hdrAvailable = IsHdrDisplayAvailable();
+        bool hdrActive = hdrAvailable && data.hdrOutput;
+
+        Color activeLabelColor = new(0.95f, 0.90f, 0.82f, 1f);
+        Color disabledLabelColor = new(0.50f, 0.46f, 0.44f, 0.65f);
+
+        if (hdrLabelText)
+        {
+            hdrLabelText.text = hdrAvailable ? "HDR OUTPUT" : "HDR (UNAVAILABLE)";
+            hdrLabelText.color = hdrAvailable ? activeLabelColor : disabledLabelColor;
+        }
+
+        if (hdrToggle)
+        {
+            hdrToggle.interactable = hdrAvailable;
+            hdrToggle.SetIsOnWithoutNotify(hdrActive);
+        }
+
+        if (hdrPaperWhiteLabelText)
+            hdrPaperWhiteLabelText.color = hdrActive ? activeLabelColor : disabledLabelColor;
+
+        if (hdrPaperWhiteSlider)
+        {
+            hdrPaperWhiteSlider.interactable = hdrActive;
+            hdrPaperWhiteSlider.SetValueWithoutNotify(data.hdrPaperWhiteNits);
+        }
+
+        if (hdrPaperWhiteValueText)
+        {
+            hdrPaperWhiteValueText.SetText("{0}", (float)data.hdrPaperWhiteNits);
+            hdrPaperWhiteValueText.color = hdrActive ? new Color(0.98f, 0.94f, 0.88f, 1f) : disabledLabelColor;
+        }
+    }
+
+    public void SetHdrOutput()
+    {
+        bool available = IsHdrDisplayAvailable();
+        bool enabled = available && hdrToggle && hdrToggle.isOn;
+        GameSettingsData data = SettingsManager.Current;
+        data.hdrOutput = enabled;
+        ApplyHdrRuntime(enabled, data.hdrPaperWhiteNits);
+        SyncHdrControls(data);
+        SettingsManager.Save();
+    }
+
+    public void SetHdrPaperWhite()
+    {
+        if (!hdrPaperWhiteSlider)
+            return;
+        int nits = Mathf.Clamp(Mathf.RoundToInt(hdrPaperWhiteSlider.value / 10f) * 10, 80, 400);
+        GameSettingsData data = SettingsManager.Current;
+        data.hdrPaperWhiteNits = nits;
+        ApplyHdrRuntime(data.hdrOutput, nits);
+        SyncHdrControls(data);
+        SettingsManager.Save();
+    }
+
+    private void ApplyHdrRuntime(bool requestedEnable, int paperWhiteNits)
+    {
+        bool available = IsHdrDisplayAvailable();
+        bool enableHdr = available && requestedEnable;
+
+        if (available)
+        {
+            HDROutputSettings hdr = HDROutputSettings.main;
+            // URP performs its own ACES HDR tonemapping + PQ ST.2084 OETF; keep engine auto-tonemap OFF to avoid double tonemapping.
+            hdr.automaticHDRTonemapping = false;
+            hdr.paperWhiteNits = Mathf.Clamp(paperWhiteNits, 80, 400);
+            if (hdr.active != enableHdr)
+                hdr.RequestHDRModeChange(enableHdr);
+        }
+
+        // Sync URP ACES HDR Tonemapping parameters (true 0.005 nit black floor, display-matched peak preset,
+        // and user paper white so UI & SDR diffuse stay balanced without raised blacks or blinding HUD).
+        Volume vol = postProcessing ? postProcessing.GetComponent<Volume>() : null;
+        if (!vol)
+            vol = FindAnyObjectByType<Volume>();
+        if (vol && vol.profile && vol.profile.TryGet(out Tonemapping tonemap))
+        {
+            tonemap.detectPaperWhite.overrideState = true;
+            tonemap.detectPaperWhite.value = false;
+            tonemap.paperWhite.overrideState = true;
+            tonemap.paperWhite.value = Mathf.Clamp(paperWhiteNits, 80, 400);
+            tonemap.detectBrightnessLimits.overrideState = true;
+            tonemap.detectBrightnessLimits.value = true;
+            tonemap.minNits.overrideState = true;
+            tonemap.minNits.value = 0.005f;
+
+            if (available)
+            {
+                int displayMax = HDROutputSettings.main.maxToneMapLuminance;
+                tonemap.acesPreset.overrideState = true;
+                if (displayMax >= 2800)
+                    tonemap.acesPreset.value = HDRACESPreset.ACES4000Nits;
+                else if (displayMax >= 1400)
+                    tonemap.acesPreset.value = HDRACESPreset.ACES2000Nits;
+                else
+                    tonemap.acesPreset.value = HDRACESPreset.ACES1000Nits;
+            }
+        }
     }
 
     public void SetDisplayMode(int modeIndex)
@@ -595,6 +756,7 @@ public class Settings : MonoBehaviour
         QualitySettings.vSyncCount = SettingsManager.Current.vsync ? 1 : 0;
         SettingsManager.Current.qualityLevel = levelIndex;
         ApplyAntiAliasingRuntime(SettingsManager.Current.antiAliasing);
+        ApplyHdrRuntime(SettingsManager.Current.hdrOutput, SettingsManager.Current.hdrPaperWhiteNits);
         SettingsManager.Save();
     }
 
@@ -840,6 +1002,7 @@ public class Settings : MonoBehaviour
 
             camData.antialiasing = postMode;
             camData.antialiasingQuality = AntialiasingQuality.High;
+            camData.dithering = true;
         }
     }
 
@@ -956,7 +1119,7 @@ public class Settings : MonoBehaviour
         return tmp;
     }
 
-    private void CreateRowLabel(string name, Transform parent, float colCenterX, float y, string text)
+    private TMP_Text CreateRowLabel(string name, Transform parent, float colCenterX, float y, string text)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         go.transform.SetParent(parent, false);
@@ -971,6 +1134,7 @@ public class Settings : MonoBehaviour
         ApplyCleanRetroFont(tmp, 34f, new Color(0.95f, 0.92f, 0.85f, 1f), TextAlignmentOptions.MidlineLeft);
         tmp.text = text.ToUpperInvariant();
         tmp.textWrappingMode = TextWrappingModes.NoWrap;
+        return tmp;
     }
 
     private void ApplyCleanRetroFont(TMP_Text tmp, float fontSize, Color color, TextAlignmentOptions alignment)

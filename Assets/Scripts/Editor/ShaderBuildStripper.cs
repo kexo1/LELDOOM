@@ -30,12 +30,15 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
     private static int strippedVariantCount;
     private static int keptVariantCount;
 
-    // Keep all Unity/URP/Core/Terrain/VFX/Video/TextCore internal Hidden/* shaders plus UI, Skybox, and runtime shaders
+    // Keep all Unity/URP/Core/Terrain/VFX/Video/TextCore internal Hidden/* shaders plus core URP, UI, Skybox, and runtime shaders
     private static readonly string[] AlwaysKeepShaderPrefixes =
     {
         "Hidden/",
         "OnTileUberPost",
         "Skybox/",
+        "Universal Render Pipeline/Lit",
+        "Universal Render Pipeline/Simple Lit",
+        "Universal Render Pipeline/Terrain/Lit",
         "Universal Render Pipeline/Particles/Unlit",
         "Universal Render Pipeline/Particles/Lit",
         "Universal Render Pipeline/Unlit",
@@ -70,8 +73,11 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
         "ScenePickingPass",
     };
 
+    // GRD is disabled on this small 166-mesh PSX arena (GRD + GPU Occlusion fixed overhead costs ~0.35ms & +1000 EIDs),
+    // so stripping DOTS_INSTANCING_ON and unused reflection-probe keywords is safe and cuts shader bloat/VRAM.
     private static readonly string[] StrippedKeywordNames =
     {
+        "DOTS_INSTANCING_ON",
         "DYNAMICLIGHTMAP_ON",
         "FOG_LINEAR",
         "FOG_EXP",
@@ -125,9 +131,20 @@ public sealed class ShaderBuildStripper : IPreprocessBuildWithReport, IPreproces
             return;
         }
 
-        // 3. Skip keyword stripping on internal pipeline/blit/post/video/UI shaders
+        // 3. Skip general keyword stripping on internal pipeline/blit/post/video/UI shaders,
+        //    except strip dead DEBUG_DISPLAY from UberPost (eliminates Unity 6.7 DebuggingFullscreen.hlsl build warning).
         if (ShouldSkipKeywordStripping(shader.name))
         {
+            if (string.Equals(shader.name, "Hidden/Universal Render Pipeline/UberPost", StringComparison.Ordinal))
+            {
+                ShaderKeyword debugKw = new(shader, "DEBUG_DISPLAY");
+                for (int i = data.Count - 1; i >= 0; i--)
+                {
+                    if (data[i].shaderKeywordSet.IsEnabled(debugKw))
+                        data.RemoveAt(i);
+                }
+                strippedVariantCount += (initialCount - data.Count);
+            }
             keptVariantCount += data.Count;
             return;
         }

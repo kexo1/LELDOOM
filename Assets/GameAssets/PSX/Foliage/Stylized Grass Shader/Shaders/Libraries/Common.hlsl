@@ -16,6 +16,9 @@ float4 _PlayerSphere;
 //XYZ: Position
 //W: Radius
 
+// Global vertex-stage smooth grass distance fade (X: fadeStart, Y: fadeEnd, Z: 1 / (fadeEnd - fadeStart))
+float4 _GlobalGrassFade;
+
 #if !defined(SHADERPASS_SHADOWCASTER ) || !defined(SHADERPASS_DEPTHONLY)
 #define LIGHTING_PASS
 #else
@@ -265,6 +268,17 @@ VertexOutput GetVertexOutput(VertexInputs input, float rand, WindSettings s, Ben
 	input.positionOS.xyz = mul((float4x4)lookatMatrix, input.positionOS.xyzw).xyz;	
 #endif
 	
+#if !defined(SHADERPASS_SHADOWCASTER)
+	if (_GlobalGrassFade.y > 0.001)
+	{
+		float3 pivotWS = GetPivotPos();
+		float distToCam = length(GetCameraPositionWS().xyz - pivotWS);
+		float tFade = saturate((distToCam - _GlobalGrassFade.x) * _GlobalGrassFade.z);
+		float grassFade = 1.0 - tFade * tFade * (3.0 - 2.0 * tFade);
+		input.positionOS.xyz *= grassFade;
+	}
+#endif
+
 	float3 wPos = TransformObjectToWorld(input.positionOS.xyz);
 
 	float scaleMap = 1.0;
