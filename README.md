@@ -18,7 +18,7 @@ Find beers for temporary boosts
 </div>
 
 ## Features
-- Fast  movement with bunny-hop and slope sliding mechanics
+- Fast movement with bunny-hop and slope sliding mechanics
 - 5 permanent global upgrades to choose from between waves
 - 6 distinct animated weapons (including a multi-pellet shotgun and a hidden weapon) with recoil, muzzle flash, spark impacts
 - 4 detailed locations with temporary beer power-up spawns
@@ -26,7 +26,8 @@ Find beers for temporary boosts
 - 15 waves — unlock a new weapon every 3 waves
 
 ## Tech Stack
-- **Engine:** Unity 6 (`6000.6`) — Universal Render Pipeline (URP, Forward+), Linear Color Space, Direct3D 11
+- **Engine:** Unity 6.7 LTS (`6000.7`) — Universal Render Pipeline (URP 17.7, Forward+), Linear Color Space, Direct3D 11
+- **Rendering:** GPU Resident Drawer, GPU Occlusion Culling, Auto Mesh LODs, Hardware Instancing & PSX Texture Atlasing
 
 ## Download
 - Download from [Itch.io](https://kexo1.itch.io/leldoom)
@@ -52,7 +53,7 @@ Find beers for temporary boosts
 - Merged movement & sliding into one FPS-independent `PlayerMovement` controller with improved slope, ceiling, and bunny-hop handling
 - Refactored enemy AI into `EnemyStateManager` with staggered sensing, flanking melee behavior, and stable colliders
 - Switched to the Unity Input System, JSON settings saving, and a unified Options menu
-- Upgraded to Unity 6 URP (Forward+, Linear) with object pooling, shadow/LOD tuning, HUD canvas isolation, and automated shader stripping
+- Upgraded to Unity 6.7 LTS URP (Forward+, Linear, DX11) with GPU Resident Drawer, GPU Occlusion Culling, Auto Mesh LODs, instanced terrain trees, PSX static prop batching, unified wind/fog/rain weather systems, F1 Dev Console, object pooling, and automated shader stripping
 
 ## Credits
 - [ScreamingBrainStudios](https://screamingbrainstudios.itch.io/) – old-school textures

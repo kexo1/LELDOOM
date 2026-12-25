@@ -1,0 +1,66 @@
+# Normalize text and Unity YAML files to LF to prevent cross-platform line-ending churn
+* text=auto eol=lf
+
+# Unity YAML / text assets (do NOT force *.asset as text — TerrainData, LightingData, NavMesh & Mesh .asset files are binary; '* text=auto' handles YAML .asset files safely!)
+*.unity text eol=lf
+*.prefab text eol=lf
+*.mat text eol=lf
+*.meta text eol=lf
+*.controller text eol=lf
+*.anim text eol=lf
+*.overrideController text eol=lf
+*.physicMaterial text eol=lf
+*.physicsMaterial2D text eol=lf
+*.playable text eol=lf
+*.mask text eol=lf
+*.mixer text eol=lf
+*.lighting text eol=lf
+*.preset text eol=lf
+*.shadervariants text eol=lf
+*.inputactions text eol=lf
+
+# Code & shaders
+*.cs text diff=csharp eol=lf
+*.shader text eol=lf
+*.hlsl text eol=lf
+*.cginc text eol=lf
+*.compute text eol=lf
+*.json text eol=lf
+*.xml text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+
+# Binary assets (including binary Unity .asset files)
+Assets/Scenes/**/Arena.asset binary
+Assets/Scenes/**/LightingData.asset binary
+Assets/Scenes/**/NavMesh*.asset binary
+Assets/GameAssets/Generated/**/*.asset binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tga binary
+*.psd binary
+*.bmp binary
+*.gif binary
+*.exr binary
+*.hdr binary
+*.tif binary
+*.tiff binary
+*.cubemap binary
+*.fbx binary
+*.FBX binary
+*.obj binary
+*.blend binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.aif binary
+*.aiff binary
+*.ttf binary
+*.otf binary
+*.mp4 binary
+*.mov binary
+*.dll binary
+*.so binary
+*.a binary
+*.zip binary
